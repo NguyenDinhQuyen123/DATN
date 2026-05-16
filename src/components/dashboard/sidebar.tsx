@@ -17,12 +17,12 @@ import clsx from "clsx";
 import { useState } from "react";
 
 const menuItems = [
-  { name: "TỔNG QUAN", icon: BarChart2, href: "/dashboard" },
-  { name: "ĐƠN HÀNG", icon: Package, href: "/orders" },
-  { name: "HOÀN 1 PHẦN", icon: CornerUpLeft, href: "/refund" },
-  { name: "SẢN PHẨM", icon: AlertTriangle, href: "/products" },
-  { name: "DÒNG TIỀN", icon: DollarSign, href: "/finance" },
-  { name: "Chat", icon: MessageSquare, href: "/chat" },
+  { name: "TỔNG QUAN", icon: BarChart2, href: "/main/dashboard" },
+  { name: "ĐƠN HÀNG", icon: Package, href: "/main/orders" },
+  { name: "HOÀN 1 PHẦN", icon: CornerUpLeft, href: "/main/refund" },
+  { name: "SẢN PHẨM", icon: AlertTriangle, href: "/main/products" },
+  { name: "DÒNG TIỀN", icon: DollarSign, href: "/main/finance" },
+  { name: "Chat", icon: MessageSquare, href: "/main/chat" },
   { name: "THIẾT LẬP", icon: Settings, href: "/settings" },
 ];
 
@@ -37,7 +37,6 @@ export default function Sidebar() {
         collapsed ? "w-[60px]" : "w-[90px]"
       )}
     >
-      {/* Nút toggle */}
       <button
         onClick={() => setCollapsed(!collapsed)}
         className="mb-2 p-1 rounded-full bg-white shadow hover:bg-gray-100"

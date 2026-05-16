@@ -65,4 +65,3 @@ export default function Home() {
     </div>
   );
 }
-// Trang chủ dashboard, có thể thêm các card để dẫn đến các trang quản lý khác nhau như đơn hàng, khách hàng, báo cáo...

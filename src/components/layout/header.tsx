@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "@/src/hooks/useAuth";
+import { useAuth } from "@/src/features/auth/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bell } from "lucide-react";
@@ -21,7 +21,7 @@ export default function Header() {
       console.error("Logout error:", err);
     } finally {
       setIsLoggingOut(false);
-      router.replace("/login");
+      router.replace("/auth/login");
     }
   };
 
@@ -29,12 +29,11 @@ export default function Header() {
     <header className="w-full bg-white shadow-sm border-b">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
 
-        {/* ================= MENU ================= */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
 
           {isLoggedIn ? (
             <>
-              <Link href="/dashboard" className="text-red-500 border-b-2 border-red-500 pb-1">
+              <Link href="/main/dashboard" className="text-red-500 border-b-2 border-red-500 pb-1">
                 TỔNG QUAN
               </Link>
               <Link href="/orders">ĐƠN HÀNG</Link>
@@ -44,7 +43,7 @@ export default function Header() {
             </>
           ) : (
             <>
-              <Link href="/dashboard" className="hover:text-red-500">
+              <Link href="/main/dashboard" className="hover:text-red-500">
                 Trang chủ
               </Link>
               <Link href="#">Giới thiệu</Link>
@@ -60,7 +59,7 @@ export default function Header() {
 
           {/* CREATE ORDER */}
           <Link
-            href={isLoggedIn ? "/create-shipment" : "/login"}
+            href={isLoggedIn ? "/main/create-shipment" : "/auth/login"}
             className="border border-red-500 text-red-500 px-4 py-1 rounded-md text-sm font-semibold hover:bg-red-50 transition" >            
             <span className="text-lg"> + </span> Tạo đơn
           </Link>
@@ -107,7 +106,7 @@ export default function Header() {
             </div>
           ) : (
             <Link
-              href="/login"
+              href="/auth/login"
               className="bg-red-500 text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-red-600 transition"
             >
               Đăng nhập / Đăng ký
