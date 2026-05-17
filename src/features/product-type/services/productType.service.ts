@@ -1,75 +1,50 @@
-
-import api from "@/src/shared/lib/api";
-import { buildQuery } from "@/src/utils/buildQuery";
+import apiClient from '@/src/shared/lib/api-client';
+import { buildQuery } from '@/src/shared/utils/build-query';
 
 import type {
   ApiResponse,
+  CreateProductTypeRequest,
+  GetProductTypesParams,
   ProductType,
   ProductTypeListData,
-  GetProductTypesParams,
-  CreateProductTypeRequest,
   UpdateProductTypeRequest,
-} from "../types/productType.type";
+} from '../types/productType.type';
 
 export const productTypeService = {
-  // GET ALL
   getAll: (params?: GetProductTypesParams) => {
-    const query = buildQuery(params);
-
-    return api<ProductTypeListData>(
-      `/product-types${query ? `?${query}` : ""}`,
-      {
-        method: "GET",
-      }
+    const query = buildQuery(params as Record<string, unknown>);
+    return apiClient.get<ProductTypeListData>(
+      `/product-types${query ? `?${query}` : ''}`,
     );
   },
 
-  // GET BY ID
-  getById: (id: string) =>
-    api<ApiResponse<ProductType>>(
+  getById: async (id: string) => {
+    const res = await apiClient.get<ApiResponse<ProductType>>(
       `/product-types/${id}`,
-      {
-        method: "GET",
-      }
-    ),
+    );
+    return res;
+  },
 
-  // CREATE
-  create: (data: CreateProductTypeRequest) =>
-    api<ApiResponse<ProductType>>(
-      `/product-types`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type":
-            "application/json",
-        },
-        body: JSON.stringify(data),
-      }
-    ),
+  create: async (data: CreateProductTypeRequest) => {
+    const res = await apiClient.post<ApiResponse<ProductType>>(
+      '/product-types',
+      data,
+    );
+    return res;
+  },
 
-  // UPDATE
-  update: (
-    id: string,
-    data: UpdateProductTypeRequest
-  ) =>
-    api<ApiResponse<ProductType>>(
+  update: async (id: string, data: UpdateProductTypeRequest) => {
+    const res = await apiClient.put<ApiResponse<ProductType>>(
       `/product-types/${id}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type":
-            "application/json",
-        },
-        body: JSON.stringify(data),
-      }
-    ),
+      data,
+    );
+    return res;
+  },
 
-  // DELETE
-  delete: (id: string) =>
-    api<ApiResponse<boolean>>(
+  delete: async (id: string) => {
+    const res = await apiClient.delete<ApiResponse<boolean>>(
       `/product-types/${id}`,
-      {
-        method: "DELETE",
-      }
-    ),
+    );
+    return res;
+  },
 };

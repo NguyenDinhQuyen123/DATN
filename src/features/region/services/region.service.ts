@@ -1,28 +1,20 @@
-import api from "@/src/shared/lib/api";
-import { buildQuery } from "@/src/utils/buildQuery";
+import apiClient from '@/src/shared/lib/api-client';
+import { buildQuery } from '@/src/shared/utils/build-query';
 
 import type {
   ProvinceApi,
   WardApi,
   RegionResponse,
-} from "../types/region.type";
+} from '../types/region.type';
 
 export const regionService = {
-
   getProvinces: () =>
-    api<RegionResponse<ProvinceApi>>("/regions/level1", {
-      method: "GET",
-    }),
-
+    apiClient.get<RegionResponse<ProvinceApi>>('/regions/level1'),
 
   getWardsByProvince: (level1Code: string) => {
     const query = buildQuery({ level1Code });
-
-    return api<RegionResponse<WardApi>>(
-      `/regions/level2${query ? `?${query}` : ""}`,
-      {
-        method: "GET",
-      }
+    return apiClient.get<RegionResponse<WardApi>>(
+      `/regions/level2${query ? `?${query}` : ''}`,
     );
   },
 };

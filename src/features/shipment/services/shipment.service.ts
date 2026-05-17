@@ -1,5 +1,5 @@
-
-import api from "@/src/shared/lib/api";
+import apiClient from '@/src/shared/lib/api-client';
+import { buildQuery } from '@/src/shared/utils/build-query';
 
 import type {
   AssignShipmentRequest,
@@ -9,161 +9,42 @@ import type {
   ShipmentSearchRequest,
   TrackingLog,
   UpdateShipmentStatusRequest,
-} from "../types/shipment.type";
-
-
-// BUILD QUERY
-
-const buildQuery = (
-  params?: Partial<ShipmentSearchRequest>
-): string => {
-  if (!params) return "";
-
-  const searchParams = new URLSearchParams();
-
-  if (params.keyword) {
-    searchParams.append("keyword", params.keyword);
-  }
-
-  if (params.status) {
-    searchParams.append("status", params.status);
-  }
-
-  if (params.page !== undefined) {
-    searchParams.append("page", String(params.page));
-  }
-
-  if (params.pageSize !== undefined) {
-    searchParams.append("pageSize", String(params.pageSize));
-  }
-
-  if (params.assignedTo) {
-    searchParams.append("assignedTo", params.assignedTo);
-  }
-
-  return searchParams.toString();
-};
-
-
-// SHIPMENT SERVICE
+} from '../types/shipment.type';
 
 export const shipmentService = {
-  // CREATE SHIPMENT
+  createShipment: (data: CreateShipmentRequest) =>
+    apiClient.post<Shipment>('/shipments', data),
 
-  createShipment: async (
-    data: CreateShipmentRequest
-  ) => {
-    return api<Shipment>("/shipments", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+  trackShipment: async (code: string): Promise<Shipment> => {
+    const response = await apiClient.get<{ data: Shipment }>(
+      `/shipments/track/${code}`,
+    );
+    return response.data;
   },
 
-
-  // TRACK SHIPMENT
-
-trackShipment: async (
-  code: string
-): Promise<Shipment> => {
-  const response = await api<{
-    data: Shipment;
-  }>(`/shipments/track/${code}`, {
-    method: "GET",
-  });
-
-  return response.data;
-},
-
-
-  
-  // GET ALL SHIPMENTS
-
-  getAllShipments: async (
-    params?: ShipmentSearchRequest
-  ) => {
-    const query = buildQuery(params);
-
-    return api<PaginationResponse<Shipment>>(
-      `/shipments${query ? `?${query}` : ""}`,
-      {
-        method: "GET",
-      }
+  getAllShipments: (params?: ShipmentSearchRequest) => {
+    const query = buildQuery(params as Record<string, unknown>);
+    return apiClient.get<PaginationResponse<Shipment>>(
+      `/shipments${query ? `?${query}` : ''}`,
     );
   },
 
+  updateStatus: (id: string, data: UpdateShipmentStatusRequest) =>
+    apiClient.post(`/shipments/${id}/status`, data),
 
-  // UPDATE STATUS
+  assignShipment: (id: string, data: AssignShipmentRequest) =>
+    apiClient.post(`/shipments/${id}/assign`, data),
 
-  updateStatus: async (
-    id: string,
-    data: UpdateShipmentStatusRequest
-  ) => {
-    return api(
-      `/shipments/${id}/status`,
-      {
-        method: "POST",
-        body: JSON.stringify(data),
-      }
+  unassignShipment: (id: string) =>
+    apiClient.post(`/shipments/${id}/unassign`),
+
+  getMyShipments: (params?: ShipmentSearchRequest) => {
+    const query = buildQuery(params as Record<string, unknown>);
+    return apiClient.get<PaginationResponse<Shipment>>(
+      `/shipments/my-shipments${query ? `?${query}` : ''}`,
     );
   },
 
-
-  // ASSIGN SHIPMENT
-
-  assignShipment: async (
-    id: string,
-    data: AssignShipmentRequest
-  ) => {
-    return api(
-      `/shipments/${id}/assign`,
-      {
-        method: "POST",
-        body: JSON.stringify(data),
-      }
-    );
-  },
-
-
-  // UNASSIGN SHIPMENT
-
-  unassignShipment: async (id: string) => {
-    return api(
-      `/shipments/${id}/unassign`,
-      {
-        method: "POST",
-      }
-    );
-  },
-
-
-  // MY SHIPMENTS
-
-  getMyShipments: async (
-    params?: ShipmentSearchRequest
-  ) => {
-    const query = buildQuery(params);
-
-    return api<PaginationResponse<Shipment>>(
-      `/shipments/my-shipments${
-        query ? `?${query}` : ""
-      }`,
-      {
-        method: "GET",
-      }
-    );
-  },
-
-
-  // TRACKING HISTORY
-
-  getTrackingHistory: async (
-    shipmentId: string
-  ) => {
-    return api<TrackingLog[]>(
-      `/shipments/${shipmentId}/tracking`,
-      {
-        method: "GET",
-      }
-    );
-  },
+  getTrackingHistory: (shipmentId: string) =>
+    apiClient.get<TrackingLog[]>(`/shipments/${shipmentId}/tracking`),
 };

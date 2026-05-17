@@ -3,7 +3,7 @@
 import { useMemo, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 
-import Sidebar from "@/src/components/dashboard/sidebar";
+import Sidebar from "@/src/shared/components/layout/dashboard-sidebar";
 
 import SenderReceiverInfo from "../components/create-shipment/sections/SenderReceiverInfo";
 import ServiceType from "../components/create-shipment/sections/ServiceType";
@@ -39,7 +39,7 @@ import {
 } from "@/src/features/receiver-address/hooks/useReceiverAddress";
 import type { CreateProductRequest } from "@/src/features/product/types/product.type";
 
-import type { PostOffice } from "@/src/features/postOffice/types/postOffice.type";
+import type { PostOffice } from "@/src/features/post-office/types/postOffice.type";
 
 const loadDraft = () => {
   try {

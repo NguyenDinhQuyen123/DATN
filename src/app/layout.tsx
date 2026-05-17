@@ -1,6 +1,11 @@
-import "./globals.css";
-import { AuthProvider } from "@/src/features/auth/context/AuthContext";
-import Providers from "@/src/components/Users/providers";
+import './globals.css';
+
+import { AppProviders } from '@/src/shared/providers/app-providers';
+
+export const metadata = {
+  title: 'WMS',
+  description: 'Hệ thống quản lý vận chuyển và kho hàng',
+};
 
 export default function RootLayout({
   children,
@@ -8,11 +13,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="vi">
       <body>
-        <AuthProvider>
-          <Providers>{children}</Providers>
-        </AuthProvider>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

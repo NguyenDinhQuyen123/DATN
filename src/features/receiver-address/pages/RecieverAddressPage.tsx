@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 
-import ReceiverAddressFormModal from "../components/receiverAddressFormModal";
-import PaginationReceiverAddress from "../components/paginationReceiverAddress";
-import ReceiverAddressSearch from "../components/searchReceiverAddress";
-import ReceiverAddressTable from "../components/receiverAddressTable";
+import ReceiverAddressFormModal from "../components/ReceiverAddressFormModal";
+import PaginationReceiverAddress from "../components/ReceiverAddressPagination";
+import ReceiverAddressSearch from "../components/ReceiverAddressSearch";
+import ReceiverAddressTable from "../components/ReceiverAddressTable";
 
 import {
   useReceiverAddresses,
