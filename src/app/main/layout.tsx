@@ -1,6 +1,6 @@
 import Header from "@/src/components/layout/header";
 import Footer from "@/src/components/layout/footer";
-import { AuthProvider } from "@/src/features/auth/context/AuthContext";
+import { AuthProvider } from "@/src/features/auth/auth-account/context/AuthContext";
 
 export default function MainLayout({
   children,

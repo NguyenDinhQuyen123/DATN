@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import RegisterForm from "@/src/features/auth/components/RegisterForm";
-import { useAuth } from "@/src/features/auth/hooks/useAuth";
-import type { RegisterRequest } from "@/src/features/auth/types/auth.type";
+import RegisterForm from "../components/RegisterForm";
+import type { RegisterRequest } from "../types/register.type";
+import { useRegister } from "../hooks/useRegister";
 
 type ApiError = {
   response?: { data?: { error?: string } };
@@ -11,7 +11,7 @@ type ApiError = {
 };
 
 export default function RegisterPage() {
-  const { register, loading } = useAuth();
+  const { register, loading } = useRegister();
 
   const handleRegister = async (data: RegisterRequest) => {
     try {

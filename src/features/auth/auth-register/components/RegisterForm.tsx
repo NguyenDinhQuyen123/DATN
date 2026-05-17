@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useRegion } from "@/src/features/region/hooks/useRegion";
-import type { RegisterRequest } from "@/src/features/auth/types/auth.type";
+import type { RegisterRequest } from "../types/register.type";
 
 type ApiError = {
   response?: { data?: { error?: string } };

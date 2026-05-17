@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 
 import { useProfile } from "@/src/features/profile/hooks/useProfile";
-import { useAuth } from "@/src/features/auth/hooks/useAuth";
+import { useAuth } from "@/src/features/auth/auth-account/hooks/useAuth";
 
 export default function HeaderAdmin() {
   const { data, isLoading } = useProfile();

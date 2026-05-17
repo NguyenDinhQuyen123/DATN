@@ -1,5 +1,5 @@
 import "./globals.css";
-import { AuthProvider } from "@/src/features/auth/context/AuthContext";
+import { AuthProvider } from "@/src/features/auth/auth-account/context/AuthContext";
 import Providers from "@/src/components/Users/providers";
 
 export default function RootLayout({

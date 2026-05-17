@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "@/src/features/auth/hooks/useAuth";
+import { useAuth } from "@/src/features/auth/auth-account/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bell } from "lucide-react";
