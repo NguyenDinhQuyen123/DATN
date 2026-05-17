@@ -26,7 +26,7 @@ export interface PostOffice {
   postOfficeHours: unknown | null;
 }
 
-export interface Pagination {
+export interface PostOfficePaginationType {
   currentPage: number;
   pageSize: number;
 
@@ -38,7 +38,7 @@ export interface Pagination {
 }
 
 export interface PostOfficeListResponse {
-  pagination: Pagination;
+  pagination: PostOfficePaginationType;
 
   data: PostOffice[];
 

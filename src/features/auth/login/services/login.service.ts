@@ -7,22 +7,38 @@ export const authLoginService = {
     apiClient.post<ApiResponse<LoginResponse>>('/auth/login-by-email', {
       email,
       password,
+    }, {
+      headers: {
+        'X-User-Role': 'USER',
+      },
     }),
 
   loginByPhone: (phone: string, password: string) =>
     apiClient.post<ApiResponse<LoginResponse>>('/auth/login-by-phone', {
       phone,
       password,
+    }, {
+      headers: {
+        'X-User-Role': 'USER',
+      },
     }),
 
   loginByCustomerCode: (customerCode: string, password: string) =>
     apiClient.post<ApiResponse<LoginResponse>>(
       '/auth/login-by-customer-code',
-      { customerCode, password },
+      { customerCode, password }, {
+      headers: {
+        'X-User-Role': 'USER',
+      },
+    }
     ),
 
   loginWithFirebase: (data: LoginWithFirebaseRequest) =>
-    apiClient.post<ApiResponse<LoginResponse>>('/auth/login-firebase', data),
+    apiClient.post<ApiResponse<LoginResponse>>('/auth/login-firebase', data, {
+      headers: {
+        'X-User-Role': 'USER',
+      },
+    }),
 
   verifyPhoneOtp: (data: VerifyPhoneOtpRequest) =>
     apiClient.post<ApiResponse<LoginResponse>>('/auth/verify-phone-otp', data),

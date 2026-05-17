@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
 
 type Props = {
   onSubmit: (identifier: string, password: string) => void;
@@ -44,7 +44,7 @@ export default function LoginForm({
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
           placeholder="Nhập thông tin đăng nhập"
-          className="w-full mt-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-400"
+          className="w-full mt-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-400 text-black"
         />
       </div>
 
@@ -59,12 +59,12 @@ export default function LoginForm({
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Nhập mật khẩu"
-          className="w-full mt-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-400 pr-10"
+          className="w-full mt-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-400 pr-10 text-black"
         />
 
         <span
           onClick={() => setShowPassword(!showPassword)}
-          className="absolute right-3 top-[38px] cursor-pointer text-gray-500"
+          className="absolute right-3 top-9.5 cursor-pointer text-gray-500"
         >
           {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
         </span>

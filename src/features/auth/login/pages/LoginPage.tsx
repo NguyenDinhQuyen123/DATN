@@ -13,13 +13,10 @@ export default function LoginPage() {
     try {
       clearError();
 
-      const res = await login(identifier, password);
-
-      if (res?.accessToken) {
-        router.replace("/main/dashboard");
-      }
+      await login(identifier, password);
     } catch (err) {
-      console.error("Login failed:", err);
+      console.
+        error("Login failed:", err);
     }
   };
 
@@ -36,7 +33,7 @@ export default function LoginPage() {
       <div className="absolute inset-0 bg-black/10" />
 
       <div className="absolute top-6 left-10 text-red-500 text-2xl font-bold z-10">
-       Hệ thống vận đơn
+        Hệ thống vận đơn
       </div>
 
       <div className="absolute inset-0 flex items-center justify-end z-10">

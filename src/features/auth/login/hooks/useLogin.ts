@@ -31,7 +31,7 @@ export const useLogin = () => {
       await refreshSession();
 
       // Navigate to home
-      router.replace('/main/home');
+      router.replace('/main/dashboard');
     },
     [refreshSession, router],
   );
@@ -51,6 +51,11 @@ export const useLogin = () => {
               email: identifier,
               password,
             },
+            {
+              headers: {
+                'X-User-Role': 'USER',
+              },
+            },
           );
         } else if (/^\d+$/.test(identifier)) {
           res = await apiClient.post<ApiResponse<LoginResponse>>(
@@ -58,6 +63,11 @@ export const useLogin = () => {
             {
               phone: identifier,
               password,
+            },
+            {
+              headers: {
+                'X-User-Role': 'USER',
+              },
             },
           );
         } else {
@@ -92,6 +102,11 @@ export const useLogin = () => {
         const res = await apiClient.post<ApiResponse<LoginResponse>>(
           '/auth/login-firebase',
           data,
+          {
+            headers: {
+              'X-User-Role': 'USER',
+            },
+          },
         );
         const resData = res.data;
         await handleLoginSuccess(resData);

@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 
-import PaginationPostOffice from "../components/paginationPostOffice";
-import PostOfficeFormModal from "../components/postOfficeFormModal";
-import PostOfficeTable from "../components/postOficeTable";
-import PostOfficeSearch from "../components/searchPostOffice";
+import PaginationPostOffice from "../components/PostOfficePagination";
+import PostOfficeTable from "../components/PostOfficeTable";
+import PostOfficeSearch from "../components/PostOfficeSearch";
 import { usePostOffice } from "../hooks/usePostOffice";
 
 import type { GetPostOfficesParams } from "../types/postOffice.type";
@@ -15,6 +14,7 @@ import {
   showDeleteError,
   showDeleteSuccess,
 } from "@/src/shared/utils/confirm-dialog";
+import PostOfficeFormModal from "../components/PostOfficeFormModal";
 
 export default function PostOfficePage() {
   const { useGetAll, useDelete } = usePostOffice();

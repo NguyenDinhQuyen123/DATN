@@ -1,14 +1,14 @@
 "use client";
 
 import Pagination from "@/src/shared/components/ui/pagination";
-import { Pagination as PostOfficePagination } from "../types/postOffice.type";
+import { PaginationMeta as ReceiverAddressPaginationType } from "../types/receiverAddress.type";
 
 type Props = {
-  pagination: PostOfficePagination;
+  pagination: ReceiverAddressPaginationType;
   onPageChange: (page: number) => void;
 };
 
-export default function PaginationPostOffice({
+export default function ReceiverAddressPagination({
   pagination,
   onPageChange,
 }: Props) {

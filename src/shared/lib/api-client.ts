@@ -9,6 +9,7 @@
 import type {
   AxiosError,
   AxiosInstance,
+  AxiosRequestConfig,
   InternalAxiosRequestConfig,
 } from 'axios';
 import axios from 'axios';
@@ -19,26 +20,30 @@ import { ApiError } from '@/src/shared/lib/api-error';
 interface ApiClient extends AxiosInstance {
   get<T = unknown, R = T>(
     url: string,
-    config?: InternalAxiosRequestConfig,
+    config?: AxiosRequestConfig,
   ): Promise<R>;
+
   post<T = unknown, R = T>(
     url: string,
     data?: unknown,
-    config?: InternalAxiosRequestConfig,
+    config?: AxiosRequestConfig,
   ): Promise<R>;
+
   put<T = unknown, R = T>(
     url: string,
     data?: unknown,
-    config?: InternalAxiosRequestConfig,
+    config?: AxiosRequestConfig,
   ): Promise<R>;
+
   delete<T = unknown, R = T>(
     url: string,
-    config?: InternalAxiosRequestConfig,
+    config?: AxiosRequestConfig,
   ): Promise<R>;
+
   patch<T = unknown, R = T>(
     url: string,
     data?: unknown,
-    config?: InternalAxiosRequestConfig,
+    config?: AxiosRequestConfig,
   ): Promise<R>;
 }
 

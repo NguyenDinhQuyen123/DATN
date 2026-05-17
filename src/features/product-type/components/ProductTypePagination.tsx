@@ -8,7 +8,7 @@ type Props = {
   onPageChange: (page: number) => void;
 };
 
-export default function PaginationProductType({
+export default function ProductTypePagination({
   pagination,
   onPageChange,
 }: Props) {

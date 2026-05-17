@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useProductType } from "../hooks/useProductType";
 
-import ProductTypeTable from "../components/productTypeTable";
-import ProductTypeFormModal from "../components/productTypeFormModal";
-import PaginationProductType from "../components/paginationProductType";
+
+import PaginationProductType from "../components/ProductTypePagination";
 import { confirmDelete, showDeleteSuccess, showDeleteError } from "@/src/shared/utils/confirm-dialog";
-import ProductTypeSearch from "../components/searchProductType";
+import ProductTypeSearch from "../components/ProductTypeSearch";
+import ProductTypeTable from "../components/ProductTypeTable";
+import ProductTypeFormModal from "../components/ProductTypeFormModal";
 
 export default function ProductTypePage() {
   const { useGetAll, useDelete } = useProductType();
