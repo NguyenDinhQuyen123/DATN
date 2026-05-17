@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import SearchBar from "@/src/components/admin/search";
+import SearchBar from "@/src/shared/components/ui/search-input";
 
 import type { GetReceiverAddressesParams } from "../types/receiverAddress.type";
 

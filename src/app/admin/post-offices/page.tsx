@@ -1,4 +1,4 @@
-import PostOfficePage from "@/src/features/postOffice/pages/postOfficePage";
+import PostOfficePage from "@/src/features/post-office/pages/postOfficePage";
 
 export default function Page() {
   return <PostOfficePage />;

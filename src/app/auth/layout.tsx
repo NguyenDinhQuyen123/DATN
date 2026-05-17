@@ -1,4 +1,4 @@
-import Header from "@/src/components/layout/header";
+import Header from "@/src/shared/components/layout/header";
 
 export default function AuthLayout({
   children,

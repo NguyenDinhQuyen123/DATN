@@ -6,7 +6,7 @@ import { useProductType } from "../hooks/useProductType";
 import ProductTypeTable from "../components/productTypeTable";
 import ProductTypeFormModal from "../components/productTypeFormModal";
 import PaginationProductType from "../components/paginationProductType";
-import { confirmDelete, showDeleteSuccess, showDeleteError } from "../../../utils/deleteConfirm";
+import { confirmDelete, showDeleteSuccess, showDeleteError } from "@/src/shared/utils/confirm-dialog";
 import ProductTypeSearch from "../components/searchProductType";
 
 export default function ProductTypePage() {

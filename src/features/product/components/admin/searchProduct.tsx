@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import SearchBar from "@/src/components/admin/search";
+import SearchBar from "@/src/shared/components/ui/search-input";
 import { GetProductsParams } from "@/src/features/product/types/product.type";
 
 type Props = {

@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 
-import { usePostOffice } from "@/src/features/postOffice/hooks/usePostOffice";
-import type { PostOffice } from "@/src/features/postOffice/types/postOffice.type";
+import { usePostOffice } from "@/src/features/post-office/hooks/usePostOffice";
+import type { PostOffice } from "@/src/features/post-office/types/postOffice.type";
 
 type Props = {
   latitude?: number;

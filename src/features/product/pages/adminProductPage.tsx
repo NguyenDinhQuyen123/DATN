@@ -10,7 +10,7 @@ import {
   confirmDelete,
   showDeleteSuccess,
   showDeleteError,
-} from "../../../utils/deleteConfirm";
+} from "@/src/shared/utils/confirm-dialog";
 
 import { useProduct } from "../hooks/useProduct";
 import {

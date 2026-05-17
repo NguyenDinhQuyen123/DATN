@@ -1,6 +1,6 @@
 "use client";
 
-import Pagination from "@/src/components/admin/pagination";
+import Pagination from "@/src/shared/components/ui/pagination";
 import { Pagination as UserPagination } from "../types/user.type";
 
 type Props = {

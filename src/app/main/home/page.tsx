@@ -1,10 +1,10 @@
 "use client";
 
-import Banner from "@/src/components/home/banner";
-import TrackingSearch from "@/src/components/home/TrackingSearch";
-import Countries from "@/src/components/home/countries";
-import About from "@/src/components/home/about";
-import Blog from "@/src/components/home/Blog";
+import Banner from "@/src/features/landing/components/banner";
+import TrackingSearch from "@/src/features/landing/components/tracking-search";
+import Countries from "@/src/features/landing/components/countries";
+import About from "@/src/features/landing/components/about";
+import Blog from "@/src/features/landing/components/blog";
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-gray-100">

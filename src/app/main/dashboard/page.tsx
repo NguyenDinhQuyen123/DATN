@@ -1,6 +1,6 @@
 "use client";
 
-import Sidebar from "@/src/components/dashboard/sidebar";
+import Sidebar from "@/src/shared/components/layout/dashboard-sidebar";
 import { BarChart2, Package, DollarSign, Users } from "lucide-react";
 
 export default function DashboardPage() {
