@@ -3,14 +3,25 @@
 // This is a lightweight UX redirect layer only, not a security boundary.
 // ============================================================================
 
-import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 
-const PROTECTED_PATTERNS = ['/admin', '/main'];
+const PROTECTED_PATTERNS =
+    [
+        '/admin',
+        '/dashboard',
+        '/create-shipment',
+        '/list-shipment',
+        '/shipment',
+        '/profile',
+        '/shipment/:id',
+        'product',
+        'product/:id'];
 const AUTH_PATTERNS = ['/login', '/register'];
 
 const LOGIN_URL = '/login';
-const HOME_URL = '/main/home';
+const HOME_URL = '/';
+const DASHBOARD_URL = '/dashboard';
 
 export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
@@ -25,7 +36,7 @@ export function proxy(request: NextRequest) {
 
     const isAuthRoute = AUTH_PATTERNS.some((pattern) => pathname.startsWith(pattern));
     if (isAuthRoute && isAuthenticated) {
-        return NextResponse.redirect(new URL(HOME_URL, request.url));
+        return NextResponse.redirect(new URL(DASHBOARD_URL, request.url));
     }
 
     return NextResponse.next();
