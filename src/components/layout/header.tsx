@@ -36,7 +36,7 @@ export default function Header() {
               <Link href="/main/dashboard" className="text-red-500 border-b-2 border-red-500 pb-1">
                 TỔNG QUAN
               </Link>
-              <Link href="/orders">ĐƠN HÀNG</Link>
+              <Link href="/shipments">ĐƠN HÀNG</Link>
               <Link href="/returns">HOÀN 1 PHẦN</Link>
               <Link href="/products">SẢN PHẨM</Link>
               <Link href="/finance">DÒNG TIỀN</Link>

@@ -18,7 +18,7 @@ import type {
   RegisterRequest,
 } from "../types/auth.type";
 
-import { User } from "@/src/features/user/types/user.type";
+import { User } from "@/src/features/admin-users/types/user.type";
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 

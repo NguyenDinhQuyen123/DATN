@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { useProductType } from "@/src/features/product-type/hooks/useProductType";
+import { useProductType } from "@/src/features/admin-product-types/hooks/useProductType";
 import { useProfile } from "@/src/features/profile/hooks/useProfile";
 
 import type { CreateProductRequest } from "@/src/features/product/types/product.type";
-import type { ProductType } from "@/src/features/product-type/types/productType.type";
+import type { ProductType } from "@/src/features/admin-product-types/types/productType.type";
 
 type Props = {
   onChange?: (data: CreateProductRequest) => void;

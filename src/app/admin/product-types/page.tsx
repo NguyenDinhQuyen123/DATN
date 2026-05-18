@@ -1,4 +1,4 @@
-import ProductTypePage from "@/src/features/product-type/pages/productTypePage";
+import ProductTypePage from "@/src/features/admin-product-types/pages/productTypePage";
 
 export default function Page() {
   return <ProductTypePage />;

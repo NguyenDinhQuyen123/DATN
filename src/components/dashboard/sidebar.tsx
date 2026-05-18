@@ -18,7 +18,7 @@ import { useState } from "react";
 
 const menuItems = [
   { name: "TỔNG QUAN", icon: BarChart2, href: "/main/dashboard" },
-  { name: "ĐƠN HÀNG", icon: Package, href: "/main/orders" },
+  { name: "ĐƠN HÀNG", icon: Package, href: "/main/shipments" },
   { name: "HOÀN 1 PHẦN", icon: CornerUpLeft, href: "/main/refund" },
   { name: "SẢN PHẨM", icon: AlertTriangle, href: "/main/products" },
   { name: "DÒNG TIỀN", icon: DollarSign, href: "/main/finance" },

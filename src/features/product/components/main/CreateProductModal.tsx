@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 
 import { useProduct } from "../../hooks/useProduct";
-import { useProductType } from "@/src/features/product-type/hooks/useProductType";
+import { useProductType } from "@/src/features/admin-product-types/hooks/useProductType";
 import { useProfile } from "@/src/features/profile/hooks/useProfile";
 
 type Props = {

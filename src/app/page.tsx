@@ -21,7 +21,7 @@ export default function Home() {
               Xem và quản lý tất cả đơn hàng
             </p>
             <a
-              href="/orders"
+              href="/admin/shipments"
               className="text-blue-600 font-medium hover:underline"
             >
               Xem chi tiết →
@@ -37,7 +37,7 @@ export default function Home() {
               Tạo vận đơn mới cho khách hàng
             </p>
             <a
-              href="/orders/create"
+              href="/shipments/create"
               className="text-blue-600 font-medium hover:underline"
             >
               Tạo ngay →

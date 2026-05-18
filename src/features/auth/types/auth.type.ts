@@ -1,4 +1,4 @@
-import { User } from "@/src/features/user/types/user.type";
+import { User } from "@/src/features/admin-users/types/user.type";
 
 export interface RegisterRequest {
   email: string;
