@@ -1,6 +1,6 @@
 "use client";
 
-import FormatTable, { ColumnDef } from "@/src/components/admin/formatTable";
+import FormatTable, { ColumnDef } from "@/src/shared/components/ui/data-table";
 import { User } from "../types/user.type";
 
 type Props = {

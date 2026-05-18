@@ -1,5 +1,5 @@
-import api from "@/src/shared/lib/api";
-import { buildQuery } from "@/src/utils/buildQuery";
+import apiClient from '@/src/shared/lib/api-client';
+import { buildQuery } from '@/src/shared/utils/build-query';
 
 import type {
   ApiResponse,
@@ -8,62 +8,25 @@ import type {
   GetReceiverAddressesParams,
   CreateReceiverAddressRequest,
   UpdateReceiverAddressRequest,
-} from "../types/receiverAddress.type";
+} from '../types/receiverAddress.type';
 
 export const receiverAddressService = {
-
-  getAll: (
-    params?: GetReceiverAddressesParams
-  ): Promise<ReceiverAddressListResponse> => {
-    const query = buildQuery(params);
-
-    return api(
-      `/receiver-addresses${query ? `?${query}` : ""}`,
-      {
-        method: "GET",
-      }
+  getAll: (params?: GetReceiverAddressesParams) => {
+    const query = buildQuery(params as Record<string, unknown>);
+    return apiClient.get<ReceiverAddressListResponse>(
+      `/receiver-addresses${query ? `?${query}` : ''}`,
     );
   },
 
-  getById: (
-    id: string
-  ): Promise<ApiResponse<ReceiverAddress>> => {
-    return api(`/receiver-addresses/${id}`, {
-      method: "GET",
-    });
-  },
+  getById: (id: string) =>
+    apiClient.get<ApiResponse<ReceiverAddress>>(`/receiver-addresses/${id}`),
 
-  create: (
-    data: CreateReceiverAddressRequest
-  ): Promise<ApiResponse<ReceiverAddress>> => {
-    return api(`/receiver-addresses`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-  },
+  create: (data: CreateReceiverAddressRequest) =>
+    apiClient.post<ApiResponse<ReceiverAddress>>('/receiver-addresses', data),
 
-  update: (
-    id: string,
-    data: UpdateReceiverAddressRequest
-  ): Promise<ApiResponse<ReceiverAddress>> => {
-    return api(`/receiver-addresses/${id}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-  },
+  update: (id: string, data: UpdateReceiverAddressRequest) =>
+    apiClient.put<ApiResponse<ReceiverAddress>>(`/receiver-addresses/${id}`, data),
 
-
-  delete: (
-    id: string
-  ): Promise<ApiResponse<boolean>> => {
-    return api(`/receiver-addresses/${id}`, {
-      method: "DELETE",
-    });
-  },
+  delete: (id: string) =>
+    apiClient.delete<ApiResponse<boolean>>(`/receiver-addresses/${id}`),
 };

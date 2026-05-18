@@ -1,4 +1,4 @@
-import { PostOffice } from "../../postOffice/types/postOffice.type";
+import { PostOffice } from "../../post-office/types/postOffice.type";
 import { ReceiverSenderForm } from "../../shipment/types/shipment.type";
 import { CreateReceiverAddressRequest } from "../types/receiverAddress.type";
 

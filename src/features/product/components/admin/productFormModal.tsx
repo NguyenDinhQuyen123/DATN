@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import FormModal from "@/src/components/admin/FormModal";
+import FormModal from "@/src/shared/components/ui/form-modal";
 import type { CreateProductRequest } from "@/src/features/product/types/product.type";
 import type { ProductType } from "@/src/features/admin-product-types/types/productType.type";
 

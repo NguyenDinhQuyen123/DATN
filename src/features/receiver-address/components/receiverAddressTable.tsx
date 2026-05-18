@@ -2,7 +2,7 @@
 
 import FormatTable, {
   ColumnDef,
-} from "@/src/components/admin/formatTable";
+} from "@/src/shared/components/ui/data-table";
 
 import type { ReceiverAddress } from "../types/receiverAddress.type";
 

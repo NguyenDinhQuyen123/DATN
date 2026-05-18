@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import Sidebar from "@/src/components/admin/sidebarAdmin";
-import HeaderAdmin from "@/src/components/admin/headerAdmin";
+import Sidebar from "@/src/shared/components/layout/admin-sidebar";
+import HeaderAdmin from "@/src/shared/components/layout/admin-header";
 
 type Props = {
   children: React.ReactNode;

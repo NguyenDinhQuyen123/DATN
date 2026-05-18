@@ -1,6 +1,5 @@
-
-import api from "@/src/shared/lib/api";
-import { buildQuery } from "@/src/utils/buildQuery";
+import apiClient from '@/src/shared/lib/api-client';
+import { buildQuery } from '@/src/shared/utils/build-query';
 
 import type {
   ApiResponse,
@@ -9,62 +8,25 @@ import type {
   GetProductsParams,
   CreateProductRequest,
   UpdateProductRequest,
-} from "../types/product.type";
+} from '../types/product.type';
 
 export const productService = {
-  // GET ALL
   getAll: (params?: GetProductsParams) => {
-    const query = buildQuery(params);
-
-    return api<ProductListData>(
-      `/products${query ? `?${query}` : ""}`,
-      {
-        method: "GET",
-      }
+    const query = buildQuery(params as Record<string, unknown>);
+    return apiClient.get<ProductListData>(
+      `/products${query ? `?${query}` : ''}`,
     );
   },
 
-  // GET BY ID
   getById: (id: string) =>
-    api<ApiResponse<Product>>(
-      `/products/${id}`,
-      {
-        method: "GET",
-      }
-    ),
+    apiClient.get<ApiResponse<Product>>(`/products/${id}`),
 
-  // CREATE
   create: (data: CreateProductRequest) =>
-    api<ApiResponse<Product>>(`/products`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    }),
+    apiClient.post<ApiResponse<Product>>('/products', data),
 
-  // UPDATE
-  update: (
-    id: string,
-    data: UpdateProductRequest
-  ) =>
-    api<ApiResponse<Product>>(
-      `/products/${id}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      }
-    ),
+  update: (id: string, data: UpdateProductRequest) =>
+    apiClient.put<ApiResponse<Product>>(`/products/${id}`, data),
 
-  // DELETE
   delete: (id: string) =>
-    api<ApiResponse<boolean>>(
-      `/products/${id}`,
-      {
-        method: "DELETE",
-      }
-    ),
+    apiClient.delete<ApiResponse<boolean>>(`/products/${id}`),
 };

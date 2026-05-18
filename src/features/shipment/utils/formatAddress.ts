@@ -1,4 +1,8 @@
-import type { UserAddress } from "../types/shipment.type";
+interface UserAddress {
+  address?: string;
+  customerRegionWard?: string;
+  customerRegionProvince?: string;
+}
 
 export const formatAddress = (user?: UserAddress): string => {
   if (!user) return "";

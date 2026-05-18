@@ -1,8 +1,8 @@
 "use client";
 
+import { useProductType } from "@/src/features/product-type/hooks/useProductType";
+import FormModal from "@/src/shared/components/ui/form-modal";
 import { useEffect, useRef, useState } from "react";
-import FormModal from "@/src/components/admin/FormModal";
-import { useProductType } from "@/src/features/admin-product-types/hooks/useProductType";
 import { CreateProductTypeRequest } from "../types/productType.type";
 
 type Props = {
@@ -65,11 +65,10 @@ function Field({
 const inputCls = (hasError: boolean) =>
   `w-full rounded-xl border px-4 py-2.5 text-sm text-slate-800 outline-none transition-all
    placeholder:text-slate-400 focus:ring-2
-   ${
-     hasError
-       ? "border-red-300 bg-red-50 focus:border-red-400 focus:ring-red-100"
-       : "border-slate-200 bg-slate-50 focus:border-red-400 focus:ring-red-100 hover:border-slate-300"
-   }`;
+   ${hasError
+    ? "border-red-300 bg-red-50 focus:border-red-400 focus:ring-red-100"
+    : "border-slate-200 bg-slate-50 focus:border-red-400 focus:ring-red-100 hover:border-slate-300"
+  }`;
 
 const EditIcon = (
   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

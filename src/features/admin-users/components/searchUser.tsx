@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import SearchBar from "@/src/components/admin/search";
+import SearchBar from "@/src/shared/components/ui/search-input";
 
 type Props = {
   onSearch: (params: {
