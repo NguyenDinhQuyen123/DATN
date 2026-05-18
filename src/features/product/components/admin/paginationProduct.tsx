@@ -1,6 +1,6 @@
 "use client";
 
-import Pagination from "@/src/components/admin/pagination";
+import Pagination from "@/src/shared/components/ui/pagination";
 import { PaginationMeta as ProductPagination} from "@/src/features/receiver-address/types/receiverAddress.type";
 
 type Props = {

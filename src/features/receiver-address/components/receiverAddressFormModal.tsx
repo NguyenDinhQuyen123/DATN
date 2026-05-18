@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import FormModal from "@/src/components/admin/FormModal";
+import FormModal from "@/src/shared/components/ui/form-modal";
 
 import {
   useReceiverAddress,

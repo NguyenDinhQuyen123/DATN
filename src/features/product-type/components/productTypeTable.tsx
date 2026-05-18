@@ -1,4 +1,4 @@
-import FormatTable, { ColumnDef } from "@/src/components/admin/formatTable";
+import FormatTable, { ColumnDef } from "@/src/shared/components/ui/data-table";
 import { ProductType } from "../types/productType.type";
 
 type Props = {
