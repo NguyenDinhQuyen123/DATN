@@ -1,4 +1,3 @@
-// src/features/product/components/ProductPagination.tsx
 
 "use client";
 
@@ -22,9 +21,7 @@ type Props = {
 export default function ProductPagination({
   currentPage,
   totalPages,
-  // pageSize,
   onPageChange,
-  // onPageSizeChange,
 }: Props) {
   const pages = Array.from(
     { length: totalPages },
@@ -34,22 +31,6 @@ export default function ProductPagination({
   return (
     <div className="flex items-center justify-center">
      
-      {/* <select
-        value={pageSize}
-        onChange={(e) =>
-          onPageSizeChange(
-            Number(e.target.value)
-          )
-        }
-        className="h-11 rounded-lg border border-gray-300 px-4"
-      >
-        <option value={10}>10</option>
-
-        <option value={20}>20</option>
-
-        <option value={50}>50</option>
-      </select> */}
-
       {/* PAGINATION */}
       <div className="flex items-center gap-3 ">
         <button

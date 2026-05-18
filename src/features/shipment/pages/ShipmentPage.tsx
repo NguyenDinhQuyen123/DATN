@@ -19,16 +19,13 @@ import type {
 export default function ShipmentPage() {
   const { getAllShipments } = useShipment();
 
-  // =========================
-  // STATUS
-  // =========================
+ 
 
   const [status, setStatus] =
     useState<ShipmentStatus>("");
 
-  // =========================
-  // SEARCH
-  // =========================
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
 
   const [searchType, setSearchType] =
     useState<SearchType>("TRACKING_CODE");
@@ -131,9 +128,7 @@ export default function ShipmentPage() {
     setRefreshKey((prev) => prev + 1);
   };
 
-  // =========================
-  // CLEAR
-  // =========================
+
 
   const handleClear = () => {
     setKeyword("");
@@ -158,6 +153,8 @@ export default function ShipmentPage() {
       <ShipmentSearch
         keyword={keyword}
         searchType={searchType}
+        fromDate={fromDate}
+        toDate={toDate}
         onChangeKeyword={setKeyword}
         onChangeType={setSearchType}
         onSearch={handleSearch}

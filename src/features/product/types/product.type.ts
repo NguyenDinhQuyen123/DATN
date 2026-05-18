@@ -45,6 +45,12 @@ export interface ProductListData {
   timestamp: string;
 
 }
+export type ProductTypeOption = {
+  id: string;
+  code: string;
+  name: string;
+};
+
 
 export interface GetProductsParams {
   page?: number;

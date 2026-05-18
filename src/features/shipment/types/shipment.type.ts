@@ -136,10 +136,6 @@ export interface TrackingLog {
 }
 
 
-// ======================================================
-// SHIPMENT RESPONSE
-// ======================================================
-
 export interface Shipment {
   id: string;
 
