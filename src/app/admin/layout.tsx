@@ -9,28 +9,16 @@ type Props = {
   children: React.ReactNode;
 };
 
-export default function AdminLayout({
-  children,
-}: Props) {
+export default function AdminLayout({ children }: Props) {
   const [isOpen, setIsOpen] = useState(true);
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <Sidebar
-        isOpen={isOpen}
-        setIsOpen={setIsOpen}
-      />
+    <div className="flex h-screen overflow-hidden bg-slate-50">
+      <Sidebar isOpen={isOpen} setIsOpen={setIsOpen} />
 
-    <div
-        className={`
-          transition-all
-          duration-300
-          ${isOpen ? "ml-64" : "ml-20"}
-        `}
-      >
+      <div className="flex flex-1 flex-col overflow-hidden transition-all duration-300">
         <HeaderAdmin />
-
-        <main className="p-6">
+        <main className="flex-1 overflow-y-auto">
           {children}
         </main>
       </div>

@@ -426,7 +426,7 @@ const handleSubmit = async () => {
       "shipment_draft"
     );
 
-    router.push("/main/dashboard");
+    router.push("/dashboard");
 
   } catch (err: unknown) {
     console.error(

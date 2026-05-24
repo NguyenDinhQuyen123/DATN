@@ -1,199 +1,38 @@
+import { ShipmentPriority, ShipmentStatus, ShipmentStatusConfig, ShipmentType } from "../types/shipment.type";
 
-export const STATUSES = {
-  PENDING: {
-    label: "Chờ lấy",
-    color: "#7F77DD",
-    bg: "#EEEDFE",
-    text: "#3C3489",
-  },
-
-  CONFIRMED: {
-    label: "Xác nhận",
-    color: "#1D9E75",
-    bg: "#E1F5EE",
-    text: "#085041",
-  },
-
-  PICKED_UP: {
-    label: "Đã lấy",
-    color: "#378ADD",
-    bg: "#E6F1FB",
-    text: "#0C447C",
-  },
-
-  IN_TRANSIT: {
-    label: "Đang giao",
-    color: "#BA7517",
-    bg: "#FAEEDA",
-    text: "#633806",
-  },
-
-  OUT_FOR_DELIVERY: {
-    label: "Giao hôm nay",
-    color: "#D85A30",
-    bg: "#FAECE7",
-    text: "#4A1B0C",
-  },
-
-  DELIVERED: {
-    label: "Đã giao",
-    color: "#639922",
-    bg: "#EAF3DE",
-    text: "#27500A",
-  },
-
-  FAILED: {
-    label: "Thất bại",
-    color: "#E24B4A",
-    bg: "#FCEBEB",
-    text: "#501313",
-  },
-
-  RETURNED: {
-    label: "Hoàn hàng",
-    color: "#D4537E",
-    bg: "#FBEAF0",
-    text: "#4B1528",
-  },
-
-  CANCELLED: {
-    label: "Đã huỷ",
-    color: "#888780",
-    bg: "#F1EFE8",
-    text: "#2C2C2A",
-  },
+export const STATUS_CONFIG: Record<ShipmentStatus, ShipmentStatusConfig> = {
+  PENDING:    { label: "Chờ lấy hàng",       dot: "bg-slate-400",   bg: "bg-slate-100",   text: "text-slate-600",  border: "border-slate-200"  },
+  PICKED_UP:  { label: "Đã lấy hàng",        dot: "bg-blue-500",    bg: "bg-blue-50",     text: "text-blue-700",   border: "border-blue-200"   },
+  IN_TRANSIT: { label: "Đang vận chuyển",     dot: "bg-indigo-500",  bg: "bg-indigo-50",   text: "text-indigo-700", border: "border-indigo-200" },
+  AT_POST:    { label: "Tại bưu cục",         dot: "bg-violet-500",  bg: "bg-violet-50",   text: "text-violet-700", border: "border-violet-200" },
+  DELIVERING: { label: "Đang giao",           dot: "bg-amber-500",   bg: "bg-amber-50",    text: "text-amber-700",  border: "border-amber-200"  },
+  DELIVERED:  { label: "Đã giao",             dot: "bg-emerald-500", bg: "bg-emerald-50",  text: "text-emerald-700",border: "border-emerald-200"},
+  FAILED:     { label: "Giao thất bại",       dot: "bg-red-500",     bg: "bg-red-50",      text: "text-red-700",    border: "border-red-200"    },
+  RETURNED:   { label: "Hoàn hàng",           dot: "bg-orange-500",  bg: "bg-orange-50",   text: "text-orange-700", border: "border-orange-200" },
+  CANCELLED:  { label: "Đã huỷ",             dot: "bg-slate-300",   bg: "bg-slate-50",    text: "text-slate-500",  border: "border-slate-200"  },
 };
 
-export const PRIORITIES = {
-  LOW: {
-    label: "Thấp",
-  },
-
-  MEDIUM: {
-    label: "Trung bình",
-  },
-
-  HIGH: {
-    label: "Cao",
-  },
-
-  URGENT: {
-    label: "Khẩn cấp",
-  },
+export const PRIORITY_CONFIG: Record<ShipmentPriority, { label: string; bg: string; text: string }> = {
+  STANDARD: { label: "Tiêu chuẩn", bg: "bg-slate-100",  text: "text-slate-600"  },
+  EXPRESS:  { label: "Nhanh",      bg: "bg-blue-100",   text: "text-blue-700"   },
+  URGENT:   { label: "Hoả tốc",   bg: "bg-red-100",    text: "text-red-700"    },
 };
 
-export const PRODUCT_TYPES = [
-  "LIGHT",
-  "MEDIUM",
-  "HEAVY",
-  "FRAGILE",
-  "DOCUMENT",
+export const TYPE_CONFIG: Record<ShipmentType, { label: string; icon: string }> = {
+  DOCUMENT:    { label: "Tài liệu",        icon: "📄" },
+  PARCEL:      { label: "Bưu kiện",        icon: "📦" },
+  FRAGILE:     { label: "Dễ vỡ",          icon: "🔮" },
+  BULKY:       { label: "Hàng cồng kềnh", icon: "🛋️" },
+  FOOD:        { label: "Thực phẩm",      icon: "🍱" },
+  ELECTRONICS: { label: "Điện tử",        icon: "💻" },
+};
+
+export const SHIPMENT_STATUSES: ShipmentStatus[] = [
+  "PENDING","PICKED_UP","IN_TRANSIT","AT_POST","DELIVERING","DELIVERED","FAILED","RETURNED","CANCELLED",
 ];
 
-export const REGIONS = [
-  "Hà Nội",
-  "TP.HCM",
-  "Đà Nẵng",
-  "Cần Thơ",
-  "Huế",
-  "Nha Trang",
-];
+export const SHIPMENT_PRIORITIES: ShipmentPriority[] = ["STANDARD", "EXPRESS", "URGENT"];
 
-export const PAGE_SIZE = 10;
-
-export const STATUS_ORDER = [
-  "PENDING",
-  "CONFIRMED",
-  "PICKED_UP",
-  "IN_TRANSIT",
-  "OUT_FOR_DELIVERY",
-  "DELIVERED",
-];
-
-export const TIMELINE_STEPS = [
-  {
-    key: "PENDING",
-    label: "Đơn tạo",
-    icon: "📋",
-  },
-
-  {
-    key: "CONFIRMED",
-    label: "Xác nhận",
-    icon: "✅",
-  },
-
-  {
-    key: "PICKED_UP",
-    label: "Đã lấy hàng",
-    icon: "📦",
-  },
-
-  {
-    key: "IN_TRANSIT",
-    label: "Đang vận chuyển",
-    icon: "🚚",
-  },
-
-  {
-    key: "OUT_FOR_DELIVERY",
-    label: "Giao hôm nay",
-    icon: "🏍️",
-  },
-
-  {
-    key: "DELIVERED",
-    label: "Giao thành công",
-    icon: "🎉",
-  },
-];
-
-export const SHIPPERS = [
-  {
-    id: "S001",
-
-    name: "Nguyễn Tài Lộc",
-
-    phone: "0901234567",
-
-    rating: 4.8,
-
-    deliveries: 1240,
-  },
-
-  {
-    id: "S002",
-
-    name: "Trần Minh Khoa",
-
-    phone: "0912345678",
-
-    rating: 4.6,
-
-    deliveries: 987,
-  },
-
-  {
-    id: "S003",
-
-    name: "Lê Văn Phúc",
-
-    phone: "0923456789",
-
-    rating: 4.9,
-
-    deliveries: 1560,
-  },
-
-  {
-    id: "S004",
-
-    name: "Phạm Đức Hùng",
-
-    phone: "0934567890",
-
-    rating: 4.5,
-
-    deliveries: 765,
-  },
+export const SHIPMENT_TYPES: ShipmentType[] = [
+  "DOCUMENT","PARCEL","FRAGILE","BULKY","FOOD","ELECTRONICS",
 ];

@@ -23,7 +23,7 @@ export const useLogin = () => {
         accessToken: data.accessToken,
         refreshToken: data.refreshToken,
       });
-
+console.log('Tokens stored in AuthTokenStore:', AuthTokenStore);
       // Set simple cookie for middleware
       document.cookie = 'is_authenticated=true; path=/; max-age=604800; SameSite=Lax';
 
@@ -31,7 +31,7 @@ export const useLogin = () => {
       await refreshSession();
 
       // Navigate to home
-      router.replace('/main/dashboard');
+      router.replace('/dashboard');
     },
     [refreshSession, router],
   );
@@ -81,6 +81,7 @@ export const useLogin = () => {
         }
 
         const data = res.data;
+        console.log('Login successful, response data:', data);
         await handleLoginSuccess(data);
         return data;
       } catch (err) {

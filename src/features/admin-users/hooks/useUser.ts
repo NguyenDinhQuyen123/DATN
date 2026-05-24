@@ -1,136 +1,93 @@
 "use client";
 
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
-
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { userService } from "../services/user.service";
+import { CreateUserRequest, GetUsersParams, UpdateUserRequest, UserRole } from "../types/user.type";
+import { toast } from "sonner";
 
-import {
-  CreateUserRequest,
-  UpdateBusinessCustomerRequest,
-  UpdateDeliveryStaffRequest,
-  UpdateIndividualCustomerRequest,
-  UpdateStaffRequest,
-  UpdateUserRequest,
-} from "../types/user.type";
-
-type UseUsersParams = {
-  page?: number;
-  pageSize?: number;
-  search?: string;
-  role?: string;
-  customerType?: string;
+const KEYS = {
+  all:    ["users"] as const,
+  list:   (p: GetUsersParams) => ["users", "list", p] as const,
+  detail: (id: string)        => ["users", "detail", id] as const,
 };
 
-export const useUsers = (params?: UseUsersParams) => {
-  return useQuery({
-    queryKey: ["users", params],
-    queryFn: () => userService.getUsers(params),
-  });
-};
+export function useUser() {
+  const qc = useQueryClient();
 
-export const useCreateUser = () => {
-  const queryClient = useQueryClient();
+  const useGetAll = (params: GetUsersParams) =>
+    useQuery({
+      queryKey: KEYS.list(params),
+      queryFn:  () => userService.getAll(params),
+      placeholderData: (prev) => prev,
+    });
 
-  return useMutation({
-    mutationFn: (data: CreateUserRequest) =>
-      userService.createUser(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-  });
-};
+  const useGetById = (id?: string) =>
+    useQuery({
+      queryKey: KEYS.detail(id ?? ""),
+      queryFn:  () => userService.getById(id!),
+      enabled:  !!id,
+    });
 
-export const useUpdateUser = () => {
-  const queryClient = useQueryClient();
+  const useCreate = () =>
+    useMutation({
+      mutationFn: (data: CreateUserRequest) => userService.create(data),
+      onSuccess: () => { qc.invalidateQueries({ queryKey: KEYS.all }); toast.success("Tạo người dùng thành công!"); },
+      onError:   () => toast.error("Tạo người dùng thất bại!"),
+    });
 
-  return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateUserRequest }) =>
-      userService.updateUser(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-  });
-};
+  const useUpdate = () =>
+    useMutation({
+      mutationFn: ({ id, data }: { id: string; data: UpdateUserRequest }) => userService.update(id, data),
+      onSuccess: () => { qc.invalidateQueries({ queryKey: KEYS.all }); toast.success("Cập nhật thành công!"); },
+      onError:   () => toast.error("Cập nhật thất bại!"),
+    });
 
-export const useUpdateIndividualCustomer = () => {
-  const queryClient = useQueryClient();
+  const useDelete = () =>
+    useMutation({
+      mutationFn: (id: string) => userService.delete(id),
+      onSuccess: () => { qc.invalidateQueries({ queryKey: KEYS.all }); toast.success("Đã xoá người dùng!"); },
+      onError:   () => toast.error("Xoá thất bại!"),
+    });
 
-  return useMutation({
-    mutationFn: ({
-      id,
-      data,
-    }: {
-      id: string;
-      data: UpdateIndividualCustomerRequest;
-    }) => userService.updateIndividualCustomer(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-  });
-};
+  const useBlock = () =>
+    useMutation({
+      mutationFn: (id: string) => userService.block(id),
+      onSuccess: () => { qc.invalidateQueries({ queryKey: KEYS.all }); toast.success("Đã khoá tài khoản!"); },
+      onError:   () => toast.error("Khoá thất bại!"),
+    });
 
-export const useUpdateBusinessCustomer = () => {
-  const queryClient = useQueryClient();
+  const useUnblock = () =>
+    useMutation({
+      mutationFn: (id: string) => userService.unblock(id),
+      onSuccess: () => { qc.invalidateQueries({ queryKey: KEYS.all }); toast.success("Đã mở khoá!"); },
+      onError:   () => toast.error("Mở khoá thất bại!"),
+    });
 
-  return useMutation({
-    mutationFn: ({
-      id,
-      data,
-    }: {
-      id: string;
-      data: UpdateBusinessCustomerRequest;
-    }) => userService.updateBusinessCustomer(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-  });
-};
+  const useResetPassword = () =>
+    useMutation({
+      mutationFn: (id: string) => userService.resetPassword(id),
+      onSuccess: (res) => toast.success(`Mật khẩu tạm: ${res.data.tempPassword}`),
+      onError:   () => toast.error("Reset mật khẩu thất bại!"),
+    });
 
-export const useUpdateDeliveryStaff = () => {
-  const queryClient = useQueryClient();
+  const useVerify = () =>
+    useMutation({
+      mutationFn: (id: string) => userService.verifyUser(id),
+      onSuccess: () => { qc.invalidateQueries({ queryKey: KEYS.all }); toast.success("Đã xác minh!"); },
+      onError:   () => toast.error("Xác minh thất bại!"),
+    });
 
-  return useMutation({
-    mutationFn: ({
-      id,
-      data,
-    }: {
-      id: string;
-      data: UpdateDeliveryStaffRequest;
-    }) => userService.updateDeliveryStaff(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-  });
-};
+  const useChangeRole = () =>
+    useMutation({
+      mutationFn: ({ id, role }: { id: string; role: UserRole }) => userService.changeRole(id, role),
+      onSuccess: () => { qc.invalidateQueries({ queryKey: KEYS.all }); toast.success("Đã đổi quyền!"); },
+      onError:   () => toast.error("Đổi quyền thất bại!"),
+    });
 
-export const useUpdateStaff = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({
-      id,
-      data,
-    }: {
-      id: string;
-      data: UpdateStaffRequest;
-    }) => userService.updateStaff(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-  });
-};
-
-export const useDeleteUser = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (id: string) => userService.deleteUser(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-    },
-  });
-};
+  return {
+    useGetAll, useGetById,
+    useCreate, useUpdate, useDelete,
+    useBlock, useUnblock,
+    useResetPassword, useVerify, useChangeRole,
+  };
+}

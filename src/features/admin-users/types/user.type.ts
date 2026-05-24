@@ -1,118 +1,116 @@
+export type UserRole =
+  | "SUPER_ADMIN"
+  | "ADMIN"
+  | "MANAGER"
+  | "CUSTOMER_SUPPORT"
+  | "SHIPPER"
+  | "CUSTOMER";
 
-export type CustomerType = "BUSINESS" | "INDIVIDUAL";
-
-export type UserRole = "ADMIN" | "STAFF" | "DELIVERY" | "USER";
-
-export type ProfileType =
-  | "individual-customer"
-  | "business-customer"
-  | "staff"
-  | "delivery-staff";
+export type UserStatus =
+  | "ACTIVE"
+  | "BLOCKED"
+  | "SUSPENDED"
+  | "PENDING"
+  | "DELETED";
 
 export interface User {
   id: string;
-
-  profileType: ProfileType;
-  customerCode: string;
-
-  customerType: CustomerType;
-
   fullName: string;
-  email: string | null;
-  phone: string;
-
-  address: string;
-
-  storeName?: string | null;
-  introduceCode?: string | null;
-
-  citizenId?: string | null;
-  dateOfBirth?: string | null;
-  nationality?: string | null;
-
-  customerRegionProvince: string;
-  customerRegionWard: string;
-
-  roles: UserRole[];
-
-  isActive: boolean;
-
+  email: string;
+  phone?: string;
+  avatar?: string;
+  role: UserRole;
+  status: UserStatus;
   createdAt: string;
   updatedAt: string;
-
-  lat?: number | null;
-  lng?: number | null;
+  lastLoginAt?: string;
+  isEmailVerified: boolean;
+  isPhoneVerified: boolean;
 }
 
-export interface Pagination {
-  currentPage: number;
+export interface UserDetail extends User {
+  orders: UserOrderSummary[];
+  shipments: UserShipmentSummary[];
+  securityLogs: SecurityLog[];
+  activities: ActivityLog[];
+  permissions: string[];
+  stats: UserStats;
+}
+
+export interface UserStats {
+  totalOrders: number;
+  completedOrders: number;
+  cancelledOrders: number;
+  totalShipments: number;
+  deliveredShipments: number;
+  failedShipments: number;
+  returnedShipments: number;
+}
+
+export interface UserOrderSummary {
+  id: string;
+  code: string;
+  status: string;
+  total: number;
+  createdAt: string;
+}
+
+export interface UserShipmentSummary {
+  id: string;
+  trackingCode: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface SecurityLog {
+  id: string;
+  action: string;
+  ip: string;
+  userAgent: string;
+  createdAt: string;
+}
+
+export interface ActivityLog {
+  id: string;
+  action: string;
+  detail: string;
+  createdAt: string;
+}
+
+export interface GetUsersParams {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  role?: UserRole | "";
+  status?: UserStatus | "";
+}
+
+export interface CreateUserRequest {
+  fullName: string;
+  email: string;
+  phone?: string;
+  role: UserRole;
+  password: string;
+}
+
+export interface UpdateUserRequest {
+  fullName?: string;
+  phone?: string;
+  role?: UserRole;
+  status?: UserStatus;
+}
+
+export interface PaginationMeta {
+  page: number;
   pageSize: number;
   totalCount: number;
   totalPages: number;
   hasNext: boolean;
   hasPrevious: boolean;
 }
-export interface GetUsersResponse {
-  pagination: Pagination;
-  data: User[];
-}
-export interface CreateUserRequest {
-  // required
-  password: string;
-  fullName: string;
-  email: string;
-  phone: string;
-  role: UserRole;
-  customerType: CustomerType;
 
-  // location
-  customerRegionProvince: string;
-  customerRegionWard: string;
-  address: string;
-
-  // optional customer info
-  storeName?: string | null;
-  introduceCode?: string | null;
-
-  citizenId?: string | null;
-  dateOfBirth?: string | null;
-  nationality?: string | null;
-
-  // business
-  taxId?: string | null;
-  businessLicense?: string | null;
-  businessRegistrationDate?: string | null;
-
-  contactPerson?: string | null;
-  contactPersonPhone?: string | null;
-
-  postOfficeId?: string | null;
-
-  confirmPassword?: string;
-}
-
-export interface UpdateUserRequest {
-  email?: string;
-  phone?: string;
-  role?: UserRole;
-}
-
-export interface UpdateIndividualCustomerRequest {
-  fullName?: string;
-  address?: string;
-}
-
-export interface UpdateBusinessCustomerRequest {
-  companyName?: string;
-  taxCode?: string;
-  address?: string;
-}
-export interface UpdateStaffRequest {
-  postion?: string;
-  department?: string;
-}
-
-export interface UpdateDeliveryStaffRequest {
-  vehicleType?: string;
-  licenseNumber?: string;
+export interface ApiResponse<T> {
+  data: T;
+  pagination?: PaginationMeta;
+  message?: string;
 }

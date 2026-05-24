@@ -95,6 +95,8 @@ function createApiClient(): ApiClient {
   client.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
       const token = AuthTokenStore.accessToken;
+      console.log('',AuthTokenStore)
+      console.log('Attaching token to request:', token);
       if (token && config.headers) {
         config.headers.Authorization = `Bearer ${token}`;
       }
