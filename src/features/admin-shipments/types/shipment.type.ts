@@ -1,51 +1,297 @@
 // ─── Enums / Literals ────────────────────────────────────────────────────────
 
 export type ShipmentStatus =
-  | "PENDING"       // Chờ lấy hàng
-  | "PICKED_UP"     // Đã lấy hàng
-  | "IN_TRANSIT"    // Đang vận chuyển
-  | "AT_POST"       // Tại bưu cục
-  | "DELIVERING"    // Đang giao
-  | "DELIVERED"     // Đã giao
-  | "FAILED"        // Giao thất bại
-  | "RETURNED"      // Hoàn hàng
-  | "CANCELLED";    // Đã huỷ
+  | "CREATED"
+  | "COLLECTED"
+  | "TRANSPORTING"
+  | "ARRIVED"
+  | "RECEIVED"
+  | "IN_TRANSIT"
+  | "OUT_FOR_DELIVERY"
+  | "DELIVERED"
+  | "FAILED_DELIVERY"
+  | "RETURN_INITIATED"
+  | "RETURNING"
+  | "RETURN_COMPLETED"
+  | "RETURNED"
+  | "CANCELLED";
+
+// Aliases for backward compatibility with old frontend status names
+export type LegacyShipmentStatus =
+  | "PENDING"     // → CREATED
+  | "PICKED_UP"   // → COLLECTED
+  | "IN_TRANSIT"
+  | "AT_POST"     // → ARRIVED
+  | "DELIVERING"  // → OUT_FOR_DELIVERY
+  | "DELIVERED"
+  | "FAILED"      // → FAILED_DELIVERY
+  | "RETURNED"
+  | "CANCELLED";
 
 export type ShipmentPriority = "STANDARD" | "EXPRESS" | "URGENT";
 
 export type ShipmentType =
-  | "DOCUMENT"    // Tài liệu
-  | "PARCEL"      // Bưu kiện
-  | "FRAGILE"     // Dễ vỡ
-  | "BULKY"       // Hàng cồng kềnh
-  | "FOOD"        // Thực phẩm
-  | "ELECTRONICS"; // Điện tử
+  | "DOCUMENT"
+  | "PARCEL"
+  | "FRAGILE"
+  | "BULKY"
+  | "FOOD"
+  | "ELECTRONICS"
+  | string; // allow any string from BE
 
 // ─── Sub-models ───────────────────────────────────────────────────────────────
 
+/** Mapped from BE DriverDto — represents a delivery driver. */
 export interface Shipper {
   id: string;
   name: string;
   phone: string;
-  avatar?: string;
-  rating: number;       // 1–5
-  deliveries: number;   // tổng đơn đã giao
+  vehicleType?: string;
+  vehiclePlate?: string;
+  deliveryZone?: string;
+  rating?: number;
+  deliveries?: number;
 }
 
-export interface ShipmentTimeline {
-  status: ShipmentStatus;
-  note: string;
-  location: string;
+/** Mapped from BE TrackingLogDto — a single tracking log entry. */
+export interface TrackingLog {
+  id: string;
+  shipmentId: string;
+  postOfficeId?: string;
+  postOfficeName?: string;
+  fromStatus?: string;
+  toStatus: string;
+  note?: string;
+  location?: string;
+  lat?: number;
+  lng?: number;
+  updatedBy: string;
+  createdAt: string;
+}
+
+/** Mapped from BE DeliveryAttemptDto. */
+export interface DeliveryAttempt {
+  id: string;
+  shipmentId: string;
+  attemptNumber: number;
+  attemptedAt: string;
+  isSuccess: boolean;
+  signedByName?: string;
+  signedAt?: string;
+  deliveryNote?: string;
+  failReason?: string;
+  failNote?: string;
+  latitude?: number;
+  longitude?: number;
+  locationDescription?: string;
+  deliveryPhotoUrls: string[];
+  signatureUrls: string[];
+  failPhotoUrls: string[];
+  deliveryStaffId: string;
+  deliveryStaffName?: string;
+  deliveryStaffPhone?: string;
+  createdAt: string;
+}
+
+/** Mapped from BE ShipmentRouteDto. */
+export interface ShipmentRoute {
+  id: string;
+  shipmentId: string;
+  legNumber: number;
+  originPostOfficeId?: string;
+  originPostOfficeName?: string;
+  originAddress?: string;
+  destinationPostOfficeId?: string;
+  destinationPostOfficeName?: string;
+  destinationAddress?: string;
+  vehicleType: string;
+  vehicleTypeDisplayName?: string;
+  driverId?: string;
+  driverName?: string;
+  driverPhone?: string;
+  departedAt?: string;
+  estimatedArrivalAt?: string;
+  actualArrivalAt?: string;
+  isActive: boolean;
+  notes?: string;
   createdAt: string;
 }
 
 // ─── Main model ───────────────────────────────────────────────────────────────
 
+/**
+ * Mapped from BE ShipmentDto.
+ * This is the canonical model — all service/hook/component code should use this.
+ */
 export interface Shipment {
   id: string;
   trackingCode: string;
+  storeShipmentCode?: string;
 
-  // Parties
+  // Sender
+  senderName: string;
+  senderPhone: string;
+  senderAddress: string;
+  senderRegionProvince?: string;
+  senderRegionWard?: string;
+  senderCode?: string;
+  senderLatitude?: number;
+  senderLongitude?: number;
+
+  // Receiver
+  receiverName: string;
+  receiverPhone: string;
+  receiverAddress: string;
+  receiverRegionProvince?: string;
+  receiverRegionWard?: string;
+  receiverCode?: string;
+  receiverLatitude?: number;
+  receiverLongitude?: number;
+
+  // Classification
+  productType?: string;
+  productName?: string;
+  productImageUrl?: string;
+  productCode?: string;
+  packageCount?: number;
+  lengthCm?: number;
+  widthCm?: number;
+  heightCm?: number;
+  weightKg: number;
+
+  // Financials
+  shippingFee: number;
+  codAmount?: number;
+  totalOrderValue?: number;
+  declaredValue?: number;
+  declaredValuePercentage?: number;
+  declaredValueFee?: number;
+  serviceType?: string;
+  isPaymentSender: boolean;
+  isPaymentReceiver: boolean;
+
+  // Assignment — mapped from BE AssignedTo + driver info fields
+  assignedTo?: string;         // driver user id
+  assignedDriverName?: string;
+  assignedDriverPhone?: string;
+  assignedDriverVehicleType?: string;
+  assignedDriverVehiclePlate?: string;
+  assignedDriverZone?: string;
+  driverLatitude?: number;
+  driverLongitude?: number;
+
+  // Status
+  status: ShipmentStatus;
+  statusDisplayName?: string;
+  isOverdue: boolean;
+  failedAttempts: number;
+  notes?: string;
+  deliveryDeadline?: string;
+
+  // POD (Proof of Delivery)
+  signedBy?: string;
+  signedAt?: string;
+  mediaUrl?: string;
+  shipmentLabelUrl?: string;
+
+  // PostOffice tracking
+  currentPostOfficeId?: string;
+  currentPostOfficeName?: string;
+
+  // Delivery
+  deliveredAt?: string;
+
+  // Return
+  returnInitiatedAt?: string;
+  returnReason?: string;
+
+  // Cancel
+  cancelledAt?: string;
+  cancelledBy?: string;
+  cancelReason?: string;
+
+  // Timestamps
+  createdAt: string;
+  updatedAt?: string;
+
+  // Related
+  trackingLogs?: TrackingLog[];
+  deliveryAttempts?: DeliveryAttempt[];
+  routes?: ShipmentRoute[];
+}
+
+/** Legacy adapter — maps BE ShipmentDto to the old frontend Shipment shape for backward compat */
+export function toLegacyShipment(s: Shipment): LegacyShipment {
+  const statusMap: Record<string, LegacyShipment["status"]> = {
+    CREATED: "PENDING",
+    COLLECTED: "PICKED_UP",
+    ARRIVED: "AT_POST",
+    OUT_FOR_DELIVERY: "DELIVERING",
+    FAILED_DELIVERY: "FAILED",
+  };
+
+  const shipper: Shipper | null =
+    s.assignedTo && s.assignedDriverName
+      ? {
+          id: s.assignedTo,
+          name: s.assignedDriverName,
+          phone: s.assignedDriverPhone ?? "",
+          vehicleType: s.assignedDriverVehicleType,
+          vehiclePlate: s.assignedDriverVehiclePlate,
+          deliveryZone: s.assignedDriverZone,
+        }
+      : null;
+
+  return {
+    id: s.id,
+    trackingCode: s.trackingCode,
+    customer: s.senderName,
+    customerId: s.senderCode ?? "",
+    sender: s.senderName,
+    senderPhone: s.senderPhone,
+    senderAddr: s.senderAddress,
+    receiver: s.receiverName,
+    receiverPhone: s.receiverPhone,
+    receiverAddr: s.receiverAddress,
+    shipper,
+    region: s.receiverRegionProvince ?? "",
+    type: (s.productType ?? "PARCEL") as LegacyShipment["type"],
+    status: statusMap[s.status] ?? (s.status as LegacyShipment["status"]),
+    priority: "STANDARD" as LegacyShipment["priority"],
+    weight: s.weightKg,
+    width: s.widthCm,
+    height: s.heightCm,
+    length: s.lengthCm,
+    fee: s.shippingFee,
+    codAmount: s.codAmount,
+    notes: s.notes,
+    postOfficeId: s.currentPostOfficeId,
+    postOfficeName: s.currentPostOfficeName,
+    estimatedAt: s.deliveryDeadline,
+    deliveredAt: s.deliveredAt,
+    createdAt: s.createdAt,
+    updatedAt: s.updatedAt ?? s.createdAt,
+    trackingLogs: (s.trackingLogs ?? []).map((log) => ({
+      id: log.id,
+      shipmentId: log.shipmentId,
+      postOfficeId: log.postOfficeId,
+      postOfficeName: log.postOfficeName,
+      fromStatus: log.fromStatus,
+      toStatus: log.toStatus,
+      updatedBy: log.updatedBy,
+      note: log.note ?? "",
+      location: log.location ?? "",
+      lat: log.lat,
+      lng: log.lng,
+      createdAt: log.createdAt,
+    })),
+  };
+}
+
+/** Legacy shape — kept for backward compatibility with old components */
+export interface LegacyShipment {
+  id: string;
+  trackingCode: string;
   customer: string;
   customerId: string;
   sender: string;
@@ -54,51 +300,10 @@ export interface Shipment {
   receiver: string;
   receiverPhone: string;
   receiverAddr: string;
-
-  // Shipper
   shipper: Shipper | null;
-
-  // Classification
   region: string;
   type: ShipmentType;
-  status: ShipmentStatus;
-  priority: ShipmentPriority;
-
-  // Cargo
-  weight: number;    // kg
-  width?: number;    // cm
-  height?: number;   // cm
-  length?: number;   // cm
-
-  // Financials
-  fee: number;         // phí vận chuyển (VNĐ)
-  codAmount?: number;  // tiền thu hộ COD
-
-  // Meta
-  notes?: string;
-  postOfficeId?: string;
-  postOfficeName?: string;
-  estimatedAt?: string;  // dự kiến giao
-  deliveredAt?: string;  // thực tế giao
-  createdAt: string;
-  updatedAt: string;
-
-  timeline: ShipmentTimeline[];
-}
-
-// ─── DTOs ────────────────────────────────────────────────────────────────────
-
-export interface CreateShipmentDto {
-  customer: string;
-  customerId?: string;
-  sender: string;
-  senderPhone: string;
-  senderAddr: string;
-  receiver: string;
-  receiverPhone: string;
-  receiverAddr: string;
-  region: string;
-  type: ShipmentType;
+  status: LegacyShipmentStatus;
   priority: ShipmentPriority;
   weight: number;
   width?: number;
@@ -107,22 +312,145 @@ export interface CreateShipmentDto {
   fee: number;
   codAmount?: number;
   notes?: string;
-  shipperId?: string;
   postOfficeId?: string;
+  postOfficeName?: string;
+  estimatedAt?: string;
+  deliveredAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  trackingLogs: TrackingLog[];
 }
 
-export interface UpdateShipmentDto extends Partial<CreateShipmentDto> {
+// ─── DTOs ────────────────────────────────────────────────────────────────────
+
+export interface CreateShipmentDto {
+  senderName: string;
+  senderPhone: string;
+  senderAddress: string;
+  senderRegionProvince?: string;
+  senderRegionWard?: string;
+  receiverName: string;
+  receiverPhone: string;
+  receiverAddress: string;
+  receiverRegionProvince?: string;
+  receiverRegionWard?: string;
+  productName?: string;
+  packageCount?: number;
+  productType?: string;
+  weightKg: number;
+  shippingFee?: number;
+  serviceType?: string;
+  notes?: string;
+  deliveryDeadlineHours?: number;
+  codAmount?: number;
+  declaredValue?: number;
+  declaredValuePercentage?: number;
+  declaredValueFee?: number;
+  lengthCm?: number;
+  widthCm?: number;
+  heightCm?: number;
+  totalOrderValue?: number;
+  senderLatitude?: number;
+  senderLongitude?: number;
+  receiverLatitude?: number;
+  receiverLongitude?: number;
+  productImageUrl?: string;
+  productCode?: string;
+  isPaymentSender?: boolean;
+  isPaymentReceiver?: boolean;
+  storeShipmentCode?: string;
+}
+
+export interface UpdateShipmentDto {
   status?: ShipmentStatus;
+  notes?: string;
+  deliveryDeadline?: string;
 }
 
 export interface GetShipmentsParams {
+  trackingCode?: string;
+  storeShipmentCode?: string;
+  senderName?: string;
+  receiverName?: string;
+  senderPhone?: string;
+  receiverPhone?: string;
+  status?: string;
+  createdFrom?: string;
+  createdTo?: string;
+  assignedTo?: string;
   page?: number;
   pageSize?: number;
-  search?: string;
-  status?: ShipmentStatus | "";
-  priority?: ShipmentPriority | "";
-  type?: ShipmentType | "";
-  region?: string;
+}
+
+// ─── Assign / Dispatch DTOs ──────────────────────────────────────────────────
+
+export interface AssignShipmentRequest {
+  deliveryStaffId: string;
+}
+
+export interface ReassignShipmentRequest {
+  newDriverId: string;
+  reason?: string;
+}
+
+export interface CancelShipmentRequest {
+  reason?: string;
+}
+
+export interface UpdateShipmentStatusRequest {
+  newStatus: ShipmentStatus;
+  note?: string;
+  location?: string;
+  signedBy?: string;
+  signedAt?: string;
+  deliveredAt?: string;
+  mediaUrl?: string;
+  deliveryPhotoUrls?: string[];
+  signatureUrls?: string[];
+  latitude?: number;
+  longitude?: number;
+  failReason?: string;
+  failNote?: string;
+  failPhotoUrls?: string[];
+  vehicleType?: string;
+  postOfficeId?: string;
+  postOfficeName?: string;
+  deliveryStaffId?: string;
+}
+
+export interface DispatchShipmentRequest {
+  preferredDriverId?: string;
+}
+
+// ─── Driver ─────────────────────────────────────────────────────────────────
+
+export interface Driver {
+  id: string;
+  fullName: string;
+  phone: string;
+  email?: string;
+  vehicleType?: string;
+  vehicleTypeDisplayName?: string;
+  vehicleLicensePlate?: string;
+  deliveryZone?: string;
+  isDrivingLicenseValid?: boolean;
+  licenseExpiryDate?: string;
+  completedDeliveries?: number;
+  averageRating?: number;
+  postOfficeId?: string;
+  postOfficeName?: string;
+  lat?: number;
+  lng?: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface GetDriversParams {
+  zone?: string;
+  vehicleType?: string;
+  postOfficeId?: string;
+  isActive?: boolean;
+  licenseValid?: boolean;
 }
 
 // ─── API ─────────────────────────────────────────────────────────────────────

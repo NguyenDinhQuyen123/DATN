@@ -1,3 +1,14 @@
+// ─── PostOffice API Service ─────────────────────────────────────────────────────────
+// Calls: /api/v1/post-offices
+//
+// API responses use the shared envelope:
+//   { data, success, message, error }              — single resource
+//   { data, pagination, success, message, error } — paged list
+//
+// The apiClient interceptors already unwrap response.data, so the service
+// receives the inner object directly.
+
+import apiClient from "@/src/shared/lib/api-client";
 import {
   ApiResponse,
   CreatePostOfficeRequest,
@@ -7,87 +18,159 @@ import {
   UpdatePostOfficeRequest,
 } from "../types/postOffice.type";
 
-let MOCK_DATA: PostOffice[] = [
-  { id: "PO-001", code: "HCM001", name: "Bưu cục Quận 1", address: "123 Lê Lợi", province: "TP.HCM", district: "Quận 1", phone: "0281234567", email: "q1@postoffice.vn", managerName: "Nguyễn Văn A", status: "ACTIVE", totalShipments: 1240, createdAt: "2023-01-10T00:00:00Z" },
-  { id: "PO-002", code: "HCM002", name: "Bưu cục Quận 3", address: "45 Võ Văn Tần", province: "TP.HCM", district: "Quận 3", phone: "0281234568", email: "q3@postoffice.vn", managerName: "Trần Thị B", status: "ACTIVE", totalShipments: 980, createdAt: "2023-02-15T00:00:00Z" },
-  { id: "PO-003", code: "HCM003", name: "Bưu cục Quận 7", address: "88 Nguyễn Thị Thập", province: "TP.HCM", district: "Quận 7", phone: "0281234569", email: "q7@postoffice.vn", managerName: "Lê Văn C", status: "ACTIVE", totalShipments: 1560, createdAt: "2023-03-20T00:00:00Z" },
-  { id: "PO-004", code: "HNI001", name: "Bưu cục Hoàn Kiếm", address: "12 Hàng Bài", province: "Hà Nội", district: "Hoàn Kiếm", phone: "0241234567", email: "hk@postoffice.vn", managerName: "Phạm Thị D", status: "ACTIVE", totalShipments: 2100, createdAt: "2023-01-05T00:00:00Z" },
-  { id: "PO-005", code: "HNI002", name: "Bưu cục Đống Đa", address: "67 Láng Hạ", province: "Hà Nội", district: "Đống Đa", phone: "0241234568", email: "dd@postoffice.vn", managerName: "Hoàng Văn E", status: "INACTIVE", totalShipments: 430, createdAt: "2023-04-10T00:00:00Z" },
-  { id: "PO-006", code: "DNG001", name: "Bưu cục Hải Châu", address: "34 Trần Phú", province: "Đà Nẵng", district: "Hải Châu", phone: "0236234567", email: "hc@postoffice.vn", managerName: "Vũ Thị F", status: "ACTIVE", totalShipments: 870, createdAt: "2023-05-01T00:00:00Z" },
-  { id: "PO-007", code: "DNG002", name: "Bưu cục Sơn Trà", address: "22 Ngô Quyền", province: "Đà Nẵng", district: "Sơn Trà", phone: "0236234568", email: "st@postoffice.vn", managerName: "Đặng Văn G", status: "MAINTENANCE", totalShipments: 320, createdAt: "2023-06-15T00:00:00Z" },
-  { id: "PO-008", code: "CTH001", name: "Bưu cục Ninh Kiều", address: "99 Nguyễn Trãi", province: "Cần Thơ", district: "Ninh Kiều", phone: "0292234567", email: "nk@postoffice.vn", managerName: "Bùi Thị H", status: "ACTIVE", totalShipments: 650, createdAt: "2023-07-20T00:00:00Z" },
-];
+// ─── Raw response types ─────────────────────────────────────────────────────────
 
-const delay = (ms = 400) => new Promise((r) => setTimeout(r, ms));
-const genId = () => "PO-" + Date.now().toString().slice(-6);
+interface RawPostOfficeHours {
+  id: string;
+  dayOfWeek: number;
+  openTime: string;
+  closeTime: string;
+}
+
+interface RawPostOffice {
+  id: string;
+  name: string;
+  code: string;
+  description?: string;
+  isActive: boolean;
+  province?: string;
+  address?: string;
+  phone?: string;
+  latitude?: number;
+  longitude?: number;
+  postOfficeHours?: RawPostOfficeHours[];
+}
+
+interface RawPagination {
+  currentPage: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrevious: boolean;
+}
+
+interface RawListResponse {
+  data: RawPostOffice[];
+  pagination: RawPagination;
+}
+
+interface RawSingleResponse {
+  data: RawPostOffice;
+}
+
+// ─── Mappers ───────────────────────────────────────────────────────────────────
+
+function mapStatus(isActive: boolean): "ACTIVE" | "INACTIVE" | "MAINTENANCE" {
+  return isActive ? "ACTIVE" : "INACTIVE";
+}
+
+function mapStatusToIsActive(
+  status: PostOfficeStatus | "" | null | undefined
+): boolean | null | undefined {
+  if (status === null || status === undefined) return undefined;
+  if (status === "") return null; // "All" — no filter
+  return status === "ACTIVE";
+}
+
+function mapHours(raw?: RawPostOfficeHours[]): PostOffice["postOfficeHours"] | undefined {
+  if (!raw) return undefined;
+  return raw.map((h) => ({ ...h }));
+}
+
+function mapPostOffice(raw: RawPostOffice): PostOffice {
+  return {
+    id:          raw.id,
+    code:        raw.code,
+    name:        raw.name,
+    description: raw.description,
+    address:     raw.address,
+    province:    raw.province,
+    phone:       raw.phone,
+    latitude:    raw.latitude,
+    longitude:   raw.longitude,
+    status:      mapStatus(raw.isActive),
+    postOfficeHours: mapHours(raw.postOfficeHours),
+  };
+}
+
+// ─── Service ───────────────────────────────────────────────────────────────────
 
 export const postOfficeService = {
+
+  // ── List ─────────────────────────────────────────────────────────────────────
+
   async getAll(params: GetPostOfficesParams): Promise<ApiResponse<PostOffice[]>> {
-    await delay();
-    let list = [...MOCK_DATA];
+    const res = await apiClient.get<RawListResponse>("/post-offices", {
+      params: {
+        page:     params.page     ?? 1,
+        pageSize: params.pageSize ?? 10,
+        ...(params.search   && { search:   params.search }),
+        ...(params.province && { province: params.province }),
+        isActive: mapStatusToIsActive(params.status),
+      },
+    });
 
-    if (params.search) {
-      const kw = params.search.toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes(kw) ||
-          p.code.toLowerCase().includes(kw) ||
-          p.address.toLowerCase().includes(kw) ||
-          p.managerName.toLowerCase().includes(kw)
-      );
-    }
-    if (params.status) list = list.filter((p) => p.status === params.status);
-    if (params.province) list = list.filter((p) => p.province === params.province);
-
-    const page = params.page ?? 1;
-    const pageSize = params.pageSize ?? 10;
-    const totalCount = list.length;
-    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-    const sliced = list.slice((page - 1) * pageSize, page * pageSize);
-
+    const p = res.pagination;
     return {
-      data: sliced,
+      data: res.data.map(mapPostOffice),
       pagination: {
-        currentPage: page,
-        totalPages,
-        totalCount,
-        hasNext: page < totalPages,
-        hasPrevious: page > 1,
+        currentPage:  p.currentPage,
+        pageSize:     p.pageSize,
+        totalCount:   p.totalCount,
+        totalPages:   p.totalPages,
+        hasNext:      p.hasNext,
+        hasPrevious:  p.hasPrevious,
       },
     };
   },
 
+  // ── Single ────────────────────────────────────────────────────────────────────
+
   async getById(id: string): Promise<ApiResponse<PostOffice>> {
-    await delay();
-    const item = MOCK_DATA.find((p) => p.id === id);
-    if (!item) throw new Error("Not found");
-    return { data: item };
+    const res = await apiClient.get<RawSingleResponse>(`/post-offices/${id}`);
+    return { data: mapPostOffice(res.data) };
   },
+
+  // ── Create ───────────────────────────────────────────────────────────────────
 
   async create(data: CreatePostOfficeRequest): Promise<ApiResponse<PostOffice>> {
-    await delay();
-    const newItem: PostOffice = {
-      id: genId(),
-      ...data,
-      status: "ACTIVE",
-      totalShipments: 0,
-      createdAt: new Date().toISOString(),
-    };
-    MOCK_DATA.unshift(newItem);
-    return { data: newItem };
+    const res = await apiClient.post<RawSingleResponse>("/post-offices", {
+      name:        data.name,
+      code:        data.code,
+      description: data.description,
+      province:    data.province,
+      address:     data.address,
+      phone:       data.phone,
+      latitude:    data.latitude,
+      longitude:   data.longitude,
+      postOfficeHours: data.postOfficeHours,
+    });
+    return { data: mapPostOffice(res.data) };
   },
+
+  // ── Update ───────────────────────────────────────────────────────────────────
 
   async update(id: string, data: UpdatePostOfficeRequest): Promise<ApiResponse<PostOffice>> {
-    await delay();
-    const idx = MOCK_DATA.findIndex((p) => p.id === id);
-    if (idx === -1) throw new Error("Not found");
-    MOCK_DATA[idx] = { ...MOCK_DATA[idx], ...data };
-    return { data: MOCK_DATA[idx] };
+    const res = await apiClient.put<RawSingleResponse>(`/post-offices/${id}`, {
+      name:        data.name,
+      code:        data.code,
+      description: data.description,
+      isActive:    data.isActive,
+      province:    data.province,
+      address:     data.address,
+      phone:       data.phone,
+      latitude:    data.latitude,
+      longitude:   data.longitude,
+      postOfficeHours: data.postOfficeHours,
+    });
+    return { data: mapPostOffice(res.data) };
   },
 
+  // ── Delete ───────────────────────────────────────────────────────────────────
+
   async delete(id: string): Promise<ApiResponse<void>> {
-    await delay();
-    MOCK_DATA = MOCK_DATA.filter((p) => p.id !== id);
+    await apiClient.delete(`/post-offices/${id}`);
     return { data: undefined };
   },
 };

@@ -12,7 +12,6 @@ import {
 // ─── Config ───────────────────────────────────────────────────────────────────
 
 const BASE    = "/users";
-const HEADERS = { headers: { "X-User-Role": "ADMIN" } };
 
 // ─── Raw types từ backend ─────────────────────────────────────────────────────
 
@@ -85,7 +84,6 @@ export const userService = {
         ...(params.role   && { role:   params.role   }),
         ...(params.status && { status: params.status }),
       },
-      ...HEADERS,
     });
 
     const p = res.pagination;
@@ -103,7 +101,7 @@ export const userService = {
   },
 
   async getById(id: string): Promise<ApiResponse<UserDetail>> {
-    const res = await apiClient.get<RawSingleResponse>(`${BASE}/${id}`, HEADERS);
+    const res = await apiClient.get<RawSingleResponse>(`${BASE}/${id}`);
     const user = mapUser(res.data);
     return {
       data: {
@@ -124,7 +122,7 @@ export const userService = {
       email:    data.email,
       phone:    data.phone,
       roles:    [data.role],
-    }, HEADERS);
+    });
     return { data: mapUser(res.data) };
   },
 
@@ -133,18 +131,18 @@ export const userService = {
     if (data.role)   { body.roles    = [data.role];              delete body.role;   }
     if (data.status) { body.isActive = data.status === "ACTIVE"; delete body.status; }
 
-    const res = await apiClient.put<RawSingleResponse>(`${BASE}/${id}`, body, HEADERS);
+    const res = await apiClient.put<RawSingleResponse>(`${BASE}/${id}`, body);
     return { data: mapUser(res.data) };
   },
 
   async delete(id: string): Promise<ApiResponse<void>> {
-    await apiClient.delete(`${BASE}/${id}`, HEADERS);
+    await apiClient.delete(`${BASE}/${id}`);
     return { data: undefined };
   },
 
   async resetPassword(id: string): Promise<ApiResponse<{ tempPassword: string }>> {
     const res = await apiClient.put<{ data: { tempPassword: string } }>(
-      `${BASE}/${id}/reset-password`, {}, HEADERS
+      `${BASE}/${id}/reset-password`
     );
     return { data: res.data };
   },

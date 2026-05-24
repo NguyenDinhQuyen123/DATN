@@ -1,5 +1,4 @@
 
-
 import DashboardGrowthCard from "../analytics/AdminDashboardGrowthCard";
 import DashboardRevenueCard from "../analytics/AdminDashboardRevenueCard";
 import DashboardSuccessRateCard from "../analytics/AdminDashboardSuccessRateCard";
@@ -15,6 +14,7 @@ interface Props {
 
     successRate: number;
     failedRate: number;
+    overdueOrders: number;
   };
 }
 
@@ -27,7 +27,7 @@ const DashboardOverview = ({
         title="Total Orders"
         value={overview.totalOrders}
         growth={overview.orderGrowth}
-        description="Compared to previous month"
+        description="Compared to previous period"
       />
 
       <DashboardRevenueCard
@@ -37,12 +37,12 @@ const DashboardOverview = ({
 
       <DashboardSuccessRateCard
         successRate={overview.successRate}
-        growth={5}
+        growth={overview.orderGrowth}
       />
 
       <DashboardFailedRateCard
         failedRate={overview.failedRate}
-        growth={-2}
+        growth={-overview.orderGrowth}
       />
     </div>
   );

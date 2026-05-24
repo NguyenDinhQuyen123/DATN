@@ -1,57 +1,104 @@
-// import { useEffect, useState } from "react";
-// // import { dashboardService } from "../services/dashboard.service";
-// import { DashboardOverview } from "../types/dashboard.type";
+"use client";
 
-// export const useDashboard = () => {
+import { useCallback, useEffect, useState } from "react";
+import { dashboardService } from "../services/dashboard.service";
+import {
+  DashboardOverview,
+  RecentOrder,
+  DelayedOrder,
+  CodByDriverItem,
+} from "../types/dashboard.type";
 
-//   const [loading, setLoading] = useState(true);
-//   const [overview, setOverview] =  useState<DashboardOverview | null>(null);
-//   const [orderTrends, setOrderTrends] = useState([]);
-//   const [deliveryStatus, setDeliveryStatus] = useState(null);
-//   const [topShippers, setTopShippers] = useState([]);
- 
+export type DateRange = "7days" | "30days" | "12months";
 
-//   const fetchDashboard = async () => {
-//     try {
-//       setLoading(true);
+interface UseDashboardReturn {
+  loading: boolean;
+  overview: DashboardOverview | null;
+  revenueTrend: Array<{ label: string; revenue: number }>;
+  orderTrend: Array<{ label: string; total: number }>;
+  deliveryStatus: Array<{ name: string; value: number }>;
+  topDrivers: CodByDriverItem[];
+  recentOrders: RecentOrder[];
+  delayedOrders: DelayedOrder[];
+  selectedRange: DateRange;
+  error: string | null;
 
-//       const [
-//         overviewRes,
-//         trendRes,
-//         deliveryRes,
-//         shipperRes,
-//         alertRes,
-//       ] = await Promise.all([
-//         dashboardService.getOverview(),
-//         dashboardService.getOrderTrends(),
-//         dashboardService.getDeliveryStatus(),
-//         dashboardService.getTopShippers(),
-        
-//       ]);
+  refetch: () => void;
+  setSelectedRange: (range: DateRange) => void;
+}
 
-//       setOverview(overviewRes.data);
-//       setOrderTrends(trendRes.data);
-//       setDeliveryStatus(deliveryRes.data);
-//       setTopShippers(shipperRes.data);
-      
-//     } catch (error) {
-//       console.log(error);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
+export const useDashboard = (): UseDashboardReturn => {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedRange, setSelectedRange] = useState<DateRange>("30days");
 
-//   useEffect(() => {
-//     fetchDashboard();
-//   }, []);
+  const [overview, setOverview] = useState<DashboardOverview | null>(null);
+  const [revenueTrend, setRevenueTrend] = useState<Array<{ label: string; revenue: number }>>([]);
+  const [orderTrend, setOrderTrend] = useState<Array<{ label: string; total: number }>>([]);
+  const [deliveryStatus, setDeliveryStatus] = useState<Array<{ name: string; value: number }>>([]);
+  const [topDrivers, setTopDrivers] = useState<CodByDriverItem[]>([]);
+  const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([]);
+  const [delayedOrders, setDelayedOrders] = useState<DelayedOrder[]>([]);
 
-//   return {
-//     loading,
-//     overview,
-//     orderTrends,
-//     deliveryStatus,
-//     topShippers,
-    
-//     refetch: fetchDashboard,
-//   };
-// };
+  const fetchDashboard = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const [
+        overviewData,
+        revenueData,
+        orderData,
+        statusData,
+        driversData,
+        recentData,
+        delayedData,
+      ] = await Promise.all([
+        dashboardService.getOverview(selectedRange),
+        dashboardService.getRevenueTrend(selectedRange),
+        dashboardService.getOrderTrend(selectedRange),
+        dashboardService.getDeliveryStatus(selectedRange),
+        dashboardService.getTopDrivers(selectedRange, 5),
+        dashboardService.getRecentShipments(1, 10, selectedRange),
+        dashboardService.getDelayedShipments(1, 10, selectedRange),
+      ]);
+
+      setOverview(overviewData);
+      setRevenueTrend(revenueData);
+      setOrderTrend(orderData);
+      setDeliveryStatus(statusData);
+      setTopDrivers(driversData);
+      setRecentOrders(recentData.items);
+      setDelayedOrders(delayedData.items);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to load dashboard data";
+      setError(message);
+      console.error("[useDashboard] fetch error:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedRange]);
+
+  useEffect(() => {
+    fetchDashboard();
+  }, [fetchDashboard]);
+
+  const handleSetSelectedRange = useCallback((range: DateRange) => {
+    setSelectedRange(range);
+  }, []);
+
+  return {
+    loading,
+    error,
+    overview,
+    revenueTrend,
+    orderTrend,
+    deliveryStatus,
+    topDrivers,
+    recentOrders,
+    delayedOrders,
+    selectedRange,
+    refetch: fetchDashboard,
+    setSelectedRange: handleSetSelectedRange,
+  };
+};

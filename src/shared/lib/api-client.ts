@@ -5,13 +5,10 @@
 //   - Login response body: { accessToken, refreshToken }
 //   - accessToken + refreshToken: stored in localStorage (survives page refresh)
 //   - Request interceptor: reads from localStorage, attaches Bearer token
-//   - Response interceptor: on 401, calls /auth/refresh-token
-//     (refresh token in localStorage, backend validates)
-//
-// Security note: localStorage is acceptable here because:
-//   - HTTPS is required in production
-//   - accessToken expires in 15 minutes
-//   - refreshToken rotation is implemented on backend
+//   - Response interceptor: on 401, calls /auth/refresh-token (retry once)
+//     If refresh succeeds → retry original request
+//     If refresh fails → redirect to /login
+//   - React Query retry is disabled for auth errors (handled here)
 // ============================================================================
 
 import type {
@@ -122,17 +119,33 @@ function createApiClient(): ApiClient {
   );
 
   // ── Response Interceptor (auto refresh on 401) ──────────────────────
+  //
+  // Flow:
+  //   1. Request fails with 401
+  //   2. If already retried → reject
+  //   3. If refresh token missing → reject (no recovery possible)
+  //   4. If another refresh is in-flight → queue this request
+  //   5. Refresh token → get new tokens → update localStorage
+  //   6. Retry original request with new token
+  //   7. If refresh fails → clear tokens → redirect to /login
 
   let isRefreshing = false;
   let refreshSubscribers: ((token: string) => void)[] = [];
 
-  function onRefreshed(token: string): void {
+  function subscribeToRefresh(callback: (token: string) => void): void {
+    refreshSubscribers.push(callback);
+  }
+
+  function notifySubscribers(token: string): void {
     refreshSubscribers.forEach((cb) => cb(token));
     refreshSubscribers = [];
   }
 
-  function addRefreshSubscriber(cb: (token: string) => void): void {
-    refreshSubscribers.push(cb);
+  function redirectToLogin(): void {
+    AuthTokenStore.clear();
+    if (typeof window !== 'undefined') {
+      window.location.href = '/login';
+    }
   }
 
   client.interceptors.response.use(
@@ -142,21 +155,28 @@ function createApiClient(): ApiClient {
         _retry?: boolean;
       };
 
+      // Only handle 401 errors with a valid config
       if (
+        !originalRequest ||
         error.response?.status !== 401 ||
         originalRequest._retry
       ) {
         return Promise.reject(toApiError(error));
       }
 
-      const refreshToken = AuthTokenStore.refreshToken;
-      if (!refreshToken) {
+      // Mark as retried so we don't re-enter this handler
+      originalRequest._retry = true;
+
+      // If we have no refresh token, there's nothing to recover with
+      if (!AuthTokenStore.refreshToken) {
+        redirectToLogin();
         return Promise.reject(toApiError(error));
       }
 
+      // If a refresh is already in flight, queue this request
       if (isRefreshing) {
         return new Promise((resolve) => {
-          addRefreshSubscriber((newToken: string) => {
+          subscribeToRefresh((newToken: string) => {
             if (originalRequest.headers) {
               originalRequest.headers.Authorization = `Bearer ${newToken}`;
             }
@@ -165,13 +185,14 @@ function createApiClient(): ApiClient {
         });
       }
 
-      originalRequest._retry = true;
+      // Start the refresh process
       isRefreshing = true;
 
       try {
-        const res = await axios.post<
-          { accessToken: string; refreshToken: string }
-        >(
+        const refreshToken = AuthTokenStore.refreshToken;
+
+        // Call refresh endpoint — backend validates refresh token
+        const res = await axios.post<{ accessToken: string; refreshToken: string }>(
           `${env.API_BASE_URL}/auth/refresh-token`,
           { refreshToken },
           { headers: { 'Content-Type': 'application/json' } },
@@ -180,17 +201,17 @@ function createApiClient(): ApiClient {
         const { accessToken, refreshToken: newRefreshToken } = res.data;
         AuthTokenStore.setTokens({ accessToken, refreshToken: newRefreshToken });
 
-        onRefreshed(accessToken);
+        // Notify all queued requests
+        notifySubscribers(accessToken);
 
+        // Retry the original request with the new token
         if (originalRequest.headers) {
           originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         }
         return client(originalRequest);
       } catch {
-        AuthTokenStore.clear();
-        if (typeof window !== 'undefined') {
-          window.location.href = '/login';
-        }
+        // Refresh failed — clear everything and redirect
+        redirectToLogin();
         return Promise.reject(toApiError(error));
       } finally {
         isRefreshing = false;
