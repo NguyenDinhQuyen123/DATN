@@ -22,7 +22,7 @@ const menuItems = [
   { name: "HOÀN 1 PHẦN", icon: CornerUpLeft, href: "/main/refund" },
   { name: "SẢN PHẨM", icon: AlertTriangle, href: "/main/products" },
   { name: "DÒNG TIỀN", icon: DollarSign, href: "/main/finance" },
-  { name: "Chat", icon: MessageSquare, href: "/main/chat" },
+  { name: "CHAT", icon: MessageSquare, href: "/main/chat" },
   { name: "THIẾT LẬP", icon: Settings, href: "/settings" },
 ];
 
