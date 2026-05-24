@@ -6,10 +6,10 @@ import { X } from "lucide-react";
 
 import { useCreateProduct} from "../../hooks/useProduct";
 
-import {useProductTypes} from "@/src/features/product-type/hooks/useProductType";
 
 import { useProfile } from "@/src/features/profile/hooks/useProfile";
 import { ProductForm } from "../../types/product.type";
+import { useProductTypes } from "@/src/features/admin-product-types/hooks/useProductType";
 
 type Props = {
   open: boolean;

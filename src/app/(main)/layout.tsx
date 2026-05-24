@@ -1,6 +1,8 @@
+"use client";
 import Footer from "@/src/shared/components/layout/footer";
 import Header from "@/src/shared/components/layout/header";
 import Sidebar from "@/src/shared/components/layout/dashboard-sidebar";
+import { useSidebarStore } from "@/src/shared/store/sidebar-store";
 
 export default function MainLayout({
   children,

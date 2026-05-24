@@ -8,9 +8,8 @@ import { authLoginService } from '../services/login.service';
 
 import type {
   LoginResponse,
-  LoginWithFirebaseRequest,
-  VerifyPhoneOtpRequest,
 } from '../types/login.type';
+import { AuthRoleValue } from '../constants/auth-role.constant';
 
 export const useLogin = () => {
   const { refreshSession } = useAuth();
@@ -68,7 +67,8 @@ export const useLogin = () => {
   const login = useCallback(
     async (
       identifier: string,
-      password: string
+      password: string,
+      role: AuthRoleValue
     ): Promise<LoginResponse> => {
       setLoading(true);
 
@@ -77,27 +77,28 @@ export const useLogin = () => {
       try {
         let res;
 
-        if (identifier.includes('@')) {
-          res =
-            await authLoginService.loginByEmail(
-              identifier,
-              password
-            );
-        } else if (
-          /^\d+$/.test(identifier)
-        ) {
-          res =
-            await authLoginService.loginByPhone(
-              identifier,
-              password
-            );
-        } else {
-          res =
-            await authLoginService.loginByCustomerCode(
-              identifier,
-              password
-            );
-        }
+      if (identifier.includes('@')) {
+        res =
+          await authLoginService.loginByEmail(
+            identifier,
+            password,
+            role
+          );
+      } else if (/^\d+$/.test(identifier)) {
+        res =
+          await authLoginService.loginByPhone(
+            identifier,
+            password,
+            role
+          );
+      } else {
+        res =
+          await authLoginService.loginByCustomerCode(
+            identifier,
+            password,
+            role
+        );
+    }
 
         const data = res.data;
 
@@ -120,91 +121,9 @@ export const useLogin = () => {
     [handleLoginSuccess]
   );
 
-  // ─────────────────────────────────────────────
-  // FIREBASE LOGIN
-  // ─────────────────────────────────────────────
-
-  const loginWithFirebase = useCallback(
-    async (
-      data: LoginWithFirebaseRequest
-    ): Promise<LoginResponse> => {
-      setLoading(true);
-
-      setError(null);
-
-      try {
-        const res =
-          await authLoginService.loginWithFirebase(
-            data
-          );
-
-        const responseData = res.data;
-
-        await handleLoginSuccess(responseData);
-
-        return responseData;
-      } catch (err) {
-        const message =
-          err instanceof Error
-            ? err.message
-            : 'Đăng nhập Firebase thất bại';
-
-        setError(message);
-
-        throw err;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [handleLoginSuccess]
-  );
-
-  // ─────────────────────────────────────────────
-  // VERIFY OTP
-  // ─────────────────────────────────────────────
-
-  const verifyPhoneOtp = useCallback(
-    async (
-      data: VerifyPhoneOtpRequest
-    ): Promise<LoginResponse> => {
-      setLoading(true);
-
-      setError(null);
-
-      try {
-        const res =
-          await authLoginService.verifyPhoneOtp(
-            data
-          );
-
-        const responseData = res.data;
-
-        await handleLoginSuccess(responseData);
-
-        return responseData;
-      } catch (err) {
-        const message =
-          err instanceof Error
-            ? err.message
-            : 'Xác thực OTP thất bại';
-
-        setError(message);
-
-        throw err;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [handleLoginSuccess]
-  );
 
   return {
     login,
-
-    loginWithFirebase,
-
-    verifyPhoneOtp,
-
     loading,
 
     error,

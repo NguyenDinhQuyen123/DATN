@@ -8,7 +8,7 @@ import ProductPagination from "@/src/features/product/components/main/ProductPag
 import ProductTable from "@/src/features/product/components/main/ProductTable";
 
 import { useProducts } from "@/src/features/product/hooks/useProduct";
-import { useProductTypes } from "@/src/features/product-type/hooks/useProductType";
+import { useProductTypes } from "../../admin-product-types/hooks/useProductType";
 
 export default function ProductsPage() {
 

@@ -134,12 +134,12 @@ function createApiClient(): ApiClient {
           _retry?: boolean;
         };
 
-      if (
-        !originalRequest ||
-        error.response?.status !== 401 ||
-        originalRequest._retry
-        originalRequest._retry
-      ) {
+     if (
+  error.response?.status !== 401 ||
+  originalRequest._retry
+) {
+  return Promise.reject(toApiError(error));
+} {
         return Promise.reject(toApiError(error));
       }
 

@@ -44,6 +44,8 @@ export default function LoginPage() {
             onSubmit={handleLogin}
             loading={loading}
             error={error}
+            selectedRole={selectedRole}
+            onRoleChange={setSelectedRole}
             onGoRegister={() => router.push("/register")}
           />
         </div>
