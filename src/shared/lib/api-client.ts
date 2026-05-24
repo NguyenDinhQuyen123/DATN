@@ -1,9 +1,17 @@
 // ============================================================================
 // Client-side API Client — Axios Singleton
 //
-// Calls the backend directly. Token management via interceptors:
-// - Request interceptor: attaches Bearer token from AuthTokenStore
-// - Response interceptor: on 401, refreshes token and retries once
+// Token flow (cross-origin: localhost → api.astrov3.app):
+//   - Login response body: { accessToken, refreshToken }
+//   - accessToken + refreshToken: stored in localStorage (survives page refresh)
+//   - Request interceptor: reads from localStorage, attaches Bearer token
+//   - Response interceptor: on 401, calls /auth/refresh-token
+//     (refresh token in localStorage, backend validates)
+//
+// Security note: localStorage is acceptable here because:
+//   - HTTPS is required in production
+//   - accessToken expires in 15 minutes
+//   - refreshToken rotation is implemented on backend
 // ============================================================================
 
 import type {
@@ -47,35 +55,38 @@ interface ApiClient extends AxiosInstance {
   ): Promise<R>;
 }
 
-// ── Token Store (in-memory, shared across modules) ──────────────────────
+// ── Token Storage (localStorage — survives page refresh) ──────────────────
 
-interface TokenPair {
-  accessToken: string;
-  refreshToken: string;
-}
+const LS_KEYS = {
+  ACCESS_TOKEN: 'wms_access_token',
+  REFRESH_TOKEN: 'wms_refresh_token',
+} as const;
 
-/** In-memory token store — never persisted to localStorage/sessionStorage. */
 export const AuthTokenStore = {
-  _tokens: null as TokenPair | null,
-
   get accessToken(): string | null {
-    return this._tokens?.accessToken ?? null;
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem(LS_KEYS.ACCESS_TOKEN);
   },
 
   get refreshToken(): string | null {
-    return this._tokens?.refreshToken ?? null;
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem(LS_KEYS.REFRESH_TOKEN);
   },
 
-  setTokens(tokens: TokenPair): void {
-    this._tokens = tokens;
+  setTokens(tokens: { accessToken: string; refreshToken: string }): void {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem(LS_KEYS.ACCESS_TOKEN, tokens.accessToken);
+    localStorage.setItem(LS_KEYS.REFRESH_TOKEN, tokens.refreshToken);
   },
 
   clear(): void {
-    this._tokens = null;
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(LS_KEYS.ACCESS_TOKEN);
+    localStorage.removeItem(LS_KEYS.REFRESH_TOKEN);
   },
 
   get isAuthenticated(): boolean {
-    return this._tokens?.accessToken != null;
+    return this.accessToken != null;
   },
 };
 
@@ -104,12 +115,10 @@ function createApiClient(): ApiClient {
   );
 
   // ── Response Unwrap Interceptor ─────────────────────────────────────
-  // Axios wraps response in { data, status, headers, ... }.
-  // We only want the response body, so all services get plain data.
 
   client.interceptors.response.use(
     (response) => response.data,
-    undefined, // error handled by the next interceptor
+    undefined,
   );
 
   // ── Response Interceptor (auto refresh on 401) ──────────────────────
@@ -133,17 +142,19 @@ function createApiClient(): ApiClient {
         _retry?: boolean;
       };
 
-      // Only retry on 401 and if we have a refresh token
       if (
         error.response?.status !== 401 ||
-        originalRequest._retry ||
-        !AuthTokenStore.refreshToken
+        originalRequest._retry
       ) {
         return Promise.reject(toApiError(error));
       }
 
+      const refreshToken = AuthTokenStore.refreshToken;
+      if (!refreshToken) {
+        return Promise.reject(toApiError(error));
+      }
+
       if (isRefreshing) {
-        // Another request is already refreshing — wait for it
         return new Promise((resolve) => {
           addRefreshSubscriber((newToken: string) => {
             if (originalRequest.headers) {
@@ -158,26 +169,24 @@ function createApiClient(): ApiClient {
       isRefreshing = true;
 
       try {
-        // Call refresh endpoint directly (bypass interceptors)
-        const res = await axios.post(
+        const res = await axios.post<
+          { accessToken: string; refreshToken: string }
+        >(
           `${env.API_BASE_URL}/auth/refresh-token`,
-          { refreshToken: AuthTokenStore.refreshToken },
+          { refreshToken },
           { headers: { 'Content-Type': 'application/json' } },
         );
 
-        const { accessToken, refreshToken } = res.data;
-        AuthTokenStore.setTokens({ accessToken, refreshToken });
+        const { accessToken, refreshToken: newRefreshToken } = res.data;
+        AuthTokenStore.setTokens({ accessToken, refreshToken: newRefreshToken });
 
-        // Notify all waiting requests
         onRefreshed(accessToken);
 
-        // Retry original request
         if (originalRequest.headers) {
           originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         }
         return client(originalRequest);
       } catch {
-        // Refresh failed — clear tokens, redirect to login
         AuthTokenStore.clear();
         if (typeof window !== 'undefined') {
           window.location.href = '/login';

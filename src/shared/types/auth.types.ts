@@ -13,11 +13,15 @@ export interface AuthUser {
   customerCode?: string;
 }
 
-/** JWT payload structure matching the backend token format. */
+/**
+ * JWT payload structure matching the backend token format.
+ * The backend uses ClaimTypes.Role for each role (multiple claims, not a single string).
+ * On the wire, this appears as multiple key-value pairs in the payload.
+ */
 export interface JwtPayloadCustom {
   sub: string;
   email?: string;
-  role?: string;
+  fullName?: string;
   exp: number;
   iat?: number;
 }

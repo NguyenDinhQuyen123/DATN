@@ -33,17 +33,17 @@ export default function Header() {
 
           {isLoggedIn ? (
             <>
-              <Link href="/main/dashboard" className="text-red-500 border-b-2 border-red-500 pb-1">
+              <Link href="/dashboard" className="text-red-500 border-b-2 border-red-500 pb-1">
                 TỔNG QUAN
               </Link>
-              <Link href="/orders">ĐƠN HÀNG</Link>
+              <Link href="/shipments">ĐƠN HÀNG</Link>
               <Link href="/returns">HOÀN 1 PHẦN</Link>
               <Link href="/products">SẢN PHẨM</Link>
               <Link href="/finance">DÒNG TIỀN</Link>
             </>
           ) : (
             <>
-              <Link href="/main/dashboard" className="hover:text-red-500">
+              <Link href="/dashboard" className="hover:text-red-500">
                 Trang chủ
               </Link>
               <Link href="#">Giới thiệu</Link>
@@ -106,7 +106,7 @@ export default function Header() {
             </div>
           ) : (
             <Link
-              href="/auth/login"
+              href="/login"
               className="bg-red-500 text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-red-600 transition"
             >
               Đăng nhập / Đăng ký

@@ -1,5 +1,5 @@
-import UsersAdminPage from "@/src/features/user/pages/userAdminPage";
+import AdminUserPage from "@/src/features/admin-users/pages/AdminUserPage";
 
 export default function Page() {
-  return <UsersAdminPage />;
+  return <AdminUserPage />;
 }

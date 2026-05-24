@@ -5,5 +5,6 @@ export const useProfile = () => {
   return useQuery({
     queryKey: ["profile"],
     queryFn: () => profileService.getProfile(),
+    select: (response) => response?.data ?? null,
   });
 };

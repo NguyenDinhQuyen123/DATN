@@ -13,29 +13,18 @@ import {
   Truck,
   Building2,
 } from "lucide-react";
-
-type SidebarProps = {
-  isOpen: boolean;
-  setIsOpen: React.Dispatch<
-    React.SetStateAction<boolean>
-  >;
-};
+import { useSidebarStore } from "@/src/shared/store/sidebar-store";
 
 const menuItems = [
   {
     title: "Dashboard",
-    href: "/admin",
+    href: "/admin/dashboard",
     icon: LayoutDashboard,
   },
   {
     title: "Users",
     href: "/admin/users",
     icon: Users,
-  },
-  {
-    title: "Products",
-    href: "/admin/products",
-    icon: Package,
   },
   {
     title: "Product Types",
@@ -51,19 +40,12 @@ const menuItems = [
     title: "Shipments",
     href: "/admin/shipments",
     icon: Truck,
-  },
-  {
-    title: "Receiver Addresses",
-    href: "/admin/receiver-addresses",
-    icon: MapPin,
-  },
+  }
 ];
 
-export default function Sidebar({
-  isOpen,
-  setIsOpen,
-}: SidebarProps) {
+export default function Sidebar() {
   const pathname = usePathname();
+  const { admin, toggleAdmin } = useSidebarStore();
 
   return (
     <aside
@@ -80,7 +62,7 @@ export default function Sidebar({
         border-r
         border-blue-950
         shadow-xl
-        ${isOpen ? "w-64" : "w-20"}
+        ${admin.isOpen ? "w-64" : "w-20"}
       `}
     >
       {/* Header */}
@@ -94,7 +76,7 @@ export default function Sidebar({
           border-slate-700
         "
       >
-        {isOpen && (
+        {admin.isOpen && (
           <div>
             <h1 className="text-2xl font-extrabold tracking-wide text-white">
               Admin Panel
@@ -107,7 +89,7 @@ export default function Sidebar({
         )}
 
         <button
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={toggleAdmin}
           className="
             p-2
             rounded-xl
@@ -116,7 +98,7 @@ export default function Sidebar({
             transition-all
           "
         >
-          {isOpen ? (
+          {admin.isOpen ? (
             <ChevronLeft size={22} />
           ) : (
             <Menu size={22} />
@@ -174,7 +156,7 @@ export default function Sidebar({
                 `}
               />
 
-              {isOpen && (
+              {admin.isOpen && (
                 <span className="whitespace-nowrap text-sm font-semibold">
                   {item.title}
                 </span>
@@ -185,7 +167,7 @@ export default function Sidebar({
       </nav>
 
       {/* Footer */}
-      {isOpen && (
+      {admin.isOpen && (
         <div
           className="
             absolute

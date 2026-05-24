@@ -9,7 +9,7 @@ import ProductSearch from "@/src/features/product/components/main/ProductSearch"
 import ProductTable from "@/src/features/product/components/main/ProductTable";
 
 import { useProduct } from "@/src/features/product/hooks/useProduct";
-import { useProductType } from "@/src/features/product-type/hooks/useProductType";
+import { useProductType } from "@/src/features/admin-product-types/hooks/useProductType";
 
 export default function ProductsPage() {
   const [page, setPage] = useState(1);

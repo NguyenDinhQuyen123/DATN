@@ -4,19 +4,21 @@ import { useLogin } from "../hooks/useLogin";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import LoginForm from "../components/LoginForm";
+import { useState } from "react";
+import { AUTH_ROLES } from "../constants/auth-role.constant";
+import type { AuthRoleValue } from "../constants/auth-role.constant";
 
 export default function LoginPage() {
   const { login, error, loading, clearError } = useLogin();
   const router = useRouter();
+  const [selectedRole, setSelectedRole] = useState<AuthRoleValue>(AUTH_ROLES.USER.value);
 
-  const handleLogin = async (identifier: string, password: string) => {
+  const handleLogin = async (identifier: string, password: string, role: AuthRoleValue) => {
     try {
       clearError();
-
-      await login(identifier, password);
+      await login(identifier, password, role);
     } catch (err) {
-      console.
-        error("Login failed:", err);
+      console.error("Login failed:", err);
     }
   };
 
@@ -43,6 +45,8 @@ export default function LoginPage() {
             loading={loading}
             error={error}
             onGoRegister={() => router.push("/auth/register")}
+            selectedRole={selectedRole}
+            onRoleChange={setSelectedRole}
           />
         </div>
       </div>

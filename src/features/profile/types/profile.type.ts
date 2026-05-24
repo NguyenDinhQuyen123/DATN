@@ -38,13 +38,4 @@ export interface FullProfile extends Profile {
   lng: number | null;
 }
 
-export interface ProfileResponse {
-  data: {
-    user: FullProfile;
-  };
-
-  success: boolean;
-  message: string;
-  error: string | null;
-  timestamp: string;
-}
+export type ProfileResponse = FullProfile;

@@ -119,7 +119,7 @@ export default function RegisterForm({ onSubmit, loading, error, success }: Prop
       setLocalSuccess("Đăng ký thành công! Đang chuyển trang...");
       setIsRedirecting(true);
       setTimeout(() => {
-        window.location.href = "/auth/login";
+        window.location.href = "/login";
       }, 1500);
     } catch (err: unknown) {
       setIsRedirecting(false);
@@ -315,7 +315,7 @@ export default function RegisterForm({ onSubmit, loading, error, success }: Prop
 
         <p className="text-center text-sm mt-4">
           Bạn đã có tài khoản?{" "}
-          <a href="/auth/login" className="text-blue-500 font-bold hover:underline">
+          <a href="/login" className="text-blue-500 font-bold hover:underline">
             Đăng nhập
           </a>
         </p>

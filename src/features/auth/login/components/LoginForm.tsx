@@ -2,12 +2,16 @@
 
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import RoleDropdown from "./RoleDropdown";
+import type { AuthRoleValue } from "../constants/auth-role.constant";
 
 type Props = {
-  onSubmit: (identifier: string, password: string) => void;
+  onSubmit: (identifier: string, password: string, role: AuthRoleValue) => void;
   onGoRegister: () => void;
   loading: boolean;
   error?: string | null;
+  selectedRole: AuthRoleValue;
+  onRoleChange: (role: AuthRoleValue) => void;
 };
 
 export default function LoginForm({
@@ -15,6 +19,8 @@ export default function LoginForm({
   onGoRegister,
   loading,
   error,
+  selectedRole,
+  onRoleChange,
 }: Props) {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +28,7 @@ export default function LoginForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(identifier, password);
+    onSubmit(identifier, password, selectedRole);
   };
 
   return (
@@ -30,9 +36,12 @@ export default function LoginForm({
       onSubmit={handleSubmit}
       className="w-full max-w-md bg-white/90 backdrop-blur-md p-8 rounded-2xl shadow-xl"
     >
-      <h2 className="text-3xl font-bold mb-8 text-center text-red-500">
+      <h2 className="text-3xl font-bold mb-6 text-center text-red-500">
         Đăng nhập
       </h2>
+
+      {/* Role Selector */}
+      <RoleDropdown value={selectedRole} onChange={onRoleChange} />
 
       {/* Identifier */}
       <div className="mb-4">
