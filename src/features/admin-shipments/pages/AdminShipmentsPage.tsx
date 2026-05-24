@@ -1,46 +1,174 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
-
 import { useState } from "react";
-import { Package, Plus, Truck, CheckCircle, XCircle, Clock, AlertCircle } from "lucide-react";
+import {
+  Package, Plus, Truck, CheckCircle, XCircle, Clock,
+} from "lucide-react";
 import { useShipment } from "../hooks/useShipment";
-import { ShipmentPriority, ShipmentStatus, ShipmentType } from "../types/shipment.type";
-import { STATUS_CONFIG, PRIORITY_CONFIG, SHIPMENT_STATUSES, SHIPMENT_PRIORITIES, SHIPMENT_TYPES, TYPE_CONFIG } from "../constants/shipment.constant";
-import { confirmDelete, showDeleteSuccess, showDeleteError } from "@/src/shared/utils/confirm-dialog";
+import { ShipmentStatus } from "../types/shipment.type";
+import {
+  STATUS_CONFIG,
+  SHIPMENT_STATUSES,
+  IN_PROGRESS_STATUSES,
+  DELIVERING_STATUSES,
+  FAILED_STATUSES,
+} from "../constants/shipment.constant";
 
 import AdminShipmentSearch from "../components/AdminShipmentSearch";
 import AdminShipmentTable from "../components/AdminShipmentTable";
 import AdminShipmentPagination from "../components/AdminShipmentPagination";
 import AdminShipmentFormModal from "../components/AdminShipmentFormModal";
+import AssignDriverModal from "../components/AssignDriverModal";
+
+import {
+  confirmAssign,
+  confirmUnassign,
+  confirmReassign,
+  confirmDispatch,
+  promptCancel,
+  shipmentCallbacks,
+} from "../utils/shipment-confirm-dialog";
 
 export default function ShipmentPage() {
-  const { useGetAll, useDelete } = useShipment();
+  const {
+    useGetAll,
+    useGetDrivers,
+    useAssign,
+    useUnassign,
+    useReassign,
+    useDispatch,
+    useCancel,
+  } = useShipment();
 
+  // ── Filter state ────────────────────────────────────────────────────────
   const [page, setPage]         = useState(1);
   const [search, setSearch]     = useState("");
-  const [status, setStatus]     = useState<ShipmentStatus | "">("");
-  const [priority, setPriority] = useState<ShipmentPriority | "">("");
-  const [type, setType]         = useState<ShipmentType | "">("");
+  const [statusFilter, setStatusFilter] = useState<ShipmentStatus | "">("");
+  const pageSize = 10;
 
-  const { data, isLoading } = useGetAll({ page, pageSize: 10, search, status, priority, type });
-  const { mutate: deleteItem }  = useDelete();
+  // ── Data queries ─────────────────────────────────────────────────────────
+  const { data, isLoading, refetch } = useGetAll({
+    page,
+    pageSize,
+    trackingCode: search || undefined,
+    status: statusFilter || undefined,
+  });
 
-  const [open, setOpen]     = useState(false);
-  const [editId, setEditId] = useState<string | null>(null);
+  const { data: driversData, isLoading: isLoadingDrivers } = useGetDrivers({ isActive: true });
 
-  const items      = data?.data ?? [];
+  // ── Mutations ────────────────────────────────────────────────────────────
+  const { mutate: assign,    isPending: isAssigning }    = useAssign();
+  const { mutate: unassign,  isPending: isUnassigning }  = useUnassign();
+  const { mutate: reassign,  isPending: isReassigning }  = useReassign();
+  const { mutate: dispatch,  isPending: isDispatching }  = useDispatch();
+  const { mutate: cancel,    isPending: isCancelling }    = useCancel();
+
+  // ── Modal state ─────────────────────────────────────────────────────────
+  const [formOpen, setFormOpen]       = useState(false);
+  const [editId, setEditId]           = useState<string | null>(null);
+
+  // Assign / reassign modal
+  const [assignModalOpen, setAssignModalOpen]       = useState(false);
+  const [assignMode, setAssignMode]                 = useState<"assign" | "reassign">("assign");
+  const [assignShipment, setAssignShipmentTarget]   = useState<ReturnType<typeof data.data>[number] | null>(null);
+
+  // ── Handlers ────────────────────────────────────────────────────────────
+  const handleEdit = (id: string) => {
+    setEditId(id);
+    setFormOpen(true);
+  };
+
+  const handleFormClose = () => {
+    setFormOpen(false);
+    setEditId(null);
+  };
+
+  // ── Assign ──────────────────────────────────────────────────────────────
+  const openAssignModal = (s: ReturnType<typeof data.data>[number], mode: "assign" | "reassign" = "assign") => {
+    setAssignShipmentTarget(s);
+    setAssignMode(mode);
+    setAssignModalOpen(true);
+  };
+
+  const handleAssignConfirm = async (driverId: string) => {
+    if (!assignShipment) return;
+    const driver = driversData?.data?.find((d: unknown) => (d as { id: string }).id === driverId);
+    const driverName = driver ? (driver as { fullName: string }).fullName : driverId;
+    const ok = await confirmAssign(driverName, assignShipment.trackingCode);
+    if (!ok) return;
+    assign(
+      { id: assignShipment.id, data: { deliveryStaffId: driverId } },
+      { onSuccess: () => { setAssignModalOpen(false); shipmentCallbacks.assignSuccess(); },
+        onError:   () => shipmentCallbacks.assignError(),
+      }
+    );
+  };
+
+  // ── Unassign ────────────────────────────────────────────────────────────
+  const handleUnassign = async (s: ReturnType<typeof data.data>[number]) => {
+    const ok = await confirmUnassign(s.trackingCode);
+    if (!ok) return;
+    unassign(s.id, {
+      onSuccess: () => shipmentCallbacks.unassignSuccess(),
+      onError:   () => shipmentCallbacks.unassignError(),
+    });
+  };
+
+  // ── Reassign ────────────────────────────────────────────────────────────
+  const handleReassign = async (s: ReturnType<typeof data.data>[number]) => {
+    openAssignModal(s, "reassign");
+  };
+
+  const handleReassignConfirm = async (newDriverId: string) => {
+    if (!assignShipment) return;
+    const driver = driversData?.data?.find((d: unknown) => (d as { id: string }).id === newDriverId);
+    const newDriverName = driver ? (driver as { fullName: string }).fullName : newDriverId;
+    const oldDriverName = assignShipment.assignedDriverName ?? "tài xế cũ";
+    const ok = await confirmReassign(oldDriverName, newDriverName, assignShipment.trackingCode);
+    if (!ok) return;
+    reassign(
+      { id: assignShipment.id, data: { newDriverId, reason: `Chuyển từ ${oldDriverName} sang ${newDriverName}` } },
+      { onSuccess: () => { setAssignModalOpen(false); shipmentCallbacks.reassignSuccess(); },
+        onError:   () => shipmentCallbacks.reassignError(),
+      }
+    );
+  };
+
+  // ── Dispatch ───────────────────────────────────────────────────────────
+  const handleDispatch = async (s: ReturnType<typeof data.data>[number]) => {
+    const ok = await confirmDispatch(s.trackingCode);
+    if (!ok) return;
+    dispatch(
+      { id: s.id },
+      { onSuccess: () => shipmentCallbacks.dispatchSuccess(),
+        onError:   () => shipmentCallbacks.dispatchError(),
+      }
+    );
+  };
+
+  // ── Cancel ──────────────────────────────────────────────────────────────
+  const handleCancel = async (s: ReturnType<typeof data.data>[number]) => {
+    const { confirmed, reason } = await promptCancel(s.trackingCode);
+    if (!confirmed) return;
+    cancel(
+      { id: s.id, data: reason ? { reason } : undefined },
+      { onSuccess: () => shipmentCallbacks.cancelSuccess(),
+        onError:   () => shipmentCallbacks.cancelError(),
+      }
+    );
+  };
+
+  // ── Stats ───────────────────────────────────────────────────────────────
+  const items  = data?.data ?? [];
   const pagination = data?.pagination;
-  const total      = pagination?.totalCount ?? 0;
+  const total = pagination?.totalCount ?? 0;
 
-  const handleDelete = (id: string) =>
-    confirmDelete(() => deleteItem(id, { onSuccess: showDeleteSuccess, onError: showDeleteError }));
-
-  // Stats from current page data
-  const delivered   = items.filter((s) => s.status === "DELIVERED").length;
-  const inTransit   = items.filter((s) => ["IN_TRANSIT", "DELIVERING", "AT_POST", "PICKED_UP"].includes(s.status)).length;
-  const failed      = items.filter((s) => ["FAILED", "RETURNED", "CANCELLED"].includes(s.status)).length;
-  const pending     = items.filter((s) => s.status === "PENDING").length;
+  const stats = {
+    inProgress: items.filter((s) => IN_PROGRESS_STATUSES.includes(s.status as ShipmentStatus)).length,
+    delivering: items.filter((s) => DELIVERING_STATUSES.includes(s.status as ShipmentStatus)).length,
+    delivered:  items.filter((s) => s.status === "DELIVERED").length,
+    failed:     items.filter((s) => FAILED_STATUSES.includes(s.status as ShipmentStatus)).length,
+  };
 
   return (
     <div className="space-y-5 p-6">
@@ -51,7 +179,7 @@ export default function ShipmentPage() {
           <p className="mt-0.5 text-sm text-slate-500">Theo dõi và quản lý toàn bộ đơn vận chuyển</p>
         </div>
         <button
-          onClick={() => { setEditId(null); setOpen(true); }}
+          onClick={() => { setEditId(null); setFormOpen(true); }}
           className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-200 transition hover:bg-blue-600 active:scale-95"
         >
           <Plus className="h-4 w-4" />
@@ -62,11 +190,11 @@ export default function ShipmentPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
-          { label: "Tổng vận đơn",      value: total,      icon: <Package       className="h-5 w-5" />, color: "bg-blue-50 text-blue-600"      },
-          { label: "Chờ lấy hàng",      value: pending,    icon: <Clock         className="h-5 w-5" />, color: "bg-slate-100 text-slate-600"   },
-          { label: "Đang vận chuyển",   value: inTransit,  icon: <Truck         className="h-5 w-5" />, color: "bg-amber-50 text-amber-600"    },
-          { label: "Đã giao",           value: delivered,  icon: <CheckCircle   className="h-5 w-5" />, color: "bg-emerald-50 text-emerald-600" },
-          { label: "Thất bại / Hoàn",   value: failed,     icon: <XCircle       className="h-5 w-5" />, color: "bg-red-50 text-red-600"        },
+          { label: "Tổng vận đơn",     value: total,            icon: <Package    className="h-5 w-5" />, color: "bg-blue-50 text-blue-600"       },
+          { label: "Đang xử lý",       value: stats.inProgress,  icon: <Clock      className="h-5 w-5" />, color: "bg-slate-100 text-slate-600"    },
+          { label: "Đang giao",         value: stats.delivering, icon: <Truck      className="h-5 w-5" />, color: "bg-amber-50 text-amber-600"     },
+          { label: "Đã giao",           value: stats.delivered,  icon: <CheckCircle className="h-5 w-5" />, color: "bg-emerald-50 text-emerald-600" },
+          { label: "Thất bại / Hoàn",  value: stats.failed,     icon: <XCircle    className="h-5 w-5" />, color: "bg-red-50 text-red-600"        },
         ].map((s) => (
           <div key={s.label} className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
             <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${s.color}`}>
@@ -82,45 +210,19 @@ export default function ShipmentPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        {/* Search */}
         <div className="flex-1 min-w-[220px]">
           <AdminShipmentSearch onSearch={(kw) => { setPage(1); setSearch(kw); }} />
         </div>
 
-        {/* Status filter */}
         <select
-          value={status}
-          onChange={(e) => { setPage(1); setStatus(e.target.value as ShipmentStatus | ""); }}
+          value={statusFilter}
+          onChange={(e) => { setPage(1); setStatusFilter(e.target.value as ShipmentStatus | ""); }}
           className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
         >
           <option value="">Tất cả trạng thái</option>
           {SHIPMENT_STATUSES.map((s: ShipmentStatus) => (
-          <option key={s} value={s}>{STATUS_CONFIG[s].label}</option>
-        ))}
-        </select>
-
-        {/* Priority filter */}
-        <select
-          value={priority}
-          onChange={(e) => { setPage(1); setPriority(e.target.value as ShipmentPriority | ""); }}
-          className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-        >
-          <option value="">Tất cả ưu tiên</option>
-            {SHIPMENT_PRIORITIES.map((p: ShipmentPriority) => (
-         <option key={p} value={p}>{PRIORITY_CONFIG[p].label}</option>
-        ))}
-        </select>
-
-        {/* Type filter */}
-        <select
-          value={type}
-          onChange={(e) => { setPage(1); setType(e.target.value as ShipmentType | ""); }}
-          className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-        >
-              <option value="">Tất cả loại hàng</option>
-                {SHIPMENT_TYPES.map((t: ShipmentType) => (
-                  <option key={t} value={t}>{TYPE_CONFIG[t].icon} {TYPE_CONFIG[t].label}</option>
-))}
+            <option key={s} value={s}>{STATUS_CONFIG[s].label}</option>
+          ))}
         </select>
       </div>
 
@@ -134,8 +236,21 @@ export default function ShipmentPage() {
       <AdminShipmentTable
         data={items}
         isLoading={isLoading}
-        onEdit={(id) => { setEditId(id); setOpen(true); }}
-        onDelete={handleDelete}
+        onEdit={handleEdit}
+        onDelete={(id) => {
+          const s = items.find((x) => x.id === id);
+          if (s) handleCancel(s);
+        }}
+        onAssign={(s) => openAssignModal(s, "assign")}
+        onUnassign={handleUnassign}
+        onReassign={handleReassign}
+        onDispatch={handleDispatch}
+        onCancel={handleCancel}
+        isAssigning={isAssigning}
+        isDispatching={isDispatching}
+        isUnassigning={isUnassigning}
+        isReassigning={isReassigning}
+        isCancelling={isCancelling}
       />
 
       {/* Pagination */}
@@ -146,11 +261,24 @@ export default function ShipmentPage() {
         />
       )}
 
-      {/* Modal */}
+      {/* Create / Edit modal */}
       <AdminShipmentFormModal
-        open={open}
-        onClose={() => setOpen(false)}
+        open={formOpen}
+        onClose={handleFormClose}
         editId={editId}
+      />
+
+      {/* Assign / Reassign modal */}
+      <AssignDriverModal
+        open={assignModalOpen}
+        onClose={() => setAssignModalOpen(false)}
+        mode={assignMode}
+        trackingCode={assignShipment?.trackingCode ?? ""}
+        currentDriverName={assignShipment?.assignedDriverName}
+        drivers={driversData?.data ?? []}
+        isLoadingDrivers={isLoadingDrivers}
+        onConfirm={assignMode === "reassign" ? handleReassignConfirm : handleAssignConfirm}
+        isPending={isAssigning || isReassigning}
       />
     </div>
   );

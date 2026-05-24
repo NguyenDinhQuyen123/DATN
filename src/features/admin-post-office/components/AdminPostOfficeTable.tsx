@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Edit2, Trash2, MapPin, Phone, User } from "lucide-react";
+import { Building2, Edit2, Trash2, MapPin, Phone } from "lucide-react";
 import { PostOffice, PostOfficeStatus } from "../types/postOffice.type";
 
 interface Props {
@@ -36,13 +36,24 @@ function StatusBadge({ status }: { status: PostOfficeStatus }) {
 function SkeletonRow() {
   return (
     <tr className="border-b border-slate-50">
-      {[48, 180, 200, 120, 120, 100, 160].map((w, i) => (
+      {[48, 180, 140, 120, 100, 160].map((w, i) => (
         <td key={i} className="px-4 py-4">
           <div className={`h-4 animate-pulse rounded-lg bg-slate-100`} style={{ width: w }} />
         </td>
       ))}
     </tr>
   );
+}
+
+// Parse "street, wardName" suffix from address field
+function parseAddress(address?: string): { street: string; ward: string } {
+  if (!address) return { street: "", ward: "" };
+  const idx = address.lastIndexOf(",");
+  if (idx < 0) return { street: address, ward: "" };
+  return {
+    street: address.slice(0, idx).trim(),
+    ward:   address.slice(idx + 1).trim(),
+  };
 }
 
 export default function AdminPostOfficeTable({ data, isLoading, onEdit, onDelete }: Props) {
@@ -52,7 +63,7 @@ export default function AdminPostOfficeTable({ data, isLoading, onEdit, onDelete
         <table className="w-full">
           <thead>
             <tr className="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white">
-              {["#", "Bưu cục", "Địa chỉ", "Quản lý", "Tỉnh/TP", "Trạng thái", "Hành động"].map((h) => (
+              {["#", "Bưu cục", "Địa chỉ", "Quận/Huyện", "Tỉnh/TP", "Trạng thái", "Hành động"].map((h) => (
                 <th key={h} className="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">{h}</th>
               ))}
             </tr>
@@ -78,92 +89,92 @@ export default function AdminPostOfficeTable({ data, isLoading, onEdit, onDelete
       <table className="w-full">
         <thead>
           <tr className="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white">
-            {["#", "Bưu cục", "Địa chỉ", "Quản lý", "Tỉnh/TP", "Trạng thái", "Hành động"].map((h) => (
+            {["#", "Bưu cục", "Địa chỉ", "Quận/Huyện", "Tỉnh/TP", "Trạng thái", "Hành động"].map((h) => (
               <th key={h} className="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">{h}</th>
             ))}
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-50">
-          {data.map((item, i) => (
-            <tr key={item.id} className="group transition-colors hover:bg-blue-50/30">
-              {/* Index */}
-              <td className="px-4 py-4">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-500">
-                  {i + 1}
-                </span>
-              </td>
+          {data.map((item, i) => {
+            const { street, ward } = parseAddress(item.address);
 
-              {/* Name + code */}
-              <td className="px-4 py-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500 shadow-sm shadow-blue-200">
-                    <Building2 className="h-4 w-4 text-white" />
+            return (
+              <tr key={item.id} className="group transition-colors hover:bg-blue-50/30">
+                {/* Index */}
+                <td className="px-4 py-4">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-500">
+                    {i + 1}
+                  </span>
+                </td>
+
+                {/* Name + code */}
+                <td className="px-4 py-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500 shadow-sm shadow-blue-200">
+                      <Building2 className="h-4 w-4 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-slate-800">{item.name}</p>
+                      <span className="mt-0.5 inline-block rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-500">
+                        {item.code}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-800">{item.name}</p>
-                    <span className="mt-0.5 inline-block rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-500">
-                      {item.code}
-                    </span>
+                </td>
+
+                {/* Street address */}
+                <td className="px-4 py-4">
+                  <div className="flex items-start gap-1.5">
+                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    <p className="text-sm text-slate-700">{street || "—"}</p>
                   </div>
-                </div>
-              </td>
+                  {item.phone && (
+                    <div className="mt-1 flex items-center gap-1.5">
+                      <Phone className="h-3 w-3 text-slate-300" />
+                      <span className="text-xs text-slate-400">{item.phone}</span>
+                    </div>
+                  )}
+                </td>
 
-              {/* Address */}
-              <td className="px-4 py-4">
-                <div className="flex items-start gap-1.5">
-                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
-                  <div>
-                    <p className="text-sm text-slate-700">{item.address}</p>
-                    <p className="text-xs text-slate-400">{item.district}</p>
+                {/* Ward / District */}
+                <td className="px-4 py-4">
+                  <span className="text-sm text-slate-700">{ward || "—"}</span>
+                </td>
+
+                {/* Province */}
+                <td className="px-4 py-4">
+                  <span className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-semibold ${PROVINCE_COLORS[item.province ?? ""] ?? "bg-slate-50 text-slate-600 border-slate-200"}`}>
+                    {item.province || "—"}
+                  </span>
+                </td>
+
+                {/* Status */}
+                <td className="px-4 py-4">
+                  <StatusBadge status={item.status} />
+                </td>
+
+                {/* Actions */}
+                <td className="px-4 py-4">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => onEdit(item.id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:border-blue-500 hover:bg-blue-500 hover:text-white active:scale-95"
+                    >
+                      <Edit2 className="h-3 w-3" />
+                      Sửa
+                    </button>
+                    <button
+                      onClick={() => onDelete(item.id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:border-red-500 hover:bg-red-500 hover:text-white active:scale-95"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      Xoá
+                    </button>
                   </div>
-                </div>
-              </td>
-
-              {/* Manager */}
-              <td className="px-4 py-4">
-                <div className="flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5 text-slate-400" />
-                  <span className="text-sm text-slate-700">{item.managerName}</span>
-                </div>
-                <div className="mt-1 flex items-center gap-1.5">
-                  <Phone className="h-3 w-3 text-slate-300" />
-                  <span className="text-xs text-slate-400">{item.phone}</span>
-                </div>
-              </td>
-
-              {/* Province */}
-              <td className="px-4 py-4">
-                <span className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-semibold ${PROVINCE_COLORS[item.province] ?? "bg-slate-50 text-slate-600 border-slate-200"}`}>
-                  {item.province}
-                </span>
-              </td>
-
-              {/* Status */}
-              <td className="px-4 py-4">
-                <StatusBadge status={item.status} />
-              </td>
-
-              {/* Actions */}
-              <td className="px-4 py-4">
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => onEdit(item.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:border-blue-500 hover:bg-blue-500 hover:text-white active:scale-95"
-                  >
-                    <Edit2 className="h-3 w-3" />
-                    Sửa
-                  </button>
-                  <button
-                    onClick={() => onDelete(item.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:border-red-500 hover:bg-red-500 hover:text-white active:scale-95"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                    Xoá
-                  </button>
-                </div>
-              </td>
-            </tr>
-          ))}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

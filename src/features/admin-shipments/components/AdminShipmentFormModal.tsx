@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Package, Plus, Edit2 } from "lucide-react";
 import { useShipment } from "../hooks/useShipment";
-import { CreateShipmentDto, ShipmentPriority, ShipmentStatus, ShipmentType, UpdateShipmentDto } from "../types/shipment.type";
-import { SHIPMENT_PRIORITIES, SHIPMENT_STATUSES, SHIPMENT_TYPES, STATUS_CONFIG, PRIORITY_CONFIG, TYPE_CONFIG } from "../constants/shipment.constant";
+import { CreateShipmentDto, Shipment, ShipmentStatus } from "../types/shipment.type";
+import { SHIPMENT_STATUSES, STATUS_CONFIG } from "../constants/shipment.constant";
 import FormModal from "@/src/shared/components/ui/form-modal";
 
 type Props = { open: boolean; onClose: () => void; editId: string | null };
@@ -12,23 +12,23 @@ type Form = CreateShipmentDto & { status?: ShipmentStatus };
 type FieldError = Partial<Record<keyof Form, string>>;
 
 const INITIAL: Form = {
-  customer: "", sender: "", senderPhone: "", senderAddr: "",
-  receiver: "", receiverPhone: "", receiverAddr: "",
-  region: "Nội thành", type: "PARCEL", priority: "STANDARD",
-  weight: 0, fee: 0, notes: "",
+  senderName: "", senderPhone: "", senderAddress: "",
+  receiverName: "", receiverPhone: "", receiverAddress: "",
+  productName: "", packageCount: 1, productType: "PARCEL",
+  weightKg: 0, shippingFee: 0, serviceType: "FAST",
+  notes: "", codAmount: undefined, isPaymentSender: false, isPaymentReceiver: false,
+  deliveryDeadlineHours: 48,
 };
 
 function validate(form: Form): FieldError {
   const e: FieldError = {};
-  if (!form.customer.trim())     e.customer     = "Tên khách hàng không được để trống";
-  if (!form.sender.trim())       e.sender       = "Người gửi không được để trống";
-  if (!form.senderPhone.trim())  e.senderPhone  = "SĐT người gửi không được để trống";
-  if (!form.senderAddr.trim())   e.senderAddr   = "Địa chỉ gửi không được để trống";
-  if (!form.receiver.trim())     e.receiver     = "Người nhận không được để trống";
-  if (!form.receiverPhone.trim())e.receiverPhone= "SĐT người nhận không được để trống";
-  if (!form.receiverAddr.trim()) e.receiverAddr = "Địa chỉ nhận không được để trống";
-  if (form.weight <= 0)          e.weight       = "Trọng lượng phải > 0";
-  if (form.fee < 0)              e.fee          = "Phí không hợp lệ";
+  if (!form.senderName.trim())        e.senderName        = "Tên người gửi không được để trống";
+  if (!form.senderPhone.trim())       e.senderPhone       = "SĐT người gửi không được để trống";
+  if (!form.senderAddress.trim())      e.senderAddress      = "Địa chỉ gửi không được để trống";
+  if (!form.receiverName.trim())       e.receiverName       = "Tên người nhận không được để trống";
+  if (!form.receiverPhone.trim())      e.receiverPhone      = "SĐT người nhận không được để trống";
+  if (!form.receiverAddress.trim())    e.receiverAddress    = "Địa chỉ nhận không được để trống";
+  if (form.weightKg <= 0)             e.weightKg          = "Trọng lượng phải > 0";
   return e;
 }
 
@@ -60,14 +60,14 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 export default function AdminShipmentFormModal({ open, onClose, editId }: Props) {
-  const { useCreate, useUpdate, useGetById } = useShipment();
+  const { useCreate, useUpdateStatus, useGetById } = useShipment();
   const { mutate: create, isPending: isCreating } = useCreate();
-  const { mutate: update, isPending: isUpdating } = useUpdate();
+  const { mutate: updateStatus, isPending: isUpdating } = useUpdateStatus();
   const { data } = useGetById(editId ?? undefined);
 
-  const [form, setForm]       = useState<Form>(INITIAL);
-  const [errors, setErrors]   = useState<FieldError>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [form, setForm]           = useState<Form>(INITIAL);
+  const [errors, setErrors]       = useState<FieldError>({});
+  const [submitted, setSubmitted]  = useState(false);
   const firstRef = useRef<HTMLInputElement>(null);
   const isLoading = isCreating || isUpdating;
 
@@ -82,18 +82,39 @@ export default function AdminShipmentFormModal({ open, onClose, editId }: Props)
   }, [open]);
 
   useEffect(() => {
-    if (data?.data) {
-      const s = data.data;
+    if (data?.data && editId) {
+      const s: Shipment = data.data;
       setForm({
-        customer: s.customer, sender: s.sender, senderPhone: s.senderPhone,
-        senderAddr: s.senderAddr, receiver: s.receiver, receiverPhone: s.receiverPhone,
-        receiverAddr: s.receiverAddr, region: s.region, type: s.type,
-        priority: s.priority, weight: s.weight, fee: s.fee,
-        codAmount: s.codAmount, notes: s.notes, status: s.status,
-        shipperId: s.shipper?.id,
+        senderName:           s.senderName,
+        senderPhone:          s.senderPhone,
+        senderAddress:        s.senderAddress,
+        senderRegionProvince:  s.senderRegionProvince,
+        senderRegionWard:     s.senderRegionWard,
+        receiverName:         s.receiverName,
+        receiverPhone:        s.receiverPhone,
+        receiverAddress:      s.receiverAddress,
+        receiverRegionProvince: s.receiverRegionProvince,
+        receiverRegionWard:   s.receiverRegionWard,
+        productName:          s.productName ?? "",
+        productType:          s.productType ?? "PARCEL",
+        weightKg:             s.weightKg,
+        shippingFee:          s.shippingFee,
+        serviceType:          s.serviceType ?? "FAST",
+        notes:                s.notes,
+        codAmount:            s.codAmount,
+        declaredValue:        s.declaredValue,
+        lengthCm:             s.lengthCm,
+        widthCm:              s.widthCm,
+        heightCm:             s.heightCm,
+        totalOrderValue:      s.totalOrderValue,
+        packageCount:         s.packageCount ?? 1,
+        deliveryDeadlineHours: 48,
+        isPaymentSender:      s.isPaymentSender,
+        isPaymentReceiver:    s.isPaymentReceiver,
+        status:               s.status,
       });
     }
-  }, [data]);
+  }, [data, editId]);
 
   useEffect(() => {
     if (submitted) setErrors(validate(form));
@@ -108,108 +129,217 @@ export default function AdminShipmentFormModal({ open, onClose, editId }: Props)
     setErrors(errs);
     if (Object.keys(errs).length) return;
 
+    // Strip status from create payload (not part of CreateShipmentDto)
+    const { status: _status, ...createPayload } = form as Form & { status?: string };
+
     if (editId) {
-      update({ id: editId, dto: form as UpdateShipmentDto }, { onSuccess: onClose });
+      updateStatus(
+        { id: editId, data: { newStatus: form.status as ShipmentStatus, note: form.notes } },
+        { onSuccess: onClose },
+      );
     } else {
-      create(form, { onSuccess: onClose });
+      create(createPayload as CreateShipmentDto, { onSuccess: onClose });
     }
   };
 
   const footer = (
     <>
-      <button onClick={onClose} disabled={isLoading} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50">Huỷ</button>
-      <button onClick={handleSubmit} disabled={isLoading} className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-600 active:scale-95 disabled:opacity-60">
-        {isLoading ? "Đang lưu..." : editId ? <><Edit2 className="h-4 w-4" />Cập nhật</> : <><Plus className="h-4 w-4" />Tạo vận đơn</>}
+      <button
+        onClick={onClose}
+        disabled={isLoading}
+        className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+      >
+        Huỷ
+      </button>
+      <button
+        onClick={handleSubmit}
+        disabled={isLoading}
+        className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-600 active:scale-95 disabled:opacity-60"
+      >
+        {isLoading
+          ? "Đang lưu..."
+          : editId
+            ? <><Edit2 className="h-4 w-4" />Cập nhật</>
+            : <><Plus className="h-4 w-4" />Tạo vận đơn</>}
       </button>
     </>
   );
 
   return (
     <FormModal
-      open={open} onClose={onClose}
+      open={open}
+      onClose={onClose}
       title={editId ? "Cập nhật vận đơn" : "Tạo vận đơn mới"}
       icon={editId ? <Edit2 className="h-4 w-4" /> : <Package className="h-4 w-4" />}
       footer={footer}
+      maxWidth="max-w-2xl"
     >
-      {/* Khách hàng */}
-      <Field label="Khách hàng" error={errors.customer}>
-        <input ref={firstRef} placeholder="Tên khách hàng" className={cls(errors.customer)} value={form.customer} onChange={(e) => set("customer", e.target.value)} />
-      </Field>
-
+      {/* ── Người gửi ── */}
       <SectionTitle>Thông tin người gửi</SectionTitle>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Người gửi" error={errors.sender}>
-          <input placeholder="Tên người gửi" className={cls(errors.sender)} value={form.sender} onChange={(e) => set("sender", e.target.value)} />
+        <Field label="Tên người gửi" error={errors.senderName}>
+          <input
+            ref={firstRef}
+            placeholder="Họ tên người gửi"
+            className={cls(errors.senderName)}
+            value={form.senderName}
+            onChange={(e) => set("senderName", e.target.value)}
+          />
         </Field>
         <Field label="SĐT người gửi" error={errors.senderPhone}>
-          <input placeholder="0901234567" className={cls(errors.senderPhone)} value={form.senderPhone} onChange={(e) => set("senderPhone", e.target.value)} />
+          <input
+            placeholder="0901234567"
+            className={cls(errors.senderPhone)}
+            value={form.senderPhone}
+            onChange={(e) => set("senderPhone", e.target.value)}
+          />
         </Field>
       </div>
-      <Field label="Địa chỉ gửi" error={errors.senderAddr}>
-        <input placeholder="Số nhà, đường, quận, tỉnh/TP" className={cls(errors.senderAddr)} value={form.senderAddr} onChange={(e) => set("senderAddr", e.target.value)} />
+      <Field label="Địa chỉ gửi" error={errors.senderAddress}>
+        <input
+          placeholder="Số nhà, đường, quận, tỉnh/TP"
+          className={cls(errors.senderAddress)}
+          value={form.senderAddress}
+          onChange={(e) => set("senderAddress", e.target.value)}
+        />
       </Field>
 
+      {/* ── Người nhận ── */}
       <SectionTitle>Thông tin người nhận</SectionTitle>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Người nhận" error={errors.receiver}>
-          <input placeholder="Tên người nhận" className={cls(errors.receiver)} value={form.receiver} onChange={(e) => set("receiver", e.target.value)} />
+        <Field label="Tên người nhận" error={errors.receiverName}>
+          <input
+            placeholder="Họ tên người nhận"
+            className={cls(errors.receiverName)}
+            value={form.receiverName}
+            onChange={(e) => set("receiverName", e.target.value)}
+          />
         </Field>
         <Field label="SĐT người nhận" error={errors.receiverPhone}>
-          <input placeholder="0901234567" className={cls(errors.receiverPhone)} value={form.receiverPhone} onChange={(e) => set("receiverPhone", e.target.value)} />
+          <input
+            placeholder="0901234567"
+            className={cls(errors.receiverPhone)}
+            value={form.receiverPhone}
+            onChange={(e) => set("receiverPhone", e.target.value)}
+          />
         </Field>
       </div>
-      <Field label="Địa chỉ nhận" error={errors.receiverAddr}>
-        <input placeholder="Số nhà, đường, quận, tỉnh/TP" className={cls(errors.receiverAddr)} value={form.receiverAddr} onChange={(e) => set("receiverAddr", e.target.value)} />
+      <Field label="Địa chỉ nhận" error={errors.receiverAddress}>
+        <input
+          placeholder="Số nhà, đường, quận, tỉnh/TP"
+          className={cls(errors.receiverAddress)}
+          value={form.receiverAddress}
+          onChange={(e) => set("receiverAddress", e.target.value)}
+        />
       </Field>
 
+      {/* ── Hàng hoá ── */}
       <SectionTitle>Thông tin hàng hoá</SectionTitle>
       <div className="grid grid-cols-3 gap-3">
-        <Field label="Loại hàng" error={errors.type}>
-          <select className={cls(errors.type)} value={form.type} onChange={(e) => set("type", e.target.value as ShipmentType)}>
-           {SHIPMENT_TYPES.map((t: ShipmentType) => (
-  <option key={t} value={t}>{TYPE_CONFIG[t].icon} {TYPE_CONFIG[t].label}</option>
-))}
+        <Field label="Loại hàng" error={undefined}>
+          <select
+            className={cls()}
+            value={form.productType}
+            onChange={(e) => set("productType", e.target.value)}
+          >
+            {["DOCUMENT","PARCEL","FRAGILE","BULKY","FOOD","ELECTRONICS"].map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
           </select>
         </Field>
-        <Field label="Ưu tiên" error={errors.priority}>
-          <select className={cls(errors.priority)} value={form.priority} onChange={(e) => set("priority", e.target.value as ShipmentPriority)}>
-           {SHIPMENT_PRIORITIES.map((p: ShipmentPriority) => (
-  <option key={p} value={p}>{PRIORITY_CONFIG[p].label}</option>
-))}
-          </select>
+        <Field label="Tên hàng hoá">
+          <input
+            placeholder="VD: Laptop Dell XPS..."
+            className={cls()}
+            value={form.productName ?? ""}
+            onChange={(e) => set("productName", e.target.value)}
+          />
         </Field>
-        <Field label="Khu vực" error={errors.region}>
-          <select className={cls(errors.region)} value={form.region} onChange={(e) => set("region", e.target.value)}>
-            <option value="Nội thành">Nội thành</option>
-            <option value="Ngoại thành">Ngoại thành</option>
-            <option value="Liên tỉnh">Liên tỉnh</option>
-          </select>
+        <Field label="Số kiện">
+          <input
+            type="number"
+            min={1}
+            placeholder="1"
+            className={cls()}
+            value={form.packageCount ?? 1}
+            onChange={(e) => set("packageCount", Number(e.target.value))}
+          />
         </Field>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <Field label="Trọng lượng (kg)" error={errors.weight}>
-          <input type="number" min={0} step={0.1} placeholder="0.0" className={cls(errors.weight)} value={form.weight} onChange={(e) => set("weight", Number(e.target.value))} />
+        <Field label="Trọng lượng (kg)" error={errors.weightKg}>
+          <input
+            type="number"
+            min={0}
+            step={0.1}
+            placeholder="0.0"
+            className={cls(errors.weightKg)}
+            value={form.weightKg || ""}
+            onChange={(e) => set("weightKg", Number(e.target.value))}
+          />
         </Field>
-        <Field label="Phí vận chuyển (₫)" error={errors.fee}>
-          <input type="number" min={0} placeholder="0" className={cls(errors.fee)} value={form.fee} onChange={(e) => set("fee", Number(e.target.value))} />
+        <Field label="Phí vận chuyển (₫)">
+          <input
+            type="number"
+            min={0}
+            placeholder="0"
+            className={cls()}
+            value={form.shippingFee || ""}
+            onChange={(e) => set("shippingFee", Number(e.target.value))}
+          />
         </Field>
         <Field label="Tiền COD (₫)">
-          <input type="number" min={0} placeholder="0" className={cls()} value={form.codAmount ?? ""} onChange={(e) => set("codAmount", Number(e.target.value) || undefined)} />
+          <input
+            type="number"
+            min={0}
+            placeholder="0"
+            className={cls()}
+            value={form.codAmount ?? ""}
+            onChange={(e) => set("codAmount", Number(e.target.value) || undefined)}
+          />
         </Field>
       </div>
 
-      {/* Status chỉ hiện khi edit */}
-      {editId && (
-        <Field label="Trạng thái" error={errors.status}>
-          <select className={cls(errors.status)} value={form.status ?? "PENDING"} onChange={(e) => set("status", e.target.value as ShipmentStatus)}>
-            {SHIPMENT_STATUSES.map((s: ShipmentStatus) => (
-  <option key={s} value={s}>{STATUS_CONFIG[s].label}</option>
-))}
-          </select>
+      <div className="grid grid-cols-4 gap-3">
+        <Field label="Dài (cm)">
+          <input type="number" min={0} placeholder="0" className={cls()} value={form.lengthCm ?? ""} onChange={(e) => set("lengthCm", Number(e.target.value))} />
         </Field>
-      )}
+        <Field label="Rộng (cm)">
+          <input type="number" min={0} placeholder="0" className={cls()} value={form.widthCm ?? ""} onChange={(e) => set("widthCm", Number(e.target.value))} />
+        </Field>
+        <Field label="Cao (cm)">
+          <input type="number" min={0} placeholder="0" className={cls()} value={form.heightCm ?? ""} onChange={(e) => set("heightCm", Number(e.target.value))} />
+        </Field>
+        <Field label="Giá trị khai (₫)">
+          <input type="number" min={0} placeholder="0" className={cls()} value={form.declaredValue ?? ""} onChange={(e) => set("declaredValue", Number(e.target.value))} />
+        </Field>
+      </div>
 
+      {/* ── Thanh toán ── */}
+      <SectionTitle>Thanh toán</SectionTitle>
+      <div className="flex gap-4">
+        <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <input
+            type="checkbox"
+            className="h-4 w-4 rounded border-slate-300 text-blue-500"
+            checked={form.isPaymentSender}
+            onChange={(e) => set("isPaymentSender", e.target.checked)}
+          />
+          Người gửi trả phí
+        </label>
+        <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <input
+            type="checkbox"
+            className="h-4 w-4 rounded border-slate-300 text-blue-500"
+            checked={form.isPaymentReceiver}
+            onChange={(e) => set("isPaymentReceiver", e.target.checked)}
+          />
+          Người nhận trả phí
+        </label>
+      </div>
+
+      {/* ── Ghi chú & Trạng thái ── */}
       <Field label="Ghi chú">
         <textarea
           placeholder="Hàng dễ vỡ, yêu cầu đặc biệt..."
@@ -219,6 +349,20 @@ export default function AdminShipmentFormModal({ open, onClose, editId }: Props)
           onChange={(e) => set("notes", e.target.value)}
         />
       </Field>
+
+      {editId && form.status && (
+        <Field label="Trạng thái" error={errors.status}>
+          <select
+            className={cls(errors.status)}
+            value={form.status}
+            onChange={(e) => set("status", e.target.value as ShipmentStatus)}
+          >
+            {SHIPMENT_STATUSES.map((s: ShipmentStatus) => (
+              <option key={s} value={s}>{STATUS_CONFIG[s].label}</option>
+            ))}
+          </select>
+        </Field>
+      )}
     </FormModal>
   );
 }

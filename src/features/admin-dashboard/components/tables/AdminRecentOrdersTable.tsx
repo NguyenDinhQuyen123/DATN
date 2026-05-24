@@ -1,5 +1,5 @@
 interface RecentOrder {
-  id: number;
+  id: string;
   trackingCode: string;
   customerName: string;
   destination: string;

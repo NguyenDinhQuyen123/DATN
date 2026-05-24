@@ -1,5 +1,5 @@
 interface DelayedOrder {
-  id: number;
+  id: string;
   trackingCode: string;
   customerName: string;
   delayHours: number;

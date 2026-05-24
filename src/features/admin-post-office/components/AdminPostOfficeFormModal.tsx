@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Building2, Plus, Edit2 } from "lucide-react";
 import { usePostOffice } from "../hooks/usePostOffice";
+import { useRegion } from "@/src/features/region/hooks/useRegion";
 import {
   CreatePostOfficeRequest,
-  PostOfficeStatus,
-  UpdatePostOfficeRequest,
 } from "../types/postOffice.type";
 import FormModal from "@/src/shared/components/ui/form-modal";
 
@@ -16,34 +15,33 @@ type Props = {
   editId: string | null;
 };
 
-type Form = CreatePostOfficeRequest & { status?: PostOfficeStatus };
+// address: street address (what user types)
+// district: ward name — stored in address as ", wardName" suffix for now
+type Form = Omit<CreatePostOfficeRequest, "province"> & {
+  province: string;
+  district: string;
+};
+
 type FieldError = Partial<Record<keyof Form, string>>;
 
 const INITIAL: Form = {
   code: "",
   name: "",
-  address: "",
   province: "",
   district: "",
+  address: "",
   phone: "",
-  email: "",
-  managerName: "",
 };
-
-const PROVINCES = ["TP.HCM", "Hà Nội", "Đà Nẵng", "Cần Thơ", "Hải Phòng", "Bình Dương", "Đồng Nai", "Khác"];
 
 function validate(form: Form): FieldError {
   const e: FieldError = {};
-  if (!form.code.trim())        e.code        = "Mã bưu cục không được để trống";
-  if (!form.name.trim())        e.name        = "Tên bưu cục không được để trống";
-  if (!form.address.trim())     e.address     = "Địa chỉ không được để trống";
-  if (!form.province.trim())    e.province    = "Vui lòng chọn tỉnh/thành";
-  if (!form.district.trim())    e.district    = "Quận/huyện không được để trống";
-  if (!form.phone.trim())       e.phone       = "Số điện thoại không được để trống";
-  else if (!/^(0|\+84)[0-9]{8,10}$/.test(form.phone)) e.phone = "Số điện thoại không hợp lệ";
-  if (!form.email.trim())       e.email       = "Email không được để trống";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Email không hợp lệ";
-  if (!form.managerName.trim()) e.managerName = "Tên quản lý không được để trống";
+  if (!form.code.trim())     e.code     = "Mã bưu cục không được để trống";
+  if (!form.name.trim())     e.name     = "Tên bưu cục không được để trống";
+  if (!form.province)        e.province = "Vui lòng chọn tỉnh/thành";
+  if (!form.district)        e.district = "Vui lòng chọn quận/huyện";
+  if (!form.address?.trim()) e.address  = "Địa chỉ không được để trống";
+  if (!form.phone?.trim())   e.phone    = "Số điện thoại không được để trống";
+  else if (!/^(0|\+84)[0-9]{8,10}$/.test(form.phone ?? "")) e.phone = "Số điện thoại không hợp lệ";
   return e;
 }
 
@@ -70,15 +68,24 @@ export default function AdminPostOfficeFormModal({ open, onClose, editId }: Prop
   const { mutate: update, isPending: isUpdating } = useUpdate();
   const { data } = useGetById(editId ?? undefined);
 
+  const { provinces, wards, loadingProvinces, loadingWards, onSelectProvince } = useRegion();
+
   const [form, setForm] = useState<Form>(INITIAL);
+  const [editStatus, setEditStatus] = useState(true);
   const [errors, setErrors] = useState<FieldError>({});
   const [submitted, setSubmitted] = useState(false);
   const firstRef = useRef<HTMLInputElement>(null);
   const isLoading = isCreating || isUpdating;
 
+  // Reset when modal closes
   useEffect(() => {
     if (!open) {
-      const t = setTimeout(() => { setForm(INITIAL); setErrors({}); setSubmitted(false); }, 200);
+      const t = setTimeout(() => {
+        setForm(INITIAL);
+        setEditStatus(true);
+        setErrors({});
+        setSubmitted(false);
+      }, 200);
       return () => clearTimeout(t);
     } else {
       const t = setTimeout(() => firstRef.current?.focus(), 100);
@@ -86,9 +93,31 @@ export default function AdminPostOfficeFormModal({ open, onClose, editId }: Prop
     }
   }, [open]);
 
+  // Populate form when editing — extract ward from address suffix if present
   useEffect(() => {
-    if (data?.data) setForm(data.data as Form);
-  }, [data]);
+    if (data?.data && editId) {
+      const raw = data.data;
+      // Try to parse ", wardName" suffix from address
+      const commaIdx = raw.address?.lastIndexOf(",") ?? -1;
+      const district = commaIdx > 0 ? raw.address!.slice(commaIdx + 1).trim() : "";
+      const street = commaIdx > 0 ? raw.address!.slice(0, commaIdx).trim() : (raw.address ?? "");
+
+      setForm({
+        code:     raw.code,
+        name:     raw.name,
+        province: raw.province ?? "",
+        district: district,
+        address:  street,
+        phone:    raw.phone ?? "",
+      });
+      setEditStatus(raw.status !== "INACTIVE");
+      // Trigger region fetch for the province so wards load
+      if (raw.province) {
+        onSelectProvince(raw.province);
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, editId]);
 
   useEffect(() => {
     if (submitted) setErrors(validate(form));
@@ -97,16 +126,30 @@ export default function AdminPostOfficeFormModal({ open, onClose, editId }: Prop
   const set = <K extends keyof Form>(k: K, v: Form[K]) =>
     setForm((p) => ({ ...p, [k]: v }));
 
+  const handleProvinceChange = (provinceCode: string) => {
+    set("province", provinceCode);
+    set("district", ""); // reset ward on province change
+    onSelectProvince(provinceCode);
+  };
+
+  // Build address: street + ward name (ward stored in address for now)
+  const buildAddress = (f: Form) =>
+    f.district ? `${f.address}, ${f.district}` : f.address;
+
   const handleSubmit = () => {
     setSubmitted(true);
     const errs = validate(form);
     setErrors(errs);
     if (Object.keys(errs).length) return;
 
+    const payload = { ...form, address: buildAddress(form) };
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { district: _district, ...apiBody } = payload;
+
     if (editId) {
-      update({ id: editId, data: form as UpdatePostOfficeRequest }, { onSuccess: onClose });
+      update({ id: editId, data: { ...apiBody, isActive: editStatus } }, { onSuccess: onClose });
     } else {
-      create(form, { onSuccess: onClose });
+      create(apiBody, { onSuccess: onClose });
     }
   };
 
@@ -135,50 +178,60 @@ export default function AdminPostOfficeFormModal({ open, onClose, editId }: Prop
           <input ref={firstRef} placeholder="VD: HCM001" className={cls(errors.code)} value={form.code} onChange={(e) => set("code", e.target.value)} />
         </Field>
         <Field label="Tỉnh / Thành phố" error={errors.province}>
-          <select className={cls(errors.province)} value={form.province} onChange={(e) => set("province", e.target.value)}>
-            <option value="">-- Chọn tỉnh/TP --</option>
-            {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
+          <select
+            className={cls(errors.province)}
+            value={form.province}
+            onChange={(e) => handleProvinceChange(e.target.value)}
+            disabled={loadingProvinces}
+          >
+            <option value="">-- Tỉnh/TP --</option>
+            {provinces.map((p) => (
+              <option key={p.code} value={p.code}>{p.name}</option>
+            ))}
           </select>
         </Field>
       </div>
 
-      {/* Name */}
-      <Field label="Tên bưu cục" error={errors.name}>
-        <input placeholder="VD: Bưu cục Quận 1" className={cls(errors.name)} value={form.name} onChange={(e) => set("name", e.target.value)} />
+      {/* Row 2 — Ward */}
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Quận / Huyện" error={errors.district}>
+          <select
+            className={cls(errors.district)}
+            value={form.district}
+            onChange={(e) => set("district", e.target.value)}
+            disabled={!form.province || loadingWards}
+          >
+            <option value="">-- Quận/Huyện --</option>
+            {wards.map((w) => (
+              <option key={w.code} value={w.name}>{w.name}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Tên bưu cục" error={errors.name}>
+          <input placeholder="VD: Bưu cục Quận 1" className={cls(errors.name)} value={form.name} onChange={(e) => set("name", e.target.value)} />
+        </Field>
+      </div>
+
+      {/* Address */}
+      <Field label="Địa chỉ" error={errors.address}>
+        <input placeholder="Số nhà, tên đường" className={cls(errors.address)} value={form.address} onChange={(e) => set("address", e.target.value)} />
       </Field>
 
-      {/* Address + District */}
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Địa chỉ" error={errors.address}>
-          <input placeholder="Số nhà, tên đường" className={cls(errors.address)} value={form.address} onChange={(e) => set("address", e.target.value)} />
-        </Field>
-        <Field label="Quận / Huyện" error={errors.district}>
-          <input placeholder="VD: Quận 1" className={cls(errors.district)} value={form.district} onChange={(e) => set("district", e.target.value)} />
-        </Field>
-      </div>
-
-      {/* Phone + Email */}
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Số điện thoại" error={errors.phone}>
-          <input placeholder="0901234567" className={cls(errors.phone)} value={form.phone} onChange={(e) => set("phone", e.target.value)} />
-        </Field>
-        <Field label="Email" error={errors.email}>
-          <input type="email" placeholder="email@postoffice.vn" className={cls(errors.email)} value={form.email} onChange={(e) => set("email", e.target.value)} />
-        </Field>
-      </div>
-
-      {/* Manager */}
-      <Field label="Tên quản lý" error={errors.managerName}>
-        <input placeholder="Nguyễn Văn A" className={cls(errors.managerName)} value={form.managerName} onChange={(e) => set("managerName", e.target.value)} />
+      {/* Phone */}
+      <Field label="Số điện thoại" error={errors.phone}>
+        <input placeholder="0901234567" className={cls(errors.phone)} value={form.phone} onChange={(e) => set("phone", e.target.value)} />
       </Field>
 
       {/* Status — chỉ hiện khi edit */}
       {editId && (
-        <Field label="Trạng thái" error={errors.status}>
-          <select className={cls(errors.status)} value={form.status ?? "ACTIVE"} onChange={(e) => set("status", e.target.value as PostOfficeStatus)}>
-            <option value="ACTIVE">Hoạt động</option>
-            <option value="INACTIVE">Ngừng hoạt động</option>
-            <option value="MAINTENANCE">Đang bảo trì</option>
+        <Field label="Trạng thái" error={undefined}>
+          <select
+            className={cls()}
+            value={String(editStatus)}
+            onChange={(e) => setEditStatus(e.target.value === "true")}
+          >
+            <option value="true">Hoạt động</option>
+            <option value="false">Ngừng hoạt động</option>
           </select>
         </Field>
       )}

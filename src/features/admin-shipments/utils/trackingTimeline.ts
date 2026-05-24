@@ -1,9 +1,10 @@
 import {
   STATUS_ORDER,
 } from "../constants/shipment.constant";
+import type { ShipmentStatus } from "../types/shipment.type";
 
 export const getCurrentStepIndex = (
-  status: string
+  status: ShipmentStatus
 ) => {
   return STATUS_ORDER.indexOf(status);
 };
@@ -16,7 +17,7 @@ export const isCompletedStep = (
 };
 
 export const isFailedShipment = (
-  status: string
+  status: ShipmentStatus
 ) => {
   return [
     "FAILED",

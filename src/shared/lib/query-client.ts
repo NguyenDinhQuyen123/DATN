@@ -19,10 +19,11 @@ export function createQueryClient(): QueryClient {
         staleTime: 60 * 1000,           // 1 minute
         gcTime: 5 * 60 * 1000,          // 5 minutes (garbage collection)
         retry: (failureCount, error) => {
-          // Don't retry on auth or client errors
-          if (ApiError.isApiError(error)) {
-            if (error.isUnauthorized || error.isForbidden) return false;
-            if (error.isClientError) return false;
+          // Auth errors (401/403) are handled by the apiClient interceptor
+          // (token refresh). Don't let React Query retry them.
+          if (error instanceof ApiError) {
+            if (error.status === 401 || error.status === 403) return false;
+            if (error.status >= 400 && error.status < 500) return false;
           }
           return failureCount < 2;
         },
