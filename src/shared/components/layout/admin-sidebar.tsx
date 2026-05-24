@@ -9,7 +9,7 @@ import {
   Package,
   Menu,
   ChevronLeft,
-  MapPin,
+  Settings,
   Truck,
   Building2,
 } from "lucide-react";
@@ -40,6 +40,11 @@ const menuItems = [
     title: "Shipments",
     href: "/admin/shipments",
     icon: Truck,
+  },
+  {
+    title: "WMS Configs",
+    href: "/admin/wms-configs",
+    icon: Settings,
   }
 ];
 
