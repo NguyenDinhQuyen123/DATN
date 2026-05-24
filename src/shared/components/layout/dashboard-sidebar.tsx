@@ -43,17 +43,19 @@ const menuItems = [
   },
 ];
 
-export default function Sidebar() {
+export default function DashboardSidebar() {
   const pathname = usePathname();
 
   const [collapsed, setCollapsed] = useState(false);
 
   return (
     <aside
+    <aside
       className={clsx(
         "sticky top-0 flex h-screen flex-col border-r border-gray-100 bg-white shadow-sm transition-all duration-300",
         collapsed ? "w-[70px]" : "w-[110px]"
       )}
+      style={{ width: sidebarWidth }}
     >
       {/* HEADER */}
       <div className="flex h-[70px] items-center justify-between border-b border-gray-100 px-3">

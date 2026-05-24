@@ -38,3 +38,27 @@ export interface PaginationParams {
   page?: number;
   pageSize?: number;
 }
+
+/**
+ * Base user DTO — returned in login responses and user info endpoints.
+ * Mirrors the backend's BaseUserDto record.
+ */
+export interface BaseUserDto {
+  id: string;
+  fullName: string;
+  email: string | null;
+  phone: string;
+  roles: string[];
+  preferredLanguage: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string | null;
+  lat: number | null;
+  lng: number | null;
+  isDeleted: boolean;
+  firebaseUid: string | null;
+  reportsToUserId: string | null;
+  fcmTokens: (string | null)[];
+  customerCode?: string;
+  profileType?: string;
+}

@@ -1,5 +1,5 @@
-import PostOfficePage from "@/src/features/post-office/pages/PostOfficePage";
+import AdminPostOfficePage from "@/src/features/admin-post-office/pages/AdminPostOfficePage";
 
 export default function Page() {
-  return <PostOfficePage />;
+  return <AdminPostOfficePage />; 
 }

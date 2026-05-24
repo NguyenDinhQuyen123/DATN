@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import FormModal from "@/src/shared/components/ui/form-modal";
 import type { CreateProductRequest } from "@/src/features/product/types/product.type";
-import type { ProductType } from "@/src/features/product-type/types/productType.type";
+import type { ProductType } from "@/src/features/admin-product-types/types/productType.type";
 
 import { useProfile } from "@/src/features/profile/hooks/useProfile";
 import { useProduct } from "@/src/features/product/hooks/useProduct";
-import { useProductType } from "@/src/features/product-type/hooks/useProductType";
+import { useProductType } from "@/src/features/admin-product-types/hooks/useProductType";
 
 type Props = {
   open: boolean;

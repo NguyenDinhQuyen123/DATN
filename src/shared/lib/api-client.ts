@@ -135,7 +135,9 @@ function createApiClient(): ApiClient {
         };
 
       if (
+        !originalRequest ||
         error.response?.status !== 401 ||
+        originalRequest._retry
         originalRequest._retry
       ) {
         return Promise.reject(toApiError(error));
@@ -162,7 +164,7 @@ function createApiClient(): ApiClient {
         });
       }
 
-      originalRequest._retry = true;
+      // Start the refresh process
       isRefreshing = true;
 
       try {

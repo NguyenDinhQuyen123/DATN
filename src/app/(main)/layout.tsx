@@ -7,6 +7,9 @@ export default function MainLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { dashboard } = useSidebarStore();
+  const sidebarWidth = dashboard.isOpen ? dashboard.width : dashboard.collapsedWidth;
+
   return (
     <div className="min-h-screen ">
       <Header />

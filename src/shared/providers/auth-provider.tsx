@@ -14,6 +14,7 @@ import apiClient from '@/src/shared/lib/api-client';
 
 import type { LoginResponse } from '@/src/features/auth/login/types/login.type';
 import type { ApiResponse } from '@/src/shared/types/api.types';
+import type { BaseUserDto } from '@/src/shared/types/api.types';
 import type { AuthContextType, AuthUser } from '@/src/shared/types/auth.types';
 
 // ─────────────────────────────────────────────
