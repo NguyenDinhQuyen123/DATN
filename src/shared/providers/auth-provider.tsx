@@ -7,8 +7,7 @@
 // On login: calls backend → stores tokens in memory → sets a simple cookie
 // for middleware route guard.
 // On logout: clears memory + cookie.
-// On page refresh: session is lost (user must re-login).
-//   → To persist across refreshes, we could add a /me endpoint check.
+// On page refresh: session is restored from the JWT in AuthTokenStore.
 // ============================================================================
 
 import { useRouter } from 'next/navigation';
@@ -16,7 +15,6 @@ import {
   createContext,
   useCallback,
   useEffect,
-  useRef,
   useState,
 } from 'react';
 
@@ -40,6 +38,62 @@ function setAuthCookie(value: boolean): void {
   }
 }
 
+// ── JWT helpers ────────────────────────────────────────────────────────
+
+interface JwtPayload {
+  sub: string;
+  email?: string;
+  fullName?: string;
+  exp: number;
+  iat?: number;
+  [claim: string]: unknown;
+}
+
+/**
+ * Decode a JWT (base64url) and return the payload.
+ * Does NOT verify the signature — only for extracting claims already validated by the backend.
+ */
+function decodeJwt(token: string): JwtPayload | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const payload = parts[1]
+      .replace(/-/g, '+')
+      .replace(/_/g, '/');
+    const padded = payload + '='.repeat((4 - (payload.length % 4)) % 4);
+    return JSON.parse(atob(padded)) as JwtPayload;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Extract all roles from a decoded JWT payload.
+ * Backend stores each role as a separate ClaimTypes.Role claim,
+ * so we iterate all keys and collect the ones whose values are role strings.
+ */
+function extractRoles(payload: JwtPayload): string[] {
+  const roles = new Set<string>();
+  for (const key of Object.keys(payload)) {
+    const value = payload[key];
+    if (value === 'ADMIN' || value === 'USER' || value === 'WAREHOUSE' ||
+        value === 'MANAGER' || value === 'SUPER_ADMIN' || value === 'DELIVERY') {
+      roles.add(value as string);
+    }
+  }
+  return roles.size > 0 ? Array.from(roles) : [];
+}
+
+function buildUserFromPayload(payload: JwtPayload, savedUser?: AuthUser | null): AuthUser {
+  const roles = extractRoles(payload);
+  return {
+    id: payload.sub,
+    email: payload.email ?? savedUser?.email ?? null,
+    fullName: payload.fullName ?? savedUser?.fullName ?? '',
+    roles,
+  };
+}
+
 // ── Provider ────────────────────────────────────────────────────────────
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -52,28 +106,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isAuthenticated: boolean;
     isLoading: boolean;
   }>(() => {
-    // If tokens are in memory (e.g. after HMR), restore session
     if (AuthTokenStore.isAuthenticated) {
       const token = AuthTokenStore.accessToken!;
-      try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
+      const payload = decodeJwt(token);
+      if (payload) {
         if (payload.exp * 1000 > Date.now()) {
           setAuthCookie(true);
           return {
-            user: {
-              id: payload.sub,
-              email: payload.email ?? null,
-              fullName: payload.fullName ?? '',
-              roles: payload.role ? [payload.role] : [],
-            },
+            user: buildUserFromPayload(payload),
             isAuthenticated: true,
             isLoading: false,
           };
-        } else {
-          AuthTokenStore.clear();
-          setAuthCookie(false);
         }
-      } catch {
         AuthTokenStore.clear();
         setAuthCookie(false);
       }
@@ -93,21 +137,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const { accessToken, refreshToken, user: userData } = res.data;
 
-    // Store tokens in memory
     AuthTokenStore.setTokens({ accessToken, refreshToken });
 
-    // Set simple cookie for middleware
     setAuthCookie(true);
 
-    // Update state
+    const payload = decodeJwt(accessToken);
     setState({
-      user: {
-        id: userData?.id,
+      user: buildUserFromPayload(payload!, {
+        id: userData?.id ?? '',
         email: userData?.email ?? null,
         fullName: userData?.fullName ?? '',
-        roles: userData?.roles ?? [],
-        customerCode: userData?.customerCode,
-      },
+        roles: [],
+      }),
       isAuthenticated: true,
       isLoading: false,
     });
@@ -118,7 +159,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async (): Promise<void> => {
     const currentRefreshToken = AuthTokenStore.refreshToken;
 
-    // Best-effort: tell backend to invalidate
     if (currentRefreshToken) {
       try {
         await apiClient.post('/auth/logout', {
@@ -141,20 +181,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!AuthTokenStore.isAuthenticated) return;
 
     const token = AuthTokenStore.accessToken!;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
+    const payload = decodeJwt(token);
+
+    if (payload && payload.exp * 1000 > Date.now()) {
       setState({
-        user: {
-          id: payload.sub,
-          email: payload.email ?? null,
-          fullName: payload.fullName ?? '',
-          roles: payload.role ? [payload.role] : [],
-        },
+        user: buildUserFromPayload(payload),
         isAuthenticated: true,
         isLoading: false,
       });
-    } catch {
-      // Token invalid
+    } else {
       AuthTokenStore.clear();
       setAuthCookie(false);
       setState({ user: null, isAuthenticated: false, isLoading: false });

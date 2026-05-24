@@ -7,6 +7,7 @@ export type {
   Pagination,
   PaginatedResponse,
   PaginationParams,
+  BaseUserDto,
 } from './api.types';
 
 export type {

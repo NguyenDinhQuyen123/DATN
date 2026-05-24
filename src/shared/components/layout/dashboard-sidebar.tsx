@@ -14,7 +14,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import clsx from "clsx";
-import { useState } from "react";
+import { useSidebarStore } from "@/src/shared/store/sidebar-store";
 
 const menuItems = [
   { name: "TỔNG QUAN", icon: BarChart2, href: "/dashboard" },
@@ -26,22 +26,23 @@ const menuItems = [
   { name: "THIẾT LẬP", icon: Settings, href: "/settings" },
 ];
 
-export default function Sidebar() {
+export default function DashboardSidebar() {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  const { dashboard, toggleDashboard } = useSidebarStore();
+  const sidebarWidth = dashboard.isOpen ? dashboard.width : dashboard.collapsedWidth;
 
   return (
-    <div
+    <aside
       className={clsx(
-        "h-screen bg-gray-200 flex flex-col items-center py-2 shadow-md transition-all duration-300",
-        collapsed ? "w-[60px]" : "w-[90px]"
+        "fixed top-0 left-0 h-screen flex flex-col items-center py-2 shadow-md transition-all duration-300 z-50 bg-gray-200"
       )}
+      style={{ width: sidebarWidth }}
     >
       <button
-        onClick={() => setCollapsed(!collapsed)}
+        onClick={toggleDashboard}
         className="mb-2 p-1 rounded-full bg-white shadow hover:bg-gray-100"
       >
-        {collapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
+        {dashboard.isOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
       </button>
 
       {/* Menu */}
@@ -65,8 +66,7 @@ export default function Sidebar() {
           >
             <Icon size={24} />
 
-            {/* Ẩn text khi collapse */}
-            {!collapsed && (
+            {dashboard.isOpen && (
               <span className="text-xs mt-1 text-center leading-tight">
                 {item.name}
               </span>
@@ -74,6 +74,6 @@ export default function Sidebar() {
           </Link>
         );
       })}
-    </div>
+    </aside>
   );
 }

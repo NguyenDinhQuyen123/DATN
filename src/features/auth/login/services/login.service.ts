@@ -1,45 +1,43 @@
 import apiClient from '@/src/shared/lib/api-client';
-import type { LoginResponse, LoginWithFirebaseRequest, VerifyPhoneOtpRequest } from '../types/login.type';
-import type { ApiResponse } from '../../account/types/auth.type';
+import type { LoginResponse } from '../types/login.type';
+import type { ApiResponse } from '@/src/shared/types/api.types';
+import type { AuthRoleValue } from '../constants/auth-role.constant';
 
+/**
+ * Authentication service — thin wrapper around apiClient for auth endpoints.
+ * Role is passed from the login UI via the role dropdown.
+ */
 export const authLoginService = {
-  loginByEmail: (email: string, password: string) =>
+  loginByEmail: (email: string, password: string, role: AuthRoleValue) =>
     apiClient.post<ApiResponse<LoginResponse>>('/auth/login-by-email', {
       email,
       password,
     }, {
-      headers: {
-        'X-User-Role': 'USER',
-      },
+      headers: { 'X-User-Role': role },
     }),
 
-  loginByPhone: (phone: string, password: string) =>
+  loginByPhone: (phone: string, password: string, role: AuthRoleValue) =>
     apiClient.post<ApiResponse<LoginResponse>>('/auth/login-by-phone', {
       phone,
       password,
     }, {
-      headers: {
-        'X-User-Role': 'USER',
-      },
+      headers: { 'X-User-Role': role },
     }),
 
-  loginByCustomerCode: (customerCode: string, password: string) =>
+  loginByCustomerCode: (customerCode: string, password: string, role: AuthRoleValue) =>
     apiClient.post<ApiResponse<LoginResponse>>(
       '/auth/login-by-customer-code',
-      { customerCode, password }, {
-      headers: {
-        'X-User-Role': 'USER',
-      },
-    }
+      { customerCode, password },
+      { headers: { 'X-User-Role': role } },
     ),
 
-  loginWithFirebase: (data: LoginWithFirebaseRequest) =>
+  loginWithFirebase: (data: { firebaseUid: string; fcmToken?: string }, role: AuthRoleValue) =>
     apiClient.post<ApiResponse<LoginResponse>>('/auth/login-firebase', data, {
-      headers: {
-        'X-User-Role': 'USER',
-      },
+      headers: { 'X-User-Role': role },
     }),
 
-  verifyPhoneOtp: (data: VerifyPhoneOtpRequest) =>
-    apiClient.post<ApiResponse<LoginResponse>>('/auth/verify-phone-otp', data),
+  verifyPhoneOtp: (data: { phoneNumber: string; firebaseIdToken: string }, role: AuthRoleValue) =>
+    apiClient.post<ApiResponse<LoginResponse>>('/auth/verify-phone-otp', data, {
+      headers: { 'X-User-Role': role },
+    }),
 };

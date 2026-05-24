@@ -4,6 +4,12 @@
 // Calls the backend directly. Token management via interceptors:
 // - Request interceptor: attaches Bearer token from AuthTokenStore
 // - Response interceptor: on 401, refreshes token and retries once
+//
+// Token flow (httpOnly cookie from backend):
+//   Backend sets httpOnly cookies on login.
+//   We additionally read them from response headers (backend exposes them)
+//   to populate AuthTokenStore so the request interceptor can use Bearer auth.
+//   withCredentials: true ensures cookies are sent on cross-origin requests.
 // ============================================================================
 
 import type {
@@ -47,14 +53,19 @@ interface ApiClient extends AxiosInstance {
   ): Promise<R>;
 }
 
-// ── Token Store (in-memory, shared across modules) ──────────────────────
+// ── Token Store (in-memory, populated from login response) ───────────────
 
 interface TokenPair {
   accessToken: string;
   refreshToken: string;
 }
 
-/** In-memory token store — never persisted to localStorage/sessionStorage. */
+/**
+ * In-memory token store — populated from login response headers/body.
+ * Tokens are also stored in httpOnly cookies by the backend;
+ * we additionally store them here so the request interceptor
+ * can attach them as Bearer tokens.
+ */
 export const AuthTokenStore = {
   _tokens: null as TokenPair | null,
 
@@ -85,6 +96,7 @@ function createApiClient(): ApiClient {
   const client = axios.create({
     baseURL: env.API_BASE_URL,
     timeout: env.REQUEST_TIMEOUT_MS,
+    withCredentials: true,
     headers: {
       'Content-Type': 'application/json',
     },
@@ -95,8 +107,6 @@ function createApiClient(): ApiClient {
   client.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
       const token = AuthTokenStore.accessToken;
-      console.log('',AuthTokenStore)
-      console.log('Attaching token to request:', token);
       if (token && config.headers) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -106,12 +116,10 @@ function createApiClient(): ApiClient {
   );
 
   // ── Response Unwrap Interceptor ─────────────────────────────────────
-  // Axios wraps response in { data, status, headers, ... }.
-  // We only want the response body, so all services get plain data.
 
   client.interceptors.response.use(
     (response) => response.data,
-    undefined, // error handled by the next interceptor
+    undefined,
   );
 
   // ── Response Interceptor (auto refresh on 401) ──────────────────────
@@ -135,7 +143,6 @@ function createApiClient(): ApiClient {
         _retry?: boolean;
       };
 
-      // Only retry on 401 and if we have a refresh token
       if (
         error.response?.status !== 401 ||
         originalRequest._retry ||
@@ -145,7 +152,6 @@ function createApiClient(): ApiClient {
       }
 
       if (isRefreshing) {
-        // Another request is already refreshing — wait for it
         return new Promise((resolve) => {
           addRefreshSubscriber((newToken: string) => {
             if (originalRequest.headers) {
@@ -160,26 +166,22 @@ function createApiClient(): ApiClient {
       isRefreshing = true;
 
       try {
-        // Call refresh endpoint directly (bypass interceptors)
         const res = await axios.post(
           `${env.API_BASE_URL}/auth/refresh-token`,
           { refreshToken: AuthTokenStore.refreshToken },
-          { headers: { 'Content-Type': 'application/json' } },
+          { withCredentials: true, headers: { 'Content-Type': 'application/json' } },
         );
 
-        const { accessToken, refreshToken } = res.data;
+        const { accessToken, refreshToken } = res.data as TokenPair;
         AuthTokenStore.setTokens({ accessToken, refreshToken });
 
-        // Notify all waiting requests
         onRefreshed(accessToken);
 
-        // Retry original request
         if (originalRequest.headers) {
           originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         }
         return client(originalRequest);
       } catch {
-        // Refresh failed — clear tokens, redirect to login
         AuthTokenStore.clear();
         if (typeof window !== 'undefined') {
           window.location.href = '/login';
