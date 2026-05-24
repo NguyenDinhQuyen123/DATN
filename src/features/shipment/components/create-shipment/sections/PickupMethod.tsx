@@ -1,130 +1,235 @@
 "use client";
 
-import { useEffect, useMemo, useState, useRef, useCallback } from "react";
+import { useEffect, useMemo, useRef, useCallback, useState } from "react";
 
-import { usePostOffice } from "@/src/features/post-office/hooks/usePostOffice";
+import { useProfile } from "@/src/features/profile/hooks/useProfile";
+import {
+  useNearbyPostOffices,
+  usePostOffices,
+} from "../../../../post-office/hooks/usePostOffice";
+
 import type { PostOffice } from "@/src/features/post-office/types/postOffice.type";
 
+type PickupType = "HOME" | "OFFICE";
+
 type Props = {
-  latitude?: number;
-  longitude?: number;
+  senderLatitude?: number;
+  senderLongitude?: number;
 
   onChange?: (data: {
+    pickupType: PickupType;
+
     pickupProvince?: string;
     pickupWard?: string;
+
     pickupPostOffice?: PostOffice;
-    pickupPostOfficeCode?: string; 
+    pickupPostOfficeCode?: string;
+
+    senderLatitude: number | null;
+    senderLongitude: number | null;
   }) => void;
 };
 
 export default function PickupMethod({
-  latitude,
-  longitude,
+  senderLatitude,
+  senderLongitude,
   onChange,
 }: Props) {
-  const { useGetNearby, useGetAll } = usePostOffice();
+  const { data: user, isLoading } = useProfile();
 
-  const [selectedId, setSelectedId] = useState("");
   const onChangeRef = useRef(onChange);
+  const notifiedRef = useRef<string>("");
 
-  
+  const [pickupType, setPickupType] = useState<PickupType>("HOME");
+  const [selectedOfficeId, setSelectedOfficeId] = useState<string>("");
 
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
 
+  // =========================
+  // HOME DATA (USER)
+  // =========================
+  const homeData = useMemo(() => {
+    if (!user) return null;
 
-  const nearbyQuery = useGetNearby({
-    latitude: latitude ?? 0,
-    longitude: longitude ?? 0,
+    return {
+      senderLatitude: user.lat ?? null,
+      senderLongitude: user.lng ?? null,
+      pickupProvince: user.customerRegionProvince,
+      pickupWard: user.customerRegionWard,
+    };
+  }, [user]);
+
+  // notify HOME khi chọn HOME
+  useEffect(() => {
+    if (pickupType !== "HOME" || !homeData) return;
+
+    onChangeRef.current?.({
+      pickupType: "HOME",
+      senderLatitude: homeData.senderLatitude,
+      senderLongitude: homeData.senderLongitude,
+      pickupProvince: homeData.pickupProvince,
+      pickupWard: homeData.pickupWard,
+    });
+  }, [pickupType, homeData]);
+
+  // =========================
+  // OFFICE DATA
+  // =========================
+  const nearbyQuery = useNearbyPostOffices({
+    latitude: senderLatitude ?? 0,
+    longitude: senderLongitude ?? 0,
     radiusKm: 10,
     page: 1,
     pageSize: 10,
   });
-
 
   const shouldFetchAll =
     nearbyQuery.isError ||
     (!nearbyQuery.isLoading &&
       (!nearbyQuery.data?.data || nearbyQuery.data.data.length === 0));
 
-  const allQuery = useGetAll(
-    shouldFetchAll
-      ? {
-          page: 1,
-          pageSize: 20,
-        }
-      : undefined
+  const allQuery = usePostOffices(
+    shouldFetchAll ? { page: 1, pageSize: 20 } : undefined
   );
 
   const postOffices: PostOffice[] = useMemo(() => {
-    const nearbyData = nearbyQuery.data?.data ?? [];
-    const allData = allQuery.data?.data ?? [];
+    const nearby = nearbyQuery.data?.data ?? [];
+    const all = allQuery.data?.data ?? [];
 
-    if (nearbyData.length > 0) return nearbyData;
-    if (shouldFetchAll) return allData;
+    if (nearby.length > 0) return nearby;
+    if (shouldFetchAll) return all;
 
-    return nearbyData;
+    return [];
   }, [nearbyQuery.data, allQuery.data, shouldFetchAll]);
 
-  
-  useEffect(() => {
-    if (!postOffices.length) return;
+  const resolvedOfficeId =
+    selectedOfficeId || postOffices[0]?.id || "";
 
-    const first = postOffices[0];
+  const loading = nearbyQuery.isLoading || allQuery.isLoading || isLoading;
 
-    setSelectedId(first.id);
+  // auto select first office
+useEffect(() => {
+  if (pickupType !== "OFFICE") return;
 
-    onChangeRef.current?.({
-      pickupProvince: first.province,
-      pickupWard: first.address,
-      pickupPostOffice: first,        
-      pickupPostOfficeCode: first.code,
-    });
-  }, [postOffices]);
+  const first = postOffices[0];
+  if (!first || notifiedRef.current === first.id) return;
 
-  const handleChange = useCallback(
+  notifiedRef.current = first.id;
+
+  onChangeRef.current?.({
+    pickupType: "OFFICE",
+    pickupProvince: first.province,
+    pickupWard: first.address,
+    pickupPostOffice: first,
+    pickupPostOfficeCode: first.code,
+    senderLatitude: first.latitude,
+    senderLongitude: first.longitude,
+  });
+}, [pickupType, postOffices]);
+
+  const handleSelectOffice = useCallback(
     (id: string) => {
-      setSelectedId(id);
+      setSelectedOfficeId(id);
 
       const po = postOffices.find((x) => x.id === id);
       if (!po) return;
 
-     onChangeRef.current?.({
-      pickupProvince: po.province,
-      pickupWard: po.address,
-       pickupPostOffice: po,   
-      pickupPostOfficeCode: po.code, 
-    });
+      onChangeRef.current?.({
+        pickupType: "OFFICE",
+        pickupProvince: po.province,
+        pickupWard: po.address,
+        pickupPostOffice: po,
+        pickupPostOfficeCode: po.code,
+        senderLatitude: po.latitude,
+        senderLongitude: po.longitude,
+      });
     },
     [postOffices]
   );
 
-  const loading = nearbyQuery.isLoading || allQuery.isLoading;
-
-
+  // =========================
+  // UI
+  // =========================
   return (
     <div className="bg-white p-4 rounded-xl shadow-sm space-y-4">
       <h2 className="font-semibold text-xl text-red-500">
         3. Lấy hàng
       </h2>
 
-      {loading ? (
-        <p className="text-sm text-gray-500">Đang tải bưu cục...</p>
-      ) : (
-        <select
-          value={selectedId}
-          onChange={(e) => handleChange(e.target.value)}
-          className="w-full p-2 border rounded-md text-sm"
+      {/* SWITCH TYPE */}
+      <div className="flex gap-3">
+        <button
+          onClick={() => setPickupType("HOME")}
+          className={`px-3 py-1 rounded-md border text-sm ${
+            pickupType === "HOME"
+              ? "bg-red-500 text-white"
+              : ""
+          }`}
         >
-          <option value="">Chọn bưu cục</option>
+          Tại nhà
+        </button>
 
-          {postOffices.map((po) => (
-            <option key={po.id} value={po.id}>
-              {po.name} - {po.address} - {po.code}
-            </option>
-          ))}
-        </select>
+        <button
+          onClick={() => setPickupType("OFFICE")}
+          className={`px-3 py-1 rounded-md border text-sm ${
+            pickupType === "OFFICE"
+              ? "bg-red-500 text-white"
+              : ""
+          }`}
+        >
+          Bưu cục
+        </button>
+      </div>
+
+      {/* HOME */}
+      {pickupType === "HOME" && (
+        <div className="border rounded-lg p-3 text-sm space-y-1">
+          {isLoading ? (
+            <p className="text-gray-400">
+              Đang tải thông tin người gửi...
+            </p>
+          ) : !user ? (
+            <p className="text-gray-400">
+              Không tìm thấy thông tin địa chỉ
+            </p>
+          ) : (
+            <>
+              <p className="font-medium text-gray-700">
+                {user.address || "Chưa có địa chỉ"} ,{user.customerRegionWard},{" "}
+                {user.customerRegionProvince}
+              </p>
+             
+            </>
+          )}
+        </div>
+      )}
+
+      {/* OFFICE */}
+      {pickupType === "OFFICE" && (
+        <>
+          {loading ? (
+            <p className="text-sm text-gray-500">
+              Đang tải bưu cục...
+            </p>
+          ) : (
+            <select
+              value={resolvedOfficeId}
+              onChange={(e) =>
+                handleSelectOffice(e.target.value)
+              }
+              className="w-full p-2 border rounded-md text-sm"
+            >
+              <option value="">Chọn bưu cục</option>
+              {postOffices.map((po) => (
+                <option key={po.id} value={po.id}>
+                  {po.name} - {po.address} - {po.code}
+                </option>
+              ))}
+            </select>
+          )}
+        </>
       )}
     </div>
   );

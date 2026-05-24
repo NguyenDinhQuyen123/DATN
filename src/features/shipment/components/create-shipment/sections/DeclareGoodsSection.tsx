@@ -1,55 +1,64 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-
+import { useEffect, useState } from "react";
 
 type Props = {
   onChange?: (data: {
     declaredValue: number;
+    declaredValuePercentage: number;
+    declaredValueFee: number;
     isDeclared: boolean;
     partialDelivery: boolean;
   }) => void;
 };
 
-
-export default function DeclareGoodsSection({ onChange }: Props) {
+export default function DeclareGoodsSection({
+  onChange,
+}: Props) {
   const [declaredValue, setDeclaredValue] = useState(0);
-  const [isDeclaredChecked, setIsDeclaredChecked] = useState(false);
-  const [partialDelivery, setPartialDelivery] = useState(false);
 
-  const DECLARED_PERCENT = 0.01;
+  // backend expect 1 = 1%
+  const [declaredValuePercentage] = useState(1);
 
-  
-  const declaredFee = useMemo(() => {
-    return isDeclaredChecked
-      ? declaredValue * DECLARED_PERCENT
-      : 0;
-  }, [declaredValue, isDeclaredChecked]);
+  const [declaredValueFee, setDeclaredValueFee] =
+    useState(0);
 
+  const [isDeclaredChecked, setIsDeclaredChecked] =
+    useState(false);
+
+  const [partialDelivery, setPartialDelivery] =
+    useState(false);
 
   const formatMoney = (value: number) =>
     value.toLocaleString("vi-VN");
 
-
   const parseMoney = (value: string) =>
     Number(value.replace(/[^0-9]/g, "")) || 0;
-
 
   useEffect(() => {
     onChange?.({
       declaredValue,
+      declaredValuePercentage,
+      declaredValueFee,
       isDeclared: isDeclaredChecked,
       partialDelivery,
     });
   }, [
     declaredValue,
+    declaredValuePercentage,
+    declaredValueFee,
     isDeclaredChecked,
     partialDelivery,
     onChange,
   ]);
 
   const handleDeclaredChange = (value: string) => {
-    setDeclaredValue(parseMoney(value));
+    const num = parseMoney(value);
+
+    setDeclaredValue(num);
+
+    // phí khai giá = 1%
+    setDeclaredValueFee(Math.round(num * 0.01));
   };
 
   const handleToggleDeclared = (checked: boolean) => {
@@ -57,17 +66,17 @@ export default function DeclareGoodsSection({ onChange }: Props) {
 
     if (!checked) {
       setDeclaredValue(0);
+      setDeclaredValueFee(0);
     }
   };
 
   return (
     <div className="bg-white p-5 rounded-xl shadow-sm space-y-4">
-
       <h2 className="font-semibold text-xl text-red-500">
         6. Khai giá hàng hóa
       </h2>
 
-      {/* DECLARED CHECKBOX */}
+      {/* CHECKBOX */}
       <label className="flex items-center gap-2 text-lg">
         <input
           type="checkbox"
@@ -79,13 +88,12 @@ export default function DeclareGoodsSection({ onChange }: Props) {
         Khai giá hàng hóa
       </label>
 
-      {/* DECLARED FORM */}
+      {/* FORM */}
       {isDeclaredChecked && (
-        <div className="grid grid-cols-2 gap-4">
-
-          {/* VALUE INPUT */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* VALUE */}
           <div>
-            <label className="text-sm font-medium mb-1">
+            <label className="text-sm font-medium mb-1 block">
               Giá trị hàng hóa
             </label>
 
@@ -110,16 +118,16 @@ export default function DeclareGoodsSection({ onChange }: Props) {
             </div>
           </div>
 
-          {/* FEE DISPLAY */}
+          {/* FEE */}
           <div>
-            <label className="text-sm font-medium mb-1">
+            <label className="text-sm font-medium mb-1 block">
               Phí khai giá
             </label>
 
             <div className="flex border rounded-lg overflow-hidden bg-gray-50">
               <input
                 type="text"
-                value={formatMoney(declaredFee)}
+                value={formatMoney(declaredValueFee)}
                 readOnly
                 className="flex-1 px-3 py-2 outline-none bg-gray-50"
               />
@@ -129,23 +137,8 @@ export default function DeclareGoodsSection({ onChange }: Props) {
               </div>
             </div>
           </div>
-
         </div>
       )}
-
-      {/* PARTIAL DELIVERY */}
-      <div className="pt-4">
-        <label className="flex items-center gap-2 text-lg">
-          <input
-            type="checkbox"
-            checked={partialDelivery}
-            onChange={(e) =>
-              setPartialDelivery(e.target.checked)
-            }
-          />
-          Giao một phần
-        </label>
-      </div>
     </div>
   );
 }

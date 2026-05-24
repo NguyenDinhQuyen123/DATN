@@ -1,178 +1,320 @@
 'use client';
 
-// ============================================================================
-// AuthProvider — manages auth state with in-memory tokens.
-//
-// Tokens are stored in AuthTokenStore (memory only, never localStorage).
-// On login: calls backend → stores tokens in memory → sets a simple cookie
-// for middleware route guard.
-// On logout: clears memory + cookie.
-// On page refresh: session is lost (user must re-login).
-//   → To persist across refreshes, we could add a /me endpoint check.
-// ============================================================================
-
 import { useRouter } from 'next/navigation';
 import {
   createContext,
   useCallback,
+  useState,
   useEffect,
   useRef,
-  useState,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+
+import apiClient from '@/src/shared/lib/api-client';
 
 import type { LoginResponse } from '@/src/features/auth/login/types/login.type';
-import apiClient, { AuthTokenStore } from '@/src/shared/lib/api-client';
 import type { ApiResponse } from '@/src/shared/types/api.types';
 import type { AuthContextType, AuthUser } from '@/src/shared/types/auth.types';
 
-// ── Context ─────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────
+// Context
+// ─────────────────────────────────────────────
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 
-// ── Cookie helper (simple, NOT httpOnly — just for middleware) ─────────
+// ─────────────────────────────────────────────
+// Cookie helpers
+// ─────────────────────────────────────────────
+
+function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+
+  return (
+    document.cookie
+      .split('; ')
+      .find((row) => row.startsWith(name + '='))
+      ?.split('=')[1] ?? null
+  );
+}
+
+function setCookie(name: string, value: string, days = 7): void {
+  if (typeof document === 'undefined') return;
+
+  document.cookie = `${name}=${value}; path=/; max-age=${
+    days * 24 * 60 * 60
+  }; SameSite=Lax`;
+}
+
+function removeCookie(name: string): void {
+  if (typeof document === 'undefined') return;
+  document.cookie = `${name}=; path=/; max-age=0`;
+}
 
 function setAuthCookie(value: boolean): void {
-  if (typeof document === 'undefined') return;
-  if (value) {
-    document.cookie = 'is_authenticated=true; path=/; max-age=604800; SameSite=Lax';
-  } else {
-    document.cookie = 'is_authenticated=; path=/; max-age=0';
+  if (value) setCookie('is_authenticated', 'true');
+  else removeCookie('is_authenticated');
+}
+
+// ─────────────────────────────────────────────
+// JWT decode
+// ─────────────────────────────────────────────
+
+interface JwtPayload {
+  sub: string;
+  email?: string;
+  fullName?: string;
+  role?: string;
+  exp: number;
+}
+
+function decodeJWT(token: string): JwtPayload | null {
+  try {
+    const base64Url = token.split('.')[1];
+    if (!base64Url) return null;
+
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+
+    return JSON.parse(jsonPayload);
+  } catch {
+    return null;
   }
 }
 
-// ── Provider ────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────
+// INIT STATE
+// ─────────────────────────────────────────────
+
+function initAuthState(): {
+  user: AuthUser | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+} {
+  if (typeof window === 'undefined') {
+    return {
+      user: null,
+      isAuthenticated: false,
+      isLoading: true,
+    };
+  }
+
+  const token = getCookie('access_token');
+
+  if (!token) {
+    return {
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+    };
+  }
+
+  const payload = decodeJWT(token);
+
+  if (!payload || payload.exp * 1000 < Date.now()) {
+    removeCookie('access_token');
+    removeCookie('refresh_token');
+    setAuthCookie(false);
+
+    return {
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+    };
+  }
+
+  const roles = payload.role ? [payload.role.toUpperCase()] : [];
+
+  return {
+    user: {
+      id: payload.sub,
+      email: payload.email ?? null,
+      fullName: payload.fullName ?? '',
+      roles,
+    },
+    isAuthenticated: true,
+    isLoading: false,
+  };
+}
+
+// ─────────────────────────────────────────────
+// PROVIDER
+// ─────────────────────────────────────────────
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
-  // ── Initialize state from memory (lazy) ─────────────────────────────
-
-  const [state, setState] = useState<{
-    user: AuthUser | null;
-    isAuthenticated: boolean;
-    isLoading: boolean;
-  }>(() => {
-    // If tokens are in memory (e.g. after HMR), restore session
-    if (AuthTokenStore.isAuthenticated) {
-      const token = AuthTokenStore.accessToken!;
-      try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        if (payload.exp * 1000 > Date.now()) {
-          setAuthCookie(true);
-          return {
-            user: {
-              id: payload.sub,
-              email: payload.email ?? null,
-              fullName: payload.fullName ?? '',
-              roles: payload.role ? [payload.role] : [],
-            },
-            isAuthenticated: true,
-            isLoading: false,
-          };
-        } else {
-          AuthTokenStore.clear();
-          setAuthCookie(false);
-        }
-      } catch {
-        AuthTokenStore.clear();
-        setAuthCookie(false);
-      }
-    }
-    return { user: null, isAuthenticated: false, isLoading: false };
-  });
-
+  const [state, setState] = useState(initAuthState);
   const { user, isAuthenticated, isLoading } = state;
 
-  // ── Login ───────────────────────────────────────────────────────────
+  // ─────────────────────────────
+  // TIMER REF
+  // ─────────────────────────────
 
-  const login = useCallback(async (email: string, password: string): Promise<void> => {
-    const res = await apiClient.post<ApiResponse<LoginResponse>>('/auth/login-by-email', {
-      email,
-      password,
-    });
+  const logoutTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-    const { accessToken, refreshToken, user: userData } = res.data;
-
-    // Store tokens in memory
-    AuthTokenStore.setTokens({ accessToken, refreshToken });
-
-    // Set simple cookie for middleware
-    setAuthCookie(true);
-
-    // Update state
-    setState({
-      user: {
-        id: userData?.id,
-        email: userData?.email ?? null,
-        fullName: userData?.fullName ?? '',
-        roles: userData?.roles ?? [],
-        customerCode: userData?.customerCode,
-      },
-      isAuthenticated: true,
-      isLoading: false,
-    });
-  }, []);
-
-  // ── Logout ──────────────────────────────────────────────────────────
+  // ─────────────────────────────
+  // LOGOUT (must be above useEffect)
+  // ─────────────────────────────
 
   const logout = useCallback(async (): Promise<void> => {
-    const currentRefreshToken = AuthTokenStore.refreshToken;
-
-    // Best-effort: tell backend to invalidate
-    if (currentRefreshToken) {
-      try {
-        await apiClient.post('/auth/logout', {
-          refreshToken: currentRefreshToken,
-        });
-      } catch {
-        // Ignore — we still clear local state
-      }
+    if (logoutTimerRef.current) {
+      clearTimeout(logoutTimerRef.current);
+      logoutTimerRef.current = null;
     }
 
-    AuthTokenStore.clear();
+    const refreshToken = getCookie('refresh_token');
+
+    if (refreshToken) {
+      try {
+        await apiClient.post('/auth/logout', { refreshToken });
+      } catch {}
+    }
+
+    removeCookie('access_token');
+    removeCookie('refresh_token');
+    removeCookie('ui_role');
     setAuthCookie(false);
-    setState({ user: null, isAuthenticated: false, isLoading: false });
+
+    localStorage.clear();
+    sessionStorage.clear();
+
+    queryClient.removeQueries({ queryKey: ['profile'] });
+
+    setState({
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+    });
+
     router.replace('/login');
-  }, [router]);
+  }, [router, queryClient]);
 
-  // ── Refresh session ─────────────────────────────────────────────────
+  // ─────────────────────────────
+  // AUTO LOGOUT EFFECT
+  // ─────────────────────────────
 
-  const refreshSession = useCallback(async (): Promise<void> => {
-    if (!AuthTokenStore.isAuthenticated) return;
+  useEffect(() => {
+    const token = getCookie('access_token');
+    if (!token) return;
 
-    const token = AuthTokenStore.accessToken!;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
+    const payload = decodeJWT(token);
+    if (!payload?.exp) return;
+
+    const timeout = payload.exp * 1000 - Date.now();
+
+    if (timeout <= 0) {
+      setTimeout(() => {
+        logout();
+      }, 0);
+      return;
+    }
+
+    if (logoutTimerRef.current) {
+      clearTimeout(logoutTimerRef.current);
+    }
+
+    logoutTimerRef.current = setTimeout(() => {
+      logout();
+    }, timeout);
+
+    return () => {
+      if (logoutTimerRef.current) {
+        clearTimeout(logoutTimerRef.current);
+      }
+    };
+  }, [logout, isAuthenticated]);
+
+  // ─────────────────────────────
+  // LOGIN
+  // ─────────────────────────────
+
+  const login = useCallback(
+    async (email: string, password: string): Promise<void> => {
+      const res = await apiClient.post<ApiResponse<LoginResponse>>(
+        '/auth/login-by-email',
+        { email, password }
+      );
+
+      const { accessToken, refreshToken, user } = res.data;
+
+      const roles = (user?.roles ?? []).map((r) => r.toUpperCase());
+      const primaryRole = roles[0] ?? 'USER';
+
+      setCookie('access_token', accessToken);
+      setCookie('refresh_token', refreshToken);
+      setAuthCookie(true);
+      setCookie('ui_role', primaryRole);
+
       setState({
         user: {
-          id: payload.sub,
-          email: payload.email ?? null,
-          fullName: payload.fullName ?? '',
-          roles: payload.role ? [payload.role] : [],
+          id: user?.id,
+          email: user?.email ?? null,
+          fullName: user?.fullName ?? '',
+          roles,
+          customerCode: user?.customerCode,
         },
         isAuthenticated: true,
         isLoading: false,
       });
-    } catch {
-      // Token invalid
-      AuthTokenStore.clear();
-      setAuthCookie(false);
-      setState({ user: null, isAuthenticated: false, isLoading: false });
+
+      await queryClient.invalidateQueries({ queryKey: ['profile'] });
+
+      const isAdmin = roles.includes('ADMIN');
+      router.replace(isAdmin ? '/admin' : '/dashboard');
+    },
+    [router, queryClient]
+  );
+
+  // ─────────────────────────────
+  // REFRESH SESSION
+  // ─────────────────────────────
+
+  const refreshSession = useCallback(async (): Promise<void> => {
+    const token = getCookie('access_token');
+    if (!token) return;
+
+    const payload = decodeJWT(token);
+
+    if (!payload || payload.exp * 1000 < Date.now()) {
+      await logout();
+      return;
     }
-  }, []);
 
-  // ── Render ──────────────────────────────────────────────────────────
+    const roles = payload.role ? [payload.role.toUpperCase()] : [];
 
-  const value: AuthContextType = {
-    user,
-    isAuthenticated,
-    isLoading,
-    login,
-    logout,
-    refreshSession,
-  };
+    setState({
+      user: {
+        id: payload.sub,
+        email: payload.email ?? null,
+        fullName: payload.fullName ?? '',
+        roles,
+      },
+      isAuthenticated: true,
+      isLoading: false,
+    });
+
+    await queryClient.invalidateQueries({ queryKey: ['profile'] });
+  }, [logout, queryClient]);
 
   return (
-    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated,
+        isLoading,
+        login,
+        logout,
+        refreshSession,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
   );
 }

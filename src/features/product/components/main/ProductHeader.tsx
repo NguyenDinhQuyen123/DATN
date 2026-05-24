@@ -74,11 +74,11 @@ return (
           className="h-12 w-[220px] rounded-lg border border-gray-300 px-4 outline-none transition focus:border-red-400"
         >
           <option value="">Tất cả loại hàng</option>
-          {productTypes.map((type) => (
-            <option key={type.id} value={type.code}>
-              {type.name}
-            </option>
-          ))}
+          {(productTypes ?? []).map((type) => (
+          <option key={type.id} value={type.code}>
+            {type.name}
+          </option>
+        ))}
         </select>
 
         <button

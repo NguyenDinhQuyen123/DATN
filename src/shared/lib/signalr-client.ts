@@ -1,27 +1,43 @@
 // ============================================================================
-// SignalR Client — connection builder for WebSocket hubs.
-// Gets token directly from AuthTokenStore (no BFF endpoint needed).
+// SignalR Client — cookie-based auth (SYNC with AuthProvider)
 // ============================================================================
 
 import * as signalR from '@microsoft/signalr';
 
 import { env } from '@/src/shared/config/env';
-import { AuthTokenStore } from '@/src/shared/lib/api-client';
 
-/**
- * Create a configured SignalR hub connection.
- *
- * @param hubName - The hub name (e.g., 'wms')
- * @returns A configured but NOT yet started HubConnection
- */
-export function createHubConnection(hubName: string): signalR.HubConnection {
+// ─────────────────────────────────────────────────────────────────────────────
+// Cookie helper (same logic as AuthProvider)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+
+  const match = document.cookie.match(
+    new RegExp(`(^| )${name}=([^;]+)`)
+  );
+
+  return match?.[2] ?? null;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SignalR Connection Factory
+// ─────────────────────────────────────────────────────────────────────────────
+
+export function createHubConnection(
+  hubName: string
+): signalR.HubConnection {
   return new signalR.HubConnectionBuilder()
     .withUrl(`${env.SIGNALR_HUB_URL}/${hubName}`, {
-      accessTokenFactory: () => AuthTokenStore.accessToken ?? '',
+      accessTokenFactory: () => {
+        // ⭐ ALWAYS read fresh token from cookie
+        return getCookie('access_token') ?? '';
+      },
     })
     .withAutomaticReconnect({
       nextRetryDelayInMilliseconds: (retryContext) => {
         const delays = [0, 2000, 5000, 10000, 30000];
+
         return retryContext.previousRetryCount < delays.length
           ? delays[retryContext.previousRetryCount]
           : null;
@@ -30,7 +46,7 @@ export function createHubConnection(hubName: string): signalR.HubConnection {
     .configureLogging(
       env.APP_ENV === 'development'
         ? signalR.LogLevel.Information
-        : signalR.LogLevel.Warning,
+        : signalR.LogLevel.Warning
     )
     .build();
 }

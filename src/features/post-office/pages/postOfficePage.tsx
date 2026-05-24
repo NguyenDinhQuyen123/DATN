@@ -14,7 +14,7 @@ import {
   showDeleteError,
   showDeleteSuccess,
 } from "@/src/shared/utils/confirm-dialog";
-import PostOfficeFormModal from "../components/PostOfficeFormModal";
+import PostOfficeFormModal from "../components/postOfficeFormModal";
 
 export default function PostOfficePage() {
   const { useGetAll, useDelete } = usePostOffice();

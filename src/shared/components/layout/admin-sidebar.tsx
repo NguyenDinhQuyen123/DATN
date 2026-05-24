@@ -96,7 +96,7 @@ export default function Sidebar({
       >
         {isOpen && (
           <div>
-            <h1 className="text-2xl font-extrabold tracking-wide text-white">
+            <h1 className="text-2xl font-roboto font-bold tracking-wide text-white">
               Admin Panel
             </h1>
 

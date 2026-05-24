@@ -3,48 +3,83 @@ import { buildQuery } from '@/src/shared/utils/build-query';
 
 import type {
   AssignShipmentRequest,
+
+  CreateCheckoutReview,
   CreateShipmentRequest,
-  PaginationResponse,
   Shipment,
   ShipmentSearchRequest,
   TrackingLog,
   UpdateShipmentStatusRequest,
 } from '../types/shipment.type';
 
+import type {
+  ApiResponse,
+  PaginatedResponse,
+} from '@/src/shared/types/api.types';
+import {  CashFlow, CashFlowResarchRequest } from '../types/cashFlow.type';
+
 export const shipmentService = {
+
   createShipment: (data: CreateShipmentRequest) =>
-    apiClient.post<Shipment>('/shipments', data),
+    apiClient.post<ApiResponse<Shipment>>('/shipments', data),
+
+  
 
   trackShipment: async (code: string): Promise<Shipment> => {
-    const response = await apiClient.get<{ data: Shipment }>(
+    const res = await apiClient.get<ApiResponse<Shipment>>(
       `/shipments/track/${code}`,
     );
-    return response.data;
+    return res.data;
   },
+
 
   getAllShipments: (params?: ShipmentSearchRequest) => {
     const query = buildQuery(params as Record<string, unknown>);
-    return apiClient.get<PaginationResponse<Shipment>>(
+
+    return apiClient.get<PaginatedResponse<Shipment>>(
       `/shipments${query ? `?${query}` : ''}`,
     );
   },
 
   updateStatus: (id: string, data: UpdateShipmentStatusRequest) =>
-    apiClient.post(`/shipments/${id}/status`, data),
+    apiClient.post<ApiResponse<Shipment>>(
+      `/shipments/${id}/status`,
+      data,
+    ),
 
   assignShipment: (id: string, data: AssignShipmentRequest) =>
-    apiClient.post(`/shipments/${id}/assign`, data),
+    apiClient.post<ApiResponse<Shipment>>(
+      `/shipments/${id}/assign`,
+      data,
+    ),
 
   unassignShipment: (id: string) =>
-    apiClient.post(`/shipments/${id}/unassign`),
+    apiClient.post<ApiResponse<Shipment>>(
+      `/shipments/${id}/unassign`,
+    ),
 
   getMyShipments: (params?: ShipmentSearchRequest) => {
     const query = buildQuery(params as Record<string, unknown>);
-    return apiClient.get<PaginationResponse<Shipment>>(
+
+    return apiClient.get<PaginatedResponse<Shipment>>(
       `/shipments/my-shipments${query ? `?${query}` : ''}`,
     );
   },
+// Dòng tiền 
+getMyCashFlow: (params?: CashFlowResarchRequest) => {
+  const query = buildQuery(params as unknown as Record<string, unknown>);
+
+  return apiClient.get<ApiResponse<CashFlow>>(
+    `/users/me/cash-flow${query ? `?${query}` : ""}`
+  );
+},
 
   getTrackingHistory: (shipmentId: string) =>
-    apiClient.get<TrackingLog[]>(`/shipments/${shipmentId}/tracking`),
+    apiClient.get<ApiResponse<TrackingLog[]>>(
+      `/shipments/${shipmentId}/tracking`,
+    ),
+  checkoutReview: (data: CreateCheckoutReview) =>
+    apiClient.post<ApiResponse<Shipment>>('/shipments/checkout-review', data)
 };
+
+

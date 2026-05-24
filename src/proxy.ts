@@ -1,47 +1,50 @@
-// ============================================================================
-// Next.js Proxy — route guard replacement for deprecated middleware.
-// This is a lightweight UX redirect layer only, not a security boundary.
-// ============================================================================
-
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const PROTECTED_PATTERNS =
-    [
-        '/admin',
-        '/dashboard',
-        '/create-shipment',
-        '/list-shipment',
-        '/shipment',
-        '/profile',
-        '/shipment/:id',
-        'product',
-        'product/:id'];
-const AUTH_PATTERNS = ['/login', '/register'];
-
-const LOGIN_URL = '/login';
-const HOME_URL = '/';
-const DASHBOARD_URL = '/dashboard';
-
 export function proxy(request: NextRequest) {
-    const { pathname } = request.nextUrl;
-    const isAuthenticated = request.cookies.has('is_authenticated');
+  const { pathname } = request.nextUrl;
 
-    const isProtected = PROTECTED_PATTERNS.some((pattern) => pathname.startsWith(pattern));
-    if (isProtected && !isAuthenticated) {
-        const loginUrl = new URL(LOGIN_URL, request.url);
-        loginUrl.searchParams.set('redirect', pathname);
-        return NextResponse.redirect(loginUrl);
-    }
-
-    const isAuthRoute = AUTH_PATTERNS.some((pattern) => pathname.startsWith(pattern));
-    if (isAuthRoute && isAuthenticated) {
-        return NextResponse.redirect(new URL(DASHBOARD_URL, request.url));
-    }
-
+  if (
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/api') ||
+    pathname.includes('.')
+  ) {
     return NextResponse.next();
-}
+  }
 
-export const config = {
-    matcher: ['/admin/:path*', '/main/:path*', '/login', '/register'],
-};
+  const token = request.cookies.get('access_token')?.value;
+
+  let role: string | null = null;
+
+  if (token) {
+    try {
+      const parts = token.split('.');
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + (4 - base64.length % 4) % 4, '=');
+      const payload = JSON.parse(Buffer.from(padded, 'base64').toString());
+
+      role = (payload.role ?? payload.roles?.[0] ?? '').toUpperCase() || null;
+    } catch {
+      role = null;
+    }
+  }
+
+  const isLoggedIn = !!token;
+  const isPublic = ['/', '/home', '/login', '/register','/about','/service','/tracking'].includes(pathname);
+
+  if (!isLoggedIn && !isPublic) {
+    return NextResponse.redirect(new URL('/login', request.url));
+  }
+
+  if (isLoggedIn && ['/login', '/register'].includes(pathname)) {
+    return NextResponse.redirect(
+      new URL(role === 'ADMIN' ? '/admin/dashboard' : '/dashboard', request.url)
+    );
+  }
+
+  if (pathname.startsWith('/admin') && role !== 'ADMIN') {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
+  return NextResponse.next();
+}

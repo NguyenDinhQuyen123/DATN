@@ -1,9 +1,5 @@
 // ============================================================================
-// Client-side API Client — Axios Singleton
-//
-// Calls the backend directly. Token management via interceptors:
-// - Request interceptor: attaches Bearer token from AuthTokenStore
-// - Response interceptor: on 401, refreshes token and retries once
+// Axios API Client — Cookie-based auth (no AuthTokenStore)
 // ============================================================================
 
 import type {
@@ -12,10 +8,13 @@ import type {
   AxiosRequestConfig,
   InternalAxiosRequestConfig,
 } from 'axios';
+
 import axios from 'axios';
 
 import { env } from '@/src/shared/config/env';
 import { ApiError } from '@/src/shared/lib/api-error';
+
+// ─────────────────────────────────────────────────────────────────────────────
 
 interface ApiClient extends AxiosInstance {
   get<T = unknown, R = T>(
@@ -47,39 +46,39 @@ interface ApiClient extends AxiosInstance {
   ): Promise<R>;
 }
 
-// ── Token Store (in-memory, shared across modules) ──────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// Cookie helpers
+// ─────────────────────────────────────────────────────────────────────────────
 
-interface TokenPair {
-  accessToken: string;
-  refreshToken: string;
+function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+
+  const match = document.cookie.match(
+    new RegExp(`(^| )${name}=([^;]+)`),
+  );
+
+  return match?.[2] ?? null;
 }
 
-/** In-memory token store — never persisted to localStorage/sessionStorage. */
-export const AuthTokenStore = {
-  _tokens: null as TokenPair | null,
+function setCookie(
+  name: string,
+  value: string,
+  days = 7,
+): void {
+  if (typeof document === 'undefined') return;
 
-  get accessToken(): string | null {
-    return this._tokens?.accessToken ?? null;
-  },
+  document.cookie = `${name}=${value}; path=/; max-age=${
+    days * 24 * 60 * 60
+  }; SameSite=Lax`;
+}
 
-  get refreshToken(): string | null {
-    return this._tokens?.refreshToken ?? null;
-  },
+function removeCookie(name: string): void {
+  if (typeof document === 'undefined') return;
 
-  setTokens(tokens: TokenPair): void {
-    this._tokens = tokens;
-  },
+  document.cookie = `${name}=; path=/; max-age=0`;
+}
 
-  clear(): void {
-    this._tokens = null;
-  },
-
-  get isAuthenticated(): boolean {
-    return this._tokens?.accessToken != null;
-  },
-};
-
-// ── Axios Instance ──────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
 
 function createApiClient(): ApiClient {
   const client = axios.create({
@@ -90,65 +89,74 @@ function createApiClient(): ApiClient {
     },
   }) as ApiClient;
 
-  // ── Request Interceptor ─────────────────────────────────────────────
+  // ─────────────────────────────────────────────────────────────────────────
+  // REQUEST: attach access token from cookie
+  // ─────────────────────────────────────────────────────────────────────────
 
   client.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
-      const token = AuthTokenStore.accessToken;
+      const token = getCookie('access_token');
+
       if (token && config.headers) {
         config.headers.Authorization = `Bearer ${token}`;
       }
+
       return config;
     },
-    (error) => Promise.reject(error),
   );
 
-  // ── Response Unwrap Interceptor ─────────────────────────────────────
-  // Axios wraps response in { data, status, headers, ... }.
-  // We only want the response body, so all services get plain data.
+  // ─────────────────────────────────────────────────────────────────────────
+  // REFRESH QUEUE
+  // ─────────────────────────────────────────────────────────────────────────
+
+  let isRefreshing = false;
+  let subscribers: ((token: string) => void)[] = [];
+
+  function onRefreshed(token: string) {
+    subscribers.forEach((cb) => cb(token));
+    subscribers = [];
+  }
+
+  function subscribe(cb: (token: string) => void) {
+    subscribers.push(cb);
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // RESPONSE INTERCEPTOR
+  // ─────────────────────────────────────────────────────────────────────────
 
   client.interceptors.response.use(
     (response) => response.data,
-    undefined, // error handled by the next interceptor
-  );
 
-  // ── Response Interceptor (auto refresh on 401) ──────────────────────
-
-  let isRefreshing = false;
-  let refreshSubscribers: ((token: string) => void)[] = [];
-
-  function onRefreshed(token: string): void {
-    refreshSubscribers.forEach((cb) => cb(token));
-    refreshSubscribers = [];
-  }
-
-  function addRefreshSubscriber(cb: (token: string) => void): void {
-    refreshSubscribers.push(cb);
-  }
-
-  client.interceptors.response.use(
-    (response) => response,
     async (error: AxiosError) => {
-      const originalRequest = error.config as InternalAxiosRequestConfig & {
-        _retry?: boolean;
-      };
+      const originalRequest =
+        error.config as InternalAxiosRequestConfig & {
+          _retry?: boolean;
+        };
 
-      // Only retry on 401 and if we have a refresh token
       if (
         error.response?.status !== 401 ||
-        originalRequest._retry ||
-        !AuthTokenStore.refreshToken
+        originalRequest._retry
       ) {
         return Promise.reject(toApiError(error));
       }
 
+      const refreshToken = getCookie('refresh_token');
+
+      if (!refreshToken) {
+        logoutClient();
+        return Promise.reject(toApiError(error));
+      }
+
+      // nếu đang refresh thì queue lại request
       if (isRefreshing) {
-        // Another request is already refreshing — wait for it
         return new Promise((resolve) => {
-          addRefreshSubscriber((newToken: string) => {
+          subscribe((newAccessToken) => {
             if (originalRequest.headers) {
-              originalRequest.headers.Authorization = `Bearer ${newToken}`;
+              originalRequest.headers.Authorization =
+                `Bearer ${newAccessToken}`;
             }
+
             resolve(client(originalRequest));
           });
         });
@@ -158,31 +166,31 @@ function createApiClient(): ApiClient {
       isRefreshing = true;
 
       try {
-        // Call refresh endpoint directly (bypass interceptors)
         const res = await axios.post(
           `${env.API_BASE_URL}/auth/refresh-token`,
-          { refreshToken: AuthTokenStore.refreshToken },
-          { headers: { 'Content-Type': 'application/json' } },
+          { refreshToken },
         );
 
-        const { accessToken, refreshToken } = res.data;
-        AuthTokenStore.setTokens({ accessToken, refreshToken });
+        const { accessToken, refreshToken: newRefreshToken } =
+          res.data.data;
 
-        // Notify all waiting requests
+        setCookie('access_token', accessToken);
+        setCookie('refresh_token', newRefreshToken);
+
         onRefreshed(accessToken);
 
-        // Retry original request
         if (originalRequest.headers) {
-          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+          originalRequest.headers.Authorization =
+            `Bearer ${accessToken}`;
         }
+
         return client(originalRequest);
       } catch {
-        // Refresh failed — clear tokens, redirect to login
-        AuthTokenStore.clear();
-        if (typeof window !== 'undefined') {
-          window.location.href = '/login';
-        }
-        return Promise.reject(toApiError(error));
+        logoutClient();
+
+        return Promise.reject(
+          new ApiError('Session expired', 401),
+        );
       } finally {
         isRefreshing = false;
       }
@@ -192,26 +200,56 @@ function createApiClient(): ApiClient {
   return client;
 }
 
-// ── Error Helper ────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// LOGOUT
+// ─────────────────────────────────────────────────────────────────────────────
+
+function logoutClient(): void {
+  removeCookie('access_token');
+  removeCookie('refresh_token');
+  removeCookie('is_authenticated');
+  removeCookie('user_role');
+
+  localStorage.clear();
+  sessionStorage.clear();
+
+ 
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ERROR HANDLER (NO any)
+// ─────────────────────────────────────────────────────────────────────────────
 
 function toApiError(error: AxiosError): ApiError {
   if (error.response) {
-    const data = error.response.data as Record<string, unknown> | null;
+    const data = error.response.data as
+      | Record<string, unknown>
+      | undefined;
+
     const message =
       (data?.message as string) ??
       (data?.error as string) ??
       `HTTP ${error.response.status}`;
-    return new ApiError(message, error.response.status, data);
+
+    return new ApiError(
+      message,
+      error.response.status,
+      data,
+    );
   }
 
   if (error.code === 'ECONNABORTED') {
-    return new ApiError('Request timeout, please try again', 408);
+    return new ApiError('Request timeout', 408);
   }
 
-  return new ApiError('Unable to connect to server', 0);
+  return new ApiError(
+    'Unable to connect server',
+    0,
+  );
 }
 
-// ── Singleton Export ────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
 
 const apiClient = createApiClient();
+
 export default apiClient;

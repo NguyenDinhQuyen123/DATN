@@ -1,27 +1,30 @@
 import apiClient from '@/src/shared/lib/api-client';
 import type { LoginResponse, LoginWithFirebaseRequest, VerifyPhoneOtpRequest } from '../types/login.type';
-import type { ApiResponse } from '../../account/types/auth.type';
+import { ApiResponse } from '@/src/shared/types';
 
 export const authLoginService = {
-  loginByEmail: (email: string, password: string) =>
-    apiClient.post<ApiResponse<LoginResponse>>('/auth/login-by-email', {
-      email,
-      password,
-    }, {
-      headers: {
-        'X-User-Role': 'USER',
-      },
-    }),
+  loginByEmail: (email: string, password: string) => {
+  console.log('📤 Gọi loginByEmail:', email );
+    console.log('📤 Gọi loginByEmail:', password );
 
-  loginByPhone: (phone: string, password: string) =>
-    apiClient.post<ApiResponse<LoginResponse>>('/auth/login-by-phone', {
-      phone,
-      password,
-    }, {
-      headers: {
-        'X-User-Role': 'USER',
-      },
-    }),
+  return apiClient.post<ApiResponse<LoginResponse>>('/auth/login-by-email', {
+    email,
+    password,
+  }, {
+    headers: { 'X-User-Role': 'USER' },
+  });
+},
+
+   loginByPhone: (phone: string, password: string) => {
+  console.log('📤 Gọi LoginByPhone:', phone);
+    console.log('📤 Gọi loginByPhone:', password );
+  return apiClient.post<ApiResponse<LoginResponse>>('/auth/login-by-phone', {
+    phone,
+    password,
+  }, {
+    headers: { 'X-User-Role': 'USER' },
+  });
+},
 
   loginByCustomerCode: (customerCode: string, password: string) =>
     apiClient.post<ApiResponse<LoginResponse>>(
@@ -42,4 +45,5 @@ export const authLoginService = {
 
   verifyPhoneOtp: (data: VerifyPhoneOtpRequest) =>
     apiClient.post<ApiResponse<LoginResponse>>('/auth/verify-phone-otp', data),
+
 };

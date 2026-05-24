@@ -37,14 +37,13 @@ export interface FullProfile extends Profile {
   lat: number | null;
   lng: number | null;
 }
-
-export interface ProfileResponse {
-  data: {
-    user: FullProfile;
-  };
-
-  success: boolean;
-  message: string;
-  error: string | null;
-  timestamp: string;
+export interface EditProfile {
+  id: string;
+  storeName?: string;
+  address?: string;
+  customerRegionProvince?: string;
+  customerRegionWard?: string;
+  fullName?: string;
+  email?: string;
+  phone?: string;
 }

@@ -91,11 +91,8 @@ export interface CreateUserRequest {
   confirmPassword?: string;
 }
 
-export interface UpdateUserRequest {
-  email?: string;
-  phone?: string;
-  role?: UserRole;
-}
+export type UpdateUserRequest =
+  Partial<CreateUserRequest>;
 
 export interface UpdateIndividualCustomerRequest {
   fullName?: string;

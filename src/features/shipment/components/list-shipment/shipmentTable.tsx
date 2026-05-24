@@ -1,251 +1,218 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-import { useShipment } from "../../hooks/useShipment";
+import { useEffect, useMemo } from "react";
 import Pagination from "@/src/shared/components/ui/pagination";
+import { useShipments } from "../../hooks/useShipment";
 
 import type {
   Shipment,
-  PaginationResponse,
   ShipmentStatus,
+  ShipmentSearchRequest,
 } from "../../types/shipment.type";
 
 type Props = {
-  status?: ShipmentStatus;
-  trackingCode?: string;
-  keyword?: string;
-  refreshKey?: number;
+  status: ShipmentStatus;
+  filters: ShipmentSearchRequest;
+  refreshKey: number;
+  page: number;
+  onPageChange: (page: number) => void;
   onTotalChange?: (total: number) => void;
 };
 
+
+
+
 export default function ShipmentTable({
+  page,
+  onPageChange,
   status = "",
-  trackingCode = "",
-  keyword = "",
+  filters,
   refreshKey,
   onTotalChange,
 }: Props) {
-  const { getAllShipments, trackShipment, error } = useShipment();
-
-  const [data, setData] = useState<Shipment[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  const [pagination, setPagination] =
-    useState<PaginationResponse<Shipment>["pagination"] | null>(null);
-
-  const [page, setPage] = useState(1);
   const pageSize = 20;
 
-  const totalShipments = pagination?.totalCount ?? data.length;
+  const currentDate = useMemo(() => {
+    return new Intl.DateTimeFormat("vi-VN", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }).format(new Date());
+  }, []);
+
+  const params = useMemo(
+    () => ({
+      page,
+      pageSize,
+      status: status || undefined,
+      ...filters,
+      refreshKey,
+    }),
+    [page, status, filters, refreshKey]
+  );
+
+  const { data: response, isLoading, error } = useShipments(params);
+
+  const shipments: Shipment[] = response?.data ?? [];
+  const pagination = response?.pagination;
+  const totalShipments = pagination?.totalCount ?? shipments.length;
 
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
+    onTotalChange?.(totalShipments);
+  }, [totalShipments, onTotalChange]);
 
-      try {
-        // SEARCH TRACKING CODE
-        if (trackingCode) {
-          const res = await trackShipment(trackingCode);
-
-          setData([res]);
-          setPagination(null);
-
-          onTotalChange?.(1);
-          return;
-        }
-
-        // SEARCH KEYWORD + FILTER
-        const res = await getAllShipments({
-          page,
-          pageSize,
-          status: status || undefined,
-          keyword: keyword || undefined,
-        });
-
-        setData(res.data);
-        setPagination(res.pagination);
-
-        onTotalChange?.(res.pagination.totalCount);
-      } catch (err) {
-        console.error(err);
-        setData([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [page, status, keyword, trackingCode, refreshKey]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [status]);
-
-  if (loading) {
-    return <div className="p-4 text-gray-500">Đang tải dữ liệu...</div>;
+  if (isLoading) {
+    return (
+      <div className="flex h-64 items-center justify-center rounded-2xl border bg-white shadow-sm">
+        <div className="flex flex-col items-center gap-2 text-gray-500">
+          <svg className="h-8 w-8 animate-spin text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <span className="text-sm font-medium">Đang tải dữ liệu...</span>
+        </div>
+      </div>
+    );
   }
 
   if (error) {
-    return <div className="p-4 text-red-500">{error}</div>;
+    return (
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-600 shadow-sm">
+        <p className="font-semibold">Lỗi tải dữ liệu!</p>
+        <p className="text-sm">{(error as Error).message}</p>
+      </div>
+    );
   }
 
- return (
-  
-  <>
-  {/* TABLE CARD */}
-  <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+  return (
+    <>
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        {/* HEADER */}
+        <div className="flex flex-col items-start justify-between gap-4 border-b border-gray-100 bg-gray-50/50 p-5 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-lg font-bold text-gray-800">Danh sách vận đơn</h2>
+            <p className="mt-1 text-sm text-gray-500">
+              Tổng số: <span className="font-semibold text-blue-600">{totalShipments}</span> đơn hàng
+            </p>
+          </div>
+          <div className="text-sm font-medium text-gray-500">{currentDate}</div>
+        </div>
 
-    {/* HEADER */}
-    <div className="grid grid-cols-4 items-center border-b border-gray-200 bg-gray-50 px-6 py-4">
-      <div>
-        <p className="text-sm text-gray-500">
-          Tổng vận đơn:{" "}
-          <span className="font-semibold text-blue-600">
-            {totalShipments}
-          </span>
-        </p>
-      </div>
+        {/* TABLE */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm text-gray-600">
+            <thead className="bg-gray-50/75 text-xs uppercase tracking-wider text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-semibold">#</th>
+                <th className="px-4 py-3 font-semibold">Mã VĐ</th>
+                <th className="px-4 py-3 font-semibold">Người gửi</th>
+                <th className="px-4 py-3 font-semibold">Người nhận</th>
+                <th className="px-4 py-3 font-semibold">Hàng hóa</th>
+                <th className="px-4 py-3 font-semibold">Phí vận chuyển</th>
+                <th className="px-4 py-3 font-semibold">Trạng thái</th>
+                <th className="px-4 py-3 font-semibold">Ngày tạo</th>
+                <th className="px-4 py-3 font-semibold">Ghi chú</th>
+              </tr>
+            </thead>
 
-      <div className="col-span-2 flex justify-center">
-        <h1 className="text-2xl font-bold tracking-wide text-gray-800">
-           Danh sách vận đơn
-        </h1>
-      </div>
+            <tbody className="divide-y divide-gray-100">
+              {shipments.length === 0 ? (
+                <tr>
+                  <td className="px-4 py-12 text-center" colSpan={8}>
+                    <div className="flex flex-col items-center justify-center text-gray-400">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="mb-2 h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                      </svg>
+                      <span className="text-sm font-medium">Không tìm thấy vận đơn nào</span>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                shipments.map((item, index) => (
+                  <tr key={item.id} className="transition-colors hover:bg-blue-50/50">
+                    {/* STT */}
+                    <td className="px-4 py-3 font-medium text-gray-400">
+                      {(page - 1) * pageSize + index + 1}
+                    </td>
 
-      <div className="flex justify-end">
-        <div className="rounded-full bg-blue-100 px-4 py-2 text-sm font-medium text-blue-700">
-          {new Date().toLocaleDateString("vi-VN")}
+                    {/* MÃ VẬN ĐƠN */}
+                    <td className="px-4 py-3">
+                      <span className="font-bold text-blue-600 hover:underline cursor-pointer">
+                        {item.trackingCode}
+                      </span>
+                    </td>
+
+                    {/* NGƯỜI GỬI */}
+                    <td className="px-4 py-3">
+                      <div className="font-medium text-gray-800">{item.senderName || "Chưa cập nhật"}</div>
+                      <div className="text-xs text-gray-500">{item.senderPhone || "-"}</div>
+                    </td>
+
+                    {/* NGƯỜI NHẬN */}
+                    <td className="px-4 py-3">
+                      <div className="font-medium text-gray-800">{item.receiverName || "Chưa cập nhật"}</div>
+                      <div className="text-xs text-gray-500">{item.receiverPhone || "-"}</div>
+                    </td>
+
+                    {/* HÀNG HÓA */}
+                    <td className="px-4 py-3">
+                      <div className="line-clamp-1 max-w-[150px] font-medium text-gray-800" title={item.productName}>
+                        {item.productName || "Sản phẩm"}
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {item.weightKg} kg • {item.packageCount} kiện
+                      </div>
+                    </td>
+
+                    {/* PHÍ VẬN CHUYỂN */}
+                    <td className="px-4 py-3">
+                      <div className="font-semibold text-gray-800">
+                        {item.shippingFee?.toLocaleString("vi-VN")} ₫
+                      </div>
+                      <div className="text-xs text-gray-500">{item.serviceType}</div>
+                    </td>
+
+                    {/* TRẠNG THÁI */}
+                    <td className="px-4 py-3">
+                      {item.status}                 
+                       </td>
+
+                    {/* NGÀY TẠO */}
+                    <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
+                      {item.createdAt
+                        ? new Date(item.createdAt).toLocaleDateString("vi-VN", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit"
+                          })
+                        : "-"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="font-bold text-blue-600 hover:underline cursor-pointer">
+                        {item.notes}
+                      </span>
+                    </td>
+                       <td className="px-4 py-3">
+                      
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
-    </div>
 
-    {/* TABLE */}
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
-
-        {/* HEADER */}
-        <thead className="bg-gray-100 text-gray-700 uppercase text-xs">
-          <tr>
-            <th className="p-3 text-left">#</th>
-            <th className="p-3 text-left">Mã vận đơn</th>
-            <th className="p-3 text-left">Người nhận</th>
-            <th className="p-3 text-left">Địa chỉ</th>
-            <th className="p-3 text-left">Nội dung</th>
-            <th className="p-3 text-left">Dịch vụ</th>
-            <th className="p-3 text-left">Cân nặng</th>
-            <th className="p-3 text-left">Phí</th>
-            <th className="p-3 text-left">Trạng thái</th>
-            <th className="p-3 text-left">Ngày tạo</th>
-            <th className="p-3 text-left">Ghi chú</th>
-          </tr>
-        </thead>
-
-        {/* BODY */}
-        <tbody>
-          {data.length === 0 ? (
-            <tr>
-              <td
-                colSpan={11}
-                className="p-6 text-center text-gray-500"
-              >
-                Không có dữ liệu
-              </td>
-            </tr>
-          ) : (
-            data.map((item, index) => (
-              <tr
-                key={item.id}
-                className="border-b border-gray-200 transition hover:bg-blue-50"
-              >
-                <td className="p-3">
-                  {(page - 1) * pageSize + index + 1}
-                </td>
-
-                <td className="p-3 font-semibold text-blue-600">
-                  {item.trackingCode}
-                </td>
-
-                <td className="p-3">
-                  <div className="font-medium text-gray-800">
-                    {item.receiverName}
-                  </div>
-
-                  <div className="text-xs text-gray-500">
-                    {item.receiverPhone}
-                  </div>
-                </td>
-
-                <td className="p-3 text-xs text-gray-600">
-                  {item.receiverRegionProvince} -{" "}
-                  {item.receiverRegionWard}
-                </td>
-
-                <td className="p-3 text-gray-700">
-                  {item.productName}
-                </td>
-
-                <td className="p-3">
-                  <span className="rounded-lg bg-purple-100 px-2 py-1 text-xs font-medium text-purple-700">
-                    {item.serviceType}
-                  </span>
-                </td>
-
-                <td className="p-3">
-                  <span className="rounded-lg bg-orange-100 px-2 py-1 text-xs font-medium text-orange-700">
-                    {item.weightKg} kg
-                  </span>
-                </td>
-
-                <td className="p-3 font-semibold text-gray-800">
-                  {(item.shippingFee ?? 0).toLocaleString("vi-VN")} ₫
-                </td>
-
-                <td className="p-3">
-                  <span
-                    className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${
-                      item.status === "CREATED"
-                        ? "bg-blue-100 text-blue-700"
-                        : item.status === "DELIVERED"
-                        ? "bg-green-100 text-green-700"
-                        : item.status === "RETURNED"
-                        ? "bg-red-100 text-red-700"
-                        : "bg-gray-100 text-gray-700"
-                    }`}
-                  >
-                    {item.status}
-                  </span>
-                </td>
-
-                <td className="p-3 text-xs text-gray-600">
-                  {item.createdAt
-                    ? new Date(item.createdAt).toLocaleDateString(
-                        "vi-VN"
-                      )
-                    : "-"}
-                </td>
-
-                <td className="max-w-[180px] truncate p-3 text-xs text-gray-500">
-                  {item.notes || "-"}
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  {/* PAGINATION OUTSIDE */}
-  {pagination && (
-    <div className="mt-4 flex justify-center">
-      <Pagination
-        currentPage={pagination.currentPage}
-        totalPages={pagination.totalPages}
-        onPageChange={(p: number) => setPage(p)}
-      />
-    </div>
-  )}
-</>
- )  
+      {/* PAGINATION */}
+      {pagination && pagination.totalPages > 1 && (
+        <div className="mt-6 flex justify-center">
+          <Pagination
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            onPageChange={onPageChange}
+          />
+        </div>
+      )}
+    </>
+  );
 }

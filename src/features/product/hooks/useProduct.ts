@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -15,94 +14,90 @@ import type {
   UpdateProductRequest,
 } from "../types/product.type";
 
-export const useProduct = () => {
+// GET ALL
+export const useProducts = (
+  params?: GetProductsParams
+) => {
+  return useQuery({
+    queryKey: ["products", params],
+
+    queryFn: () =>
+      productService.getAll(params),
+  });
+};
+
+// GET BY ID
+export const useProductById = (
+  id?: string
+) => {
+  return useQuery({
+    queryKey: ["product", id],
+
+    queryFn: () =>
+      productService.getById(id!),
+
+    enabled: !!id,
+  });
+};
+
+// CREATE
+export const useCreateProduct = () => {
   const queryClient = useQueryClient();
 
-  // GET ALL
-  const useGetAll = (
-    params?: GetProductsParams
-  ) => {
-    return useQuery({
-      queryKey: ["products", params],
+  return useMutation({
+    mutationFn: (
+      data: CreateProductRequest
+    ) => productService.create(data),
 
-      queryFn: () =>
-        productService.getAll(params),
-    });
-  };
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["products"],
+      });
+    },
+  });
+};
 
-  // GET BY ID
-  const useGetById = (id?: string) => {
-    return useQuery({
-      queryKey: ["product", id],
+// UPDATE
+export const useUpdateProduct = () => {
+  const queryClient = useQueryClient();
 
-      queryFn: () =>
-        productService.getById(id!),
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: UpdateProductRequest;
+    }) =>
+      productService.update(id, data),
 
-      enabled: !!id,
-    });
-  };
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["products"],
+      });
 
-  // CREATE
-  const useCreate = () => {
-    return useMutation({
-      mutationFn: (
-        data: CreateProductRequest
-      ) => productService.create(data),
+      queryClient.invalidateQueries({
+        queryKey: [
+          "product",
+          variables.id,
+        ],
+      });
+    },
+  });
+};
 
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: ["products"],
-        });
-      },
-    });
-  };
+// DELETE
+export const useDeleteProduct = () => {
+  const queryClient = useQueryClient();
 
-  // UPDATE
-  const useUpdate = () => {
-    return useMutation({
-      mutationFn: ({
-        id,
-        data,
-      }: {
-        id: string;
-        data: UpdateProductRequest;
-      }) =>
-        productService.update(id, data),
+  return useMutation({
+    mutationFn: (id: string) =>
+      productService.delete(id),
 
-      onSuccess: (_, variables) => {
-        queryClient.invalidateQueries({
-          queryKey: ["products"],
-        });
-
-        queryClient.invalidateQueries({
-          queryKey: [
-            "product",
-            variables.id,
-          ],
-        });
-      },
-    });
-  };
-
-  // DELETE
-  const useDelete = () => {
-    return useMutation({
-      mutationFn: (id: string) =>
-        productService.delete(id),
-
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: ["products"],
-        });
-      },
-    });
-  };
-
-  return {
-    useGetAll,
-    useGetById,
-    useCreate,
-    useUpdate,
-    useDelete,
-  };
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["products"],
+      });
+    },
+  });
 };

@@ -13,70 +13,66 @@ import type {
   GetNearbyPostOfficesParams,
   CreatePostOfficeRequest,
   UpdatePostOfficeRequest,
-} from "../types/postOffice.type";
+} from "@/src/features/post-office/types/postOffice.type";
 
-export const usePostOffice = () => {
+// GET ALL
+export const usePostOffices = (params?: GetPostOfficesParams) =>
+  useQuery({
+    queryKey: ["post-offices", params],
+    queryFn: () => postOfficeService.getAll(params),
+  });
+
+// GET BY ID
+export const usePostOfficeById = (id?: string) =>
+  useQuery({
+    queryKey: ["post-office", id],
+    queryFn: () => postOfficeService.getById(id!),
+    enabled: !!id,
+  });
+
+// GET NEARBY
+export const useNearbyPostOffices = (params: GetNearbyPostOfficesParams) =>
+  useQuery({
+    queryKey: ["post-offices-nearby", params],
+    queryFn: () => postOfficeService.getNearby(params),
+    enabled: !!params.latitude && !!params.longitude,
+  });
+
+// CREATE
+export const useCreatePostOffice = () => {
   const queryClient = useQueryClient();
 
-  // GET ALL
-  const useGetAll = (params?: GetPostOfficesParams) =>
-    useQuery({
-      queryKey: ["post-offices", params],
-      queryFn: () => postOfficeService.getAll(params),
-    });
+  return useMutation({
+    mutationFn: (data: CreatePostOfficeRequest) =>
+      postOfficeService.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["post-offices"] });
+    },
+  });
+};
 
-  // GET BY ID
-  const useGetById = (id?: string) =>
-    useQuery({
-      queryKey: ["post-office", id],
-      queryFn: () => postOfficeService.getById(id!),
-      enabled: !!id,
-    });
+// UPDATE
+export const useUpdatePostOffice = () => {
+  const queryClient = useQueryClient();
 
-  // GET NEARBY
-  const useGetNearby = (params: GetNearbyPostOfficesParams) =>
-    useQuery({
-      queryKey: ["post-offices-nearby", params],
-      queryFn: () => postOfficeService.getNearby(params),
-      enabled: !!params.latitude && !!params.longitude,
-    });
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdatePostOfficeRequest }) =>
+      postOfficeService.update(id, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["post-offices"] });
+      queryClient.invalidateQueries({ queryKey: ["post-office", variables.id] });
+    },
+  });
+};
 
-  // CREATE
-  const useCreate = () =>
-    useMutation({
-      mutationFn: (data: CreatePostOfficeRequest) =>
-        postOfficeService.create(data),
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["post-offices"] });
-      },
-    });
+// DELETE
+export const useDeletePostOffice = () => {
+  const queryClient = useQueryClient();
 
-  // UPDATE
-  const useUpdate = () =>
-    useMutation({
-      mutationFn: ({ id, data }: { id: string; data: UpdatePostOfficeRequest }) =>
-        postOfficeService.update(id, data),
-      onSuccess: (_, variables) => {
-        queryClient.invalidateQueries({ queryKey: ["post-offices"] });
-        queryClient.invalidateQueries({ queryKey: ["post-office", variables.id] });
-      },
-    });
-
-  // DELETE
-  const useDelete = () =>
-    useMutation({
-      mutationFn: (id: string) => postOfficeService.delete(id),
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["post-offices"] });
-      },
-    });
-
-  return {
-    useGetAll,
-    useGetById,
-    useGetNearby,
-    useCreate,
-    useUpdate,
-    useDelete,
-  };
+  return useMutation({
+    mutationFn: (id: string) => postOfficeService.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["post-offices"] });
+    },
+  });
 };

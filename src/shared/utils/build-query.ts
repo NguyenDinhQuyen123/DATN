@@ -14,7 +14,7 @@
  */
 export function buildQuery(params?: Record<string, unknown>): string {
   if (!params) return '';
-
+  console.log("params", params);
   const searchParams = new URLSearchParams();
 
   Object.entries(params).forEach(([key, value]) => {
