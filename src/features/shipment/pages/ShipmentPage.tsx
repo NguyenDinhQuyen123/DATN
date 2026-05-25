@@ -17,6 +17,8 @@ import type {
   ShipmentSearchRequest,
 } from "@/src/features/shipment/types/shipment.type";
 
+import { ShipmentRealtimeUpdates } from "../components/ShipmentRealtimeUpdates";
+
 export default function ShipmentPage() {
   const [status, setStatus] =
     useState<ShipmentStatus>("");
@@ -26,131 +28,75 @@ export default function ShipmentPage() {
   const [refreshKey, setRefreshKey] =
     useState(0);
 
-  const [filters, setFilters] =
-    useState<ShipmentSearchRequest>({
-      trackingCode: "",
-      storeShipmentCode: "",
-      senderName: "",
-      receiverName: "",
-      senderPhone: "",
-      receiverPhone: "",
-      createdByUserId: "",
-      assignedTo: "",
-      CreatedFrom: "",
-      CreatedTo: "",
-    });
-
-  // FILTER ĐÃ SUBMIT
-  const [submittedFilters, setSubmittedFilters] =
-    useState<ShipmentSearchRequest>({
-      trackingCode: "",
-      storeShipmentCode: "",
-      senderName: "",
-      receiverName: "",
-      senderPhone: "",
-      receiverPhone: "",
-      createdByUserId: "",
-      assignedTo: "",
-      CreatedFrom: "",
-      CreatedTo: "",
-    });
-
-  const countParams = useMemo(
-    () => ({
-      page: 1,
-      pageSize: 1,
-    }),
-    []
-  );
-
-  // ALL
-  const allQuery = useShipments(countParams);
-
-  // STATUS QUERIES
-  const createdQuery = useShipments({
-    ...countParams,
-    status: "CREATED",
-  });
-
-  const receivedQuery = useShipments({
-    ...countParams,
-    status: "RECEIVED",
-  });
-
-  const inTransitQuery = useShipments({
-    ...countParams,
-    status: "IN_TRANSIT",
-  });
-
-  const outForDeliveryQuery = useShipments({
-    ...countParams,
-    status: "OUT_FOR_DELIVERY",
-  });
-
-  const deliveredQuery = useShipments({
-    ...countParams,
-    status: "DELIVERED",
-  });
-
-  const failedQuery = useShipments({
-    ...countParams,
-    status: "FAILED_DELIVERY",
-  });
-
-  const returnedQuery = useShipments({
-    ...countParams,
-    status: "RETURNED",
-  });
-
+  // =========================
   // COUNTS
-  const counts = {
-    ALL: allQuery.data?.pagination?.totalCount ?? 0,
+  // =========================
 
-    CREATED:
-      createdQuery.data?.pagination?.totalCount ??
-      0,
+  const [counts, setCounts] = useState({
+    ALL: 0,
+    CREATED: 0,
+    RECEIVED: 0,
+    IN_TRANSIT: 0,
+    OUT_FOR_DELIVERY: 0,
+    DELIVERED: 0,
+    FAILED_DELIVERY: 0,
+    RETURNED: 0,
+  });
 
-    RECEIVED:
-      receivedQuery.data?.pagination?.totalCount ??
-      0,
+  // =========================
+  // LOAD COUNTS
+  // =========================
 
-    IN_TRANSIT:
-      inTransitQuery.data?.pagination?.totalCount ??
-      0,
+  const loadCounts = async () => {
+    try {
+      const statuses: ShipmentStatus[] = [
+        "",
+        "CREATED",
+        "RECEIVED",
+        "IN_TRANSIT",
+        "OUT_FOR_DELIVERY",
+        "DELIVERED",
+        "FAILED_DELIVERY",
+        "RETURNED",
+      ];
 
-    OUT_FOR_DELIVERY:
-      outForDeliveryQuery.data?.pagination
-        ?.totalCount ?? 0,
+      const results = await Promise.all(
+        statuses.map((s) =>
+          getAllShipments({
+            page: 1,
+            pageSize: 1,
+            status: s || undefined,
+          })
+        )
+      );
 
-    DELIVERED:
-      deliveredQuery.data?.pagination?.totalCount ??
-      0,
-
-    FAILED_DELIVERY:
-      failedQuery.data?.pagination?.totalCount ??
-      0,
-
-    RETURNED:
-      returnedQuery.data?.pagination?.totalCount ??
-      0,
+      setCounts({
+        ALL: results[0].pagination.totalCount,
+        CREATED:
+          results[1].pagination.totalCount,
+        RECEIVED:
+          results[2].pagination.totalCount,
+        IN_TRANSIT:
+          results[3].pagination.totalCount,
+        OUT_FOR_DELIVERY:
+          results[4].pagination.totalCount,
+        DELIVERED:
+          results[5].pagination.totalCount,
+        FAILED_DELIVERY:
+          results[6].pagination.totalCount,
+        RETURNED:
+          results[7].pagination.totalCount,
+      });
+    } catch (err) {
+      console.error(err);
+    }
   };
 
-  // TRACKING SEARCH
-  const trackingCode =
-    submittedFilters.trackingCode?.trim();
+  useEffect(() => {
+    loadCounts();
+  }, []);
 
-  const isTrackingSearch = !!trackingCode;
-
-  // TRACK API
-  const {
-    data: trackingData,
-    isLoading: trackingLoading,
-  } = useTrackShipment(
-    isTrackingSearch ? trackingCode : undefined
-  );
-
-  const shipment = trackingData;
-
+  // =========================
   // SEARCH
   const handleSearch = () => {
     setPage(1);
@@ -185,7 +131,17 @@ export default function ShipmentPage() {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="p-6">
+      {/* Real-time notifications */}
+      <ShipmentRealtimeUpdates
+        onShipmentUpdate={() => {
+          setRefreshKey((prev) => prev + 1);
+          // Reload counts when shipment updates
+          loadCounts();
+        }}
+      />
+
+      {/* STATUS */}
       <ShipmentStatusTabs
         defaultValue={status}
         counts={counts}

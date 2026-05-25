@@ -30,6 +30,7 @@ import ShipmentDriverCard from "../components/ShipmentDriverCard";
 import DeliveryAttemptsList from "../components/DeliveryAttemptsList";
 import ShipmentRouteSection from "../components/ShipmentRouteSection";
 import AssignDriverModal from "../components/AssignDriverModal";
+import { ShipmentRealtimeUpdates } from "@/src/features/shipment/components/ShipmentRealtimeUpdates";
 
 interface Props {
   shipmentId: string;
@@ -151,6 +152,16 @@ export default function AdminShipmentDetailPage({ shipmentId }: Props) {
 
   return (
     <div className="min-h-screen bg-slate-50">
+      {/* Real-time updates - only refetch if event is for this shipment */}
+      <ShipmentRealtimeUpdates
+        onShipmentUpdate={(updatedShipmentId) => {
+          if (updatedShipmentId === shipmentId) {
+            refetch();
+          }
+        }}
+        showToasts={false}
+      />
+
       {/* ── Top bar ── */}
       <div className="sticky top-0 z-10 border-b border-slate-200 bg-white px-6 py-4 shadow-sm">
         <div className="flex items-center justify-between gap-4">

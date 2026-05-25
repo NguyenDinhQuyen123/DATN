@@ -29,6 +29,9 @@ import {
   shipmentCallbacks,
 } from "../utils/shipment-confirm-dialog";
 
+import { useShipmentListRealtime } from "../hooks/use-shipment-list-realtime";
+import { ShipmentRealtimeUpdates } from "@/src/features/shipment/components/ShipmentRealtimeUpdates";
+
 export default function ShipmentPage() {
   const {
     useGetAll,
@@ -55,6 +58,9 @@ export default function ShipmentPage() {
   });
 
   const { data: driversData, isLoading: isLoadingDrivers } = useGetDrivers({ isActive: true });
+
+  // ── Real-time updates ────────────────────────────────────────────────────
+  useShipmentListRealtime(['shipments', { page, pageSize, trackingCode: search, status: statusFilter }]);
 
   // ── Mutations ────────────────────────────────────────────────────────────
   const { mutate: assign,    isPending: isAssigning }    = useAssign();
@@ -172,6 +178,9 @@ export default function ShipmentPage() {
 
   return (
     <div className="space-y-5 p-6">
+      {/* Real-time notifications */}
+      <ShipmentRealtimeUpdates onShipmentUpdate={() => refetch()} />
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
