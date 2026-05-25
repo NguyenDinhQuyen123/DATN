@@ -87,12 +87,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         (window.location.pathname === '/login' || window.location.pathname === '/register')) {
       AuthTokenStore.clear();
       setAuthCookie(false);
-      console.log('[AuthProvider] Init: Auth page detected, clearing tokens');
       return { user: null, isAuthenticated: false, isLoading: false };
     }
 
     // Otherwise start with loading state, will restore in useEffect
-    console.log('[AuthProvider] Init: Not auth page, will restore from localStorage');
     return {
       user: null as AuthUser | null,
       isAuthenticated: false,
@@ -101,8 +99,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
 
   const { user, isAuthenticated, isLoading } = state;
-
-  console.log('[AuthProvider] Render:', { isAuthenticated, isLoading, pathname: typeof window !== 'undefined' ? window.location.pathname : 'SSR' });
 
   // Restore auth state from localStorage after hydration
   useEffect(() => {
