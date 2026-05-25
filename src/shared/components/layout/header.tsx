@@ -21,7 +21,7 @@ export default function Header() {
       console.error("Logout error:", err);
     } finally {
       setIsLoggingOut(false);
-      router.replace("/auth/login");
+      router.replace("/login");
     }
   };
 
@@ -59,7 +59,7 @@ export default function Header() {
 
           {/* CREATE ORDER */}
           <Link
-            href={isLoggedIn ? "/main/create-shipment" : "/auth/login"}
+            href={isLoggedIn ? "/create-shipment" : "/login"}
             className="border border-red-500 text-red-500 px-4 py-1 rounded-md text-sm font-semibold hover:bg-red-50 transition" >            
             <span className="text-lg"> + </span> Tạo đơn
           </Link>
