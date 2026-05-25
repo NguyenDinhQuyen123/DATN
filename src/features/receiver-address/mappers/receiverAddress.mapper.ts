@@ -1,5 +1,5 @@
-import { PostOffice } from "../../post-office/types/postOffice.type";
 import { ReceiverSenderForm } from "../../shipment/types/shipment.type";
+import { PostOffice } from "../types/postOffice.type";
 import { CreateReceiverAddressRequest } from "../types/receiverAddress.type";
 
 export function mapToCreateReceiverAddressRequest(
