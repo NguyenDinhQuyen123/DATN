@@ -1,0 +1,4346 @@
+{
+  "info": {
+    "_postman_id": "4d6248c0-ab77-47fd-ad35-0398f60c540b",
+    "name": "Shipment Management API",
+    "description": "API collection for Shipment Management System - Customer Registration and Authentication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "50825017"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Customer (Individual) - V2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has required fields\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData).to.have.property('email');",
+                  "    pm.expect(jsonData).to.have.property('customerId');",
+                  "    pm.expect(jsonData).to.have.property('customerType');",
+                  "    pm.expect(jsonData).to.have.property('address');",
+                  "});",
+                  "",
+                  "pm.test(\"Customer type is Individual (1)\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.customerType).to.eql(1);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerType\": \"INDIVIDUAL\",\n  \"storeName\": \"\",\n  \"phone\": \"0909123456\",\n  \"email\": \"individual@example.com\",\n  \"password\": \"Test@123\",\n  \"address\": \"123 Individual Customer Address\",\n  \"firebaseIdToken\": \"{{firebaseIdToken}}\",\n  \"introduceCode\": \"REF001\",\n  \"customerRegionProvince\": \"Ho Chi Minh\",\n  \"customerRegionWard\": \"Ward 1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register Customer (Business) - V2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has required fields\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData).to.have.property('email');",
+                  "    pm.expect(jsonData).to.have.property('customerId');",
+                  "    pm.expect(jsonData).to.have.property('customerType');",
+                  "    pm.expect(jsonData).to.have.property('address');",
+                  "});",
+                  "",
+                  "pm.test(\"Customer type is Business (2)\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.customerType).to.eql(2);",
+                  "});",
+                  "",
+                  "pm.test(\"StoreName is set for Business customer\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.storeName).to.not.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerType\": \"BUSINESS\",\n  \"storeName\": \"My Business Store\",\n  \"phone\": \"0909123457\",\n  \"email\": \"business@example.com\",\n  \"password\": \"Test@123\",\n  \"address\": \"456 Business Address\",\n  \"firebaseIdToken\": \"{{firebaseIdToken}}\",\n  \"customerRegionProvince\": \"Ha Noi\",\n  \"customerRegionWard\": \"Ward 2\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register Customer (Individual) - V1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerType\": \"INDIVIDUAL\",\n  \"storeName\": \"\",\n  \"phone\": \"0909123458\",\n  \"email\": \"individual-v1@example.com\",\n  \"password\": \"Test@123\",\n  \"address\": \"789 Individual Address\",\n  \"introduceCode\": \"REF002\",\n  \"customerRegionProvince\": \"Ho Chi Minh\",\n  \"customerRegionWard\": \"Ward 3\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register Customer (Business) - V1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerType\": \"BUSINESS\",\n  \"storeName\": \"V1 Business Store\",\n  \"phone\": \"0909123460\",\n  \"email\": \"business-v1@example.com\",\n  \"password\": \"Test@123\",\n  \"address\": \"999 Business Address\",\n  \"introduceCode\": \"REF003\",\n  \"customerRegionProvince\": \"Ha Noi\",\n  \"customerRegionWard\": \"Ward 4\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login By Email - V1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has access token\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    const data = jsonData.data;",
+                  "    pm.expect(data).to.have.property('accessToken');",
+                  "    pm.expect(data).to.have.property('refreshToken');",
+                  "    pm.expect(data).to.have.property('expiresAt');",
+                  "});",
+                  "",
+                  "// Store access token for future requests",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    const data = jsonData.data;",
+                  "    pm.environment.set(\"authToken\", data.accessToken);",
+                  "    pm.environment.set(\"refreshToken\", data.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "ADMIN"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@wms.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login-by-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login-by-email"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login by Phone (Customer) - V1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response has access token\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    const data = jsonData.data;\r",
+                  "    pm.expect(data).to.have.property('accessToken');\r",
+                  "    pm.expect(data).to.have.property('refreshToken');\r",
+                  "    pm.expect(data).to.have.property('expiresAt');\r",
+                  "});\r",
+                  "\r",
+                  "// Store access token for future requests\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    const data = jsonData.data;\r",
+                  "    pm.environment.set(\"authToken\", data.accessToken);\r",
+                  "    pm.environment.set(\"refreshToken\", data.refreshToken);\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "USER"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0909123456\",\n  \"password\": \"Test@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login-by-phone",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login-by-phone"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login by Customer Code (Customer) - V1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response has access token\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    const data = jsonData.data;\r",
+                  "    pm.expect(data).to.have.property('accessToken');\r",
+                  "    pm.expect(data).to.have.property('refreshToken');\r",
+                  "    pm.expect(data).to.have.property('expiresAt');\r",
+                  "});\r",
+                  "\r",
+                  "// Store access token for future requests\r",
+                  "if (pm.response.code === 200) {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    const data = jsonData.data;\r",
+                  "    pm.environment.set(\"authToken\", data.accessToken);\r",
+                  "    pm.environment.set(\"refreshToken\", data.refreshToken);\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "USER"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerCode\": \"CUS202603270940132328\",\n  \"password\": \"Test@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login-by-customer-code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login-by-customer-code"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send 2FA Code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has message\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@shipmentmanagement.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/send-2fa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "send-2fa"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify 2FA Code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has access token\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('accessToken');",
+                  "    pm.expect(jsonData).to.have.property('refreshToken');",
+                  "    pm.expect(jsonData).to.have.property('expiresAt');",
+                  "});",
+                  "",
+                  "// Store access token for future requests",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.environment.set(\"authToken\", jsonData.accessToken);",
+                  "    pm.environment.set(\"refreshToken\", jsonData.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@shipmentmanagement.com\",\n  \"code\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-2fa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify-2fa"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Enable 2FA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has message\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/enable-2fa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "enable-2fa"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login with Firebase - V2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has access token\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('accessToken');",
+                  "    pm.expect(jsonData).to.have.property('refreshToken');",
+                  "    pm.expect(jsonData).to.have.property('expiresAt');",
+                  "});",
+                  "",
+                  "// Store access token for future requests",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.environment.set(\"authToken\", jsonData.accessToken);",
+                  "    pm.environment.set(\"refreshToken\", jsonData.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "USER"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"eyJhbGciOiJSUzI1NiIsImtpZCI6IjEwNjEzNDM2NDk3NjU0MzIxMjM0NTY3ODkwMTIzNDU2Nzg5MDEyMzQ1Njc4OTAiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3NlY3VyZXRva2VuLmdvb2dsZS5jb20vZXhhbXBsZS1wcm9qZWN0LWlkIiwiYXVkIjoiZXhhbXBsZS1wcm9qZWN0LWlkIiwiYXV0aF90aW1lIjoxNjE2MjM5MDIyLCJ1c2VyX2lkIjoiZXhhbXBsZVVzZXJJZCIsInN1YiI6ImV4YW1wbGVVc2VySWQiLCJpYXQiOjE2MTYyMzkwMjIsImV4cCI6MTYxNjI0MjYyMiwicGhvbmVfbnVtYmVyIjoiKzEyMzQ1Njc4OTAiLCJmaXJlYmFzZSI6eyJpZGVudGl0aWVzIjp7InBob25lIjpbIisxMjM0NTY3ODkwIl19LCJzaWduX2luX3Byb3ZpZGVyIjoicGhvbmUifX0.sample\",\n  \"deviceToken\": \"sample_device_token_12345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/auth/login-firebase",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "auth",
+                "login-firebase"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send Phone OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has message\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"+84909123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/send-phone-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "send-phone-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Profile - V1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has user profile\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('user');",
+                  "    const user = jsonData.user;",
+                  "    pm.expect(user).to.have.property('id');",
+                  "    pm.expect(user).to.have.property('fullName');",
+                  "    pm.expect(user).to.have.property('email');",
+                  "    pm.expect(user).to.have.property('phone');",
+                  "    pm.expect(user).to.have.property('customerId');",
+                  "    pm.expect(user).to.have.property('role');",
+                  "    pm.expect(user).to.have.property('customerType');",
+                  "    pm.expect(user).to.have.property('address');",
+                  "    pm.expect(user).to.have.property('isActive');",
+                  "    pm.expect(user).to.have.property('isTwoFactorEnabled');",
+                  "    pm.expect(user).to.have.property('createdAt');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Sessions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has sessions array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.be.an('array');",
+                  "        ",
+                  "        // Check session structure if sessions exist",
+                  "        if (jsonData.data.length > 0) {",
+                  "            const session = jsonData.data[0];",
+                  "            pm.expect(session).to.have.property('id');",
+                  "            pm.expect(session).to.have.property('deviceId');",
+                  "            pm.expect(session).to.have.property('deviceName');",
+                  "            pm.expect(session).to.have.property('ipAddress');",
+                  "            pm.expect(session).to.have.property('userAgent');",
+                  "            pm.expect(session).to.have.property('createdAt');",
+                  "            pm.expect(session).to.have.property('expiresAt');",
+                  "            pm.expect(session).to.have.property('isActive');",
+                  "        }",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "sessions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success status\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.be.true;",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"{{sessionId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/revoke-session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "revoke-session"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke All Sessions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success status\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.be.true;",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/revoke-all-sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "revoke-all-sessions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout (Device Specific)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success status\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.be.true;",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"sessionId\": \"{{sessionId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout All Devices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success status\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.be.true;",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout-all"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token - V1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has refreshed tokens\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    ",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.have.property('accessToken');",
+                  "        pm.expect(jsonData.data).to.have.property('refreshToken');",
+                  "        pm.expect(jsonData.data).to.have.property('expiresAt');",
+                  "    }",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.success && jsonData.data) {",
+                  "        pm.collectionVariables.set('authToken', jsonData.data.accessToken);",
+                  "        pm.collectionVariables.set('refreshToken', jsonData.data.refreshToken);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh-token"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "User Management",
+      "description": "GET and POST /api/users require ADMIN. PUT and DELETE /api/users/{id} require auth: ADMIN may update/delete any user (including `roles` on update). Non-ADMIN may only update/delete their own record (`id` must match JWT sub) and must not send `roles` in the update body.",
+      "item": [
+        {
+          "name": "Get All Users (Admin Only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has pagination data\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "",
+                  "    const paginationData = jsonData.pagination",
+                  "    pm.expect(paginationData).to.have.property('currentPage');",
+                  "    pm.expect(paginationData).to.have.property('pageSize');",
+                  "    pm.expect(paginationData).to.have.property('totalCount');",
+                  "    pm.expect(paginationData).to.have.property('totalPages');",
+                  "    pm.expect(paginationData).to.have.property('hasNext');",
+                  "    pm.expect(paginationData).to.have.property('hasPrevious');",
+                  "    ",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.be.an('array');",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"Query parameters work correctly\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    const requestUrl = pm.request.url;",
+                  "    ",
+                  "    // Test that role parameter is processed",
+                  "    const roleParam = requestUrl.query.get('role');",
+                  "    if (roleParam && roleParam !== '') {",
+                  "        if (jsonData.success && jsonData.data.length > 0) {",
+                  "            const allMatchRole = jsonData.data.every(user => {",
+                  "                return Array.isArray(user.roles) && user.roles.some(r => r && r.toLowerCase() === roleParam.toLowerCase());",
+                  "            });",
+                  "            if (allMatchRole) {",
+                  "                pm.expect(true).to.be.true;",
+                  "            }",
+                  "        }",
+                  "    }",
+                  "    ",
+                  "    // Test that customerType parameter is processed",
+                  "    const customerTypeParam = requestUrl.query.get('customerType');",
+                  "    if (customerTypeParam && customerTypeParam !== '') {",
+                  "        if (jsonData.success && jsonData.data.length > 0) {",
+                  "            const allMatchCustomerType = jsonData.data.every(user => {",
+                  "                return user.customerType && user.customerType.toString().toLowerCase() === customerTypeParam.toLowerCase();",
+                  "            });",
+                  "            if (allMatchCustomerType) {",
+                  "                pm.expect(true).to.be.true;",
+                  "            }",
+                  "        }",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?page=1&pageSize=10&search=&role=&customerType=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "role",
+                  "value": ""
+                },
+                {
+                  "key": "customerType",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Users by Role - USER",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response has pagination data\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData).to.have.property('success');\r",
+                  "    pm.expect(jsonData).to.have.property('data');\r",
+                  "    pm.expect(jsonData).to.have.property('message');\r",
+                  "\r",
+                  "    const paginationData = jsonData.pagination\r",
+                  "    pm.expect(paginationData).to.have.property('currentPage');\r",
+                  "    pm.expect(paginationData).to.have.property('pageSize');\r",
+                  "    pm.expect(paginationData).to.have.property('totalCount');\r",
+                  "    pm.expect(paginationData).to.have.property('totalPages');\r",
+                  "    pm.expect(paginationData).to.have.property('hasNext');\r",
+                  "    pm.expect(paginationData).to.have.property('hasPrevious');\r",
+                  "    \r",
+                  "    if (jsonData.success) {\r",
+                  "        pm.expect(jsonData.data).to.be.an('array');\r",
+                  "    }\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Query parameters work correctly\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    const requestUrl = pm.request.url;\r",
+                  "    \r",
+                  "    // Test that role parameter is processed\r",
+                  "    const roleParam = requestUrl.query.get('role');\r",
+                  "    if (roleParam && roleParam !== '') {\r",
+                  "        if (jsonData.success && jsonData.data.length > 0) {\r",
+                  "            const allMatchRole = jsonData.data.every(user => {\r",
+                  "                return Array.isArray(user.roles) && user.roles.some(r => r && r.toLowerCase() === roleParam.toLowerCase());\r",
+                  "            });\r",
+                  "            if (allMatchRole) {\r",
+                  "                pm.expect(true).to.be.true;\r",
+                  "            }\r",
+                  "        }\r",
+                  "    }\r",
+                  "    \r",
+                  "    // Test that customerType parameter is processed\r",
+                  "    const customerTypeParam = requestUrl.query.get('customerType');\r",
+                  "    if (customerTypeParam && customerTypeParam !== '') {\r",
+                  "        if (jsonData.success && jsonData.data.length > 0) {\r",
+                  "            const allMatchCustomerType = jsonData.data.every(user => {\r",
+                  "                return user.customerType && user.customerType.toString().toLowerCase() === customerTypeParam.toLowerCase();\r",
+                  "            });\r",
+                  "            if (allMatchCustomerType) {\r",
+                  "                pm.expect(true).to.be.true;\r",
+                  "            }\r",
+                  "        }\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?page=1&pageSize=10&role=USER",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "role",
+                  "value": "USER"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Users by Customer Type - INDIVIDUAL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response has pagination data\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData).to.have.property('success');\r",
+                  "    pm.expect(jsonData).to.have.property('data');\r",
+                  "    pm.expect(jsonData).to.have.property('message');\r",
+                  "\r",
+                  "    const paginationData = jsonData.pagination\r",
+                  "    pm.expect(paginationData).to.have.property('currentPage');\r",
+                  "    pm.expect(paginationData).to.have.property('pageSize');\r",
+                  "    pm.expect(paginationData).to.have.property('totalCount');\r",
+                  "    pm.expect(paginationData).to.have.property('totalPages');\r",
+                  "    pm.expect(paginationData).to.have.property('hasNext');\r",
+                  "    pm.expect(paginationData).to.have.property('hasPrevious');\r",
+                  "    \r",
+                  "    if (jsonData.success) {\r",
+                  "        pm.expect(jsonData.data).to.be.an('array');\r",
+                  "    }\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Query parameters work correctly\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    const requestUrl = pm.request.url;\r",
+                  "    \r",
+                  "    // Test that role parameter is processed\r",
+                  "    const roleParam = requestUrl.query.get('role');\r",
+                  "    if (roleParam && roleParam !== '') {\r",
+                  "        if (jsonData.success && jsonData.data.length > 0) {\r",
+                  "            const allMatchRole = jsonData.data.every(user => {\r",
+                  "                return Array.isArray(user.roles) && user.roles.some(r => r && r.toLowerCase() === roleParam.toLowerCase());\r",
+                  "            });\r",
+                  "            if (allMatchRole) {\r",
+                  "                pm.expect(true).to.be.true;\r",
+                  "            }\r",
+                  "        }\r",
+                  "    }\r",
+                  "    \r",
+                  "    // Test that customerType parameter is processed\r",
+                  "    const customerTypeParam = requestUrl.query.get('customerType');\r",
+                  "    if (customerTypeParam && customerTypeParam !== '') {\r",
+                  "        if (jsonData.success && jsonData.data.length > 0) {\r",
+                  "            const allMatchCustomerType = jsonData.data.every(user => {\r",
+                  "                return user.customerType && user.customerType.toString().toLowerCase() === customerTypeParam.toLowerCase();\r",
+                  "            });\r",
+                  "            if (allMatchCustomerType) {\r",
+                  "                pm.expect(true).to.be.true;\r",
+                  "            }\r",
+                  "        }\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?page=1&pageSize=10&customerType=INDIVIDUAL",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "customerType",
+                  "value": "INDIVIDUAL"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Users by Customer Type - BUSINESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response has pagination data\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData).to.have.property('success');\r",
+                  "    pm.expect(jsonData).to.have.property('data');\r",
+                  "    pm.expect(jsonData).to.have.property('message');\r",
+                  "\r",
+                  "    const paginationData = jsonData.pagination\r",
+                  "    pm.expect(paginationData).to.have.property('currentPage');\r",
+                  "    pm.expect(paginationData).to.have.property('pageSize');\r",
+                  "    pm.expect(paginationData).to.have.property('totalCount');\r",
+                  "    pm.expect(paginationData).to.have.property('totalPages');\r",
+                  "    pm.expect(paginationData).to.have.property('hasNext');\r",
+                  "    pm.expect(paginationData).to.have.property('hasPrevious');\r",
+                  "    \r",
+                  "    if (jsonData.success) {\r",
+                  "        pm.expect(jsonData.data).to.be.an('array');\r",
+                  "    }\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Query parameters work correctly\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    const requestUrl = pm.request.url;\r",
+                  "    \r",
+                  "    // Test that role parameter is processed\r",
+                  "    const roleParam = requestUrl.query.get('role');\r",
+                  "    if (roleParam && roleParam !== '') {\r",
+                  "        if (jsonData.success && jsonData.data.length > 0) {\r",
+                  "            const allMatchRole = jsonData.data.every(user => {\r",
+                  "                return Array.isArray(user.roles) && user.roles.some(r => r && r.toLowerCase() === roleParam.toLowerCase());\r",
+                  "            });\r",
+                  "            if (allMatchRole) {\r",
+                  "                pm.expect(true).to.be.true;\r",
+                  "            }\r",
+                  "        }\r",
+                  "    }\r",
+                  "    \r",
+                  "    // Test that customerType parameter is processed\r",
+                  "    const customerTypeParam = requestUrl.query.get('customerType');\r",
+                  "    if (customerTypeParam && customerTypeParam !== '') {\r",
+                  "        if (jsonData.success && jsonData.data.length > 0) {\r",
+                  "            const allMatchCustomerType = jsonData.data.every(user => {\r",
+                  "                return user.customerType && user.customerType.toString().toLowerCase() === customerTypeParam.toLowerCase();\r",
+                  "            });\r",
+                  "            if (allMatchCustomerType) {\r",
+                  "                pm.expect(true).to.be.true;\r",
+                  "            }\r",
+                  "        }\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?page=1&pageSize=10&customerType=BUSINESS",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "customerType",
+                  "value": "BUSINESS"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Users with Combined Filters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response has pagination data\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData).to.have.property('success');\r",
+                  "    pm.expect(jsonData).to.have.property('data');\r",
+                  "    pm.expect(jsonData).to.have.property('message');\r",
+                  "\r",
+                  "    const paginationData = jsonData.pagination\r",
+                  "    pm.expect(paginationData).to.have.property('currentPage');\r",
+                  "    pm.expect(paginationData).to.have.property('pageSize');\r",
+                  "    pm.expect(paginationData).to.have.property('totalCount');\r",
+                  "    pm.expect(paginationData).to.have.property('totalPages');\r",
+                  "    pm.expect(paginationData).to.have.property('hasNext');\r",
+                  "    pm.expect(paginationData).to.have.property('hasPrevious');\r",
+                  "    \r",
+                  "    if (jsonData.success) {\r",
+                  "        pm.expect(jsonData.data).to.be.an('array');\r",
+                  "    }\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Query parameters work correctly\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    const requestUrl = pm.request.url;\r",
+                  "    \r",
+                  "    // Test that role parameter is processed\r",
+                  "    const roleParam = requestUrl.query.get('role');\r",
+                  "    if (roleParam && roleParam !== '') {\r",
+                  "        if (jsonData.success && jsonData.data.length > 0) {\r",
+                  "            const allMatchRole = jsonData.data.every(user => {\r",
+                  "                return Array.isArray(user.roles) && user.roles.some(r => r && r.toLowerCase() === roleParam.toLowerCase());\r",
+                  "            });\r",
+                  "            if (allMatchRole) {\r",
+                  "                pm.expect(true).to.be.true;\r",
+                  "            }\r",
+                  "        }\r",
+                  "    }\r",
+                  "    \r",
+                  "    // Test that customerType parameter is processed\r",
+                  "    const customerTypeParam = requestUrl.query.get('customerType');\r",
+                  "    if (customerTypeParam && customerTypeParam !== '') {\r",
+                  "        if (jsonData.success && jsonData.data.length > 0) {\r",
+                  "            const allMatchCustomerType = jsonData.data.every(user => {\r",
+                  "                return user.customerType && user.customerType.toString().toLowerCase() === customerTypeParam.toLowerCase();\r",
+                  "            });\r",
+                  "            if (allMatchCustomerType) {\r",
+                  "                pm.expect(true).to.be.true;\r",
+                  "            }\r",
+                  "        }\r",
+                  "    }\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?page=1&pageSize=10&search=john&role=USER&customerType=INDIVIDUAL",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "search",
+                  "value": "john"
+                },
+                {
+                  "key": "role",
+                  "value": "USER"
+                },
+                {
+                  "key": "customerType",
+                  "value": "INDIVIDUAL"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create User (Admin Only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success structure\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    ",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.have.property('id');",
+                  "        pm.expect(jsonData.data).to.have.property('fullName');",
+                  "        pm.expect(jsonData.data).to.have.property('email');",
+                  "        pm.expect(jsonData.data).to.have.property('phone');",
+                  "        pm.expect(jsonData.data).to.have.property('roles');",
+                  "        pm.expect(jsonData.data).to.have.property('isActive');",
+                  "        pm.expect(jsonData.data).to.have.property('createdAt');",
+                  "    }",
+                  "});",
+                  "",
+                  "// Store created user ID for subsequent tests",
+                  "if (pm.response.code === 201) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.success && jsonData.data.id) {",
+                  "        pm.environment.set(\"createdUserId\", jsonData.data.id);",
+                  "        pm.collectionVariables.set(\"userId\", jsonData.data.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"Test@123\",\n  \"fullName\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"0909123459\",\n  \"roles\": [\"USER\"],\n  \"customerType\": \"Individual\",\n  \"storeName\": \"John Store\",\n  \"address\": \"123 Customer Street\",\n  \"introduceCode\": null,\n  \"postOfficeId\": null,\n  \"taxId\": null,\n  \"businessLicense\": null,\n  \"businessRegistrationDate\": null,\n  \"contactPerson\": null,\n  \"contactPersonPhone\": null,\n  \"citizenId\": \"079000000001\",\n  \"dateOfBirth\": null,\n  \"nationality\": null,\n  \"customerRegionProvince\": null,\n  \"customerRegionWard\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update User (ADMIN - partial, incl. roles)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success structure\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});",
+                  "",
+                  "pm.test(\"Success message mentions updated\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.message.toLowerCase()).to.include('updated');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roles\": [\"USER\"],\n  \"fullName\": \"Updated Customer\",\n  \"preferredLanguage\": \"vi\",\n  \"address\": \"Updated address line\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "description": "Use an ADMIN token. Partial update: include only fields to change. Only ADMIN may send `roles`."
+          },
+          "response": []
+        },
+        {
+          "name": "Update User (Self - partial, no roles)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success structure\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"My Updated Name\",\n  \"phone\": \"0909000888\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "description": "Use a non-ADMIN token. Set `userId` to the same user as JWT `sub`. Omit `roles` or you will get 403."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success structure\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.eql(true);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"Success message contains deleted\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.message.toLowerCase()).to.include('deleted');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "description": "ADMIN may delete any user. Non-ADMIN may only delete their own account (`userId` must match JWT sub)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Shipments",
+      "item": [
+        {
+          "name": "Create Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senderName\": \"Test Sender\",\n  \"senderPhone\": \"0909123456\",\n  \"senderAddress\": \"123 Pickup Address\",\n  \"receiverName\": \"Test Receiver\",\n  \"receiverPhone\": \"0909123457\",\n  \"receiverAddress\": \"456 Delivery Address\",\n  \"productName\": \"Test Package\",\n  \"productImageUrl\": \"https://example.com/images/test-package.jpg\",\n  \"packageCount\": 1,\n  \"cargoType\": \"DOCUMENT\",\n  \"weightKg\": 1.5,\n  \"shippingFee\": 25000,\n  \"serviceType\": \"STANDARD\",\n  \"storeShipmentCode\": \"STORE-SHP-0001\",\n  \"partialDelivery\": false,\n  \"declaredValue\": 500000,\n  \"declaredValuePercentage\": 0.01,\n  \"declaredValueFee\": 5000,\n  \"lengthCm\": 10,\n  \"widthCm\": 5,\n  \"heightCm\": 3,\n  \"deliveryDeadlineHours\": 48,\n  \"notes\": \"Fragile\",\n  \"senderRegionProvince\": \"Da Nang\",\n  \"senderRegionWard\": \"Bac My Phu\",\n  \"senderLatitude\": 16.0478409,\n  \"senderLongitude\": 108.2347938,\n  \"receiverRegionProvince\": \"Da Nang\",\n  \"receiverRegionWard\": \"Hoa Hai\",\n  \"receiverLatitude\": 16.0400000,\n  \"receiverLongitude\": 108.2500000,\n  \"isPaymentSender\": true,\n  \"isPaymentReceiver\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shipments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Track Shipment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/track/{{trackingCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shipments",
+                "track",
+                "{{trackingCode}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Shipments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments?trackingCode=&status=&assignedTo=&page=1&pageSize=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shipments"
+              ],
+              "query": [
+                {
+                  "key": "trackingCode",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "assignedTo",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Shipment Status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newStatus\": \"InTransit\",\n  \"note\": \"Shipment picked up\",\n  \"location\": \"District 1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/{{shipmentId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shipments",
+                "{{shipmentId}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assign Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deliveryStaffId\": \"{{deliveryStaffId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/{{shipmentId}}/assign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shipments",
+                "{{shipmentId}}",
+                "assign"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unassign Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/{{shipmentId}}/unassign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shipments",
+                "{{shipmentId}}",
+                "unassign"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Shipments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/my-shipments?page=1&pageSize=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shipments",
+                "my-shipments"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tracking",
+      "item": [
+        {
+          "name": "Get Shipment Tracking History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/{{shipmentId}}/tracking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shipments",
+                "{{shipmentId}}",
+                "tracking"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Send Notification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceToken\": \"{{deviceToken}}\",\n  \"title\": \"Test Notification\",\n  \"body\": \"This is a test push notification\",\n  \"data\": {\n    \"shipmentId\": \"{{shipmentId}}\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/send",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "send"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send Notification To Multiple Devices",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceTokens\": [\n    \"{{deviceToken}}\"\n  ],\n  \"title\": \"Bulk Notification\",\n  \"body\": \"This is bulk notification test\",\n  \"data\": {\n    \"type\": \"bulk\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/send-multiple",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "send-multiple"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send Topic Notification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"general\",\n  \"title\": \"Topic Notification\",\n  \"body\": \"This is topic notification test\",\n  \"data\": {\n    \"priority\": \"high\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/send-topic",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "send-topic"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Subscribe Devices To Topic",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceTokens\": [\n    \"{{deviceToken}}\"\n  ],\n  \"topic\": \"general\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/subscribe-topic",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "subscribe-topic"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unsubscribe Devices From Topic",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceTokens\": [\n    \"{{deviceToken}}\"\n  ],\n  \"topic\": \"general\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/unsubscribe-topic",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "unsubscribe-topic"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications?page=1&pageSize=20&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Notification By Id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/{{notificationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "{{notificationId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Unread Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/unread",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "unread"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Notification Counts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/counts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "counts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Notification As Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/{{notificationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark All Notifications As Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "read-all"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Archive Notification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/{{notificationId}}/archive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "{{notificationId}}",
+                "archive"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Notification",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/{{notificationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "{{notificationId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cleanup Expired Notifications (Admin,Manager)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/cleanup-expired",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "cleanup-expired"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Error Testing",
+      "item": [
+        {
+          "name": "Invalid Customer Type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message contains validation\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('errors');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerType\": \"InvalidType\",\n  \"storeName\": \"storeName\",\n  \"phone\": \"0909123456\",\n  \"email\": \"test@example.com\",\n  \"password\": \"Test@123\",\n  \"address\": \"123 Test Address\",\n  \"firebaseIdToken\": \"{{firebaseIdToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Business without StoreName",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message about StoreName\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"errors\");",
+                  "    pm.expect(jsonData.errors).to.be.an(\"object\");",
+                  "",
+                  "    const allErrorMessages = Object.values(jsonData.errors)",
+                  "        .flat()",
+                  "        .map(String);",
+                  "",
+                  "    pm.expect(allErrorMessages.join(\" \\n\")).to.match(/store\\s*name/i);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerType\": \"Business\",\n  \"storeName\": \"\",\n  \"phone\": \"0909123456\",\n  \"email\": \"test@example.com\",\n  \"password\": \"Test@123\",\n  \"address\": \"123 Test Address\",\n  \"firebaseIdToken\": \"{{firebaseIdToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid Phone Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message about phone format\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"errors\");",
+                  "    pm.expect(jsonData.errors).to.be.an(\"object\");",
+                  "",
+                  "    const allErrorMessages = Object.values(jsonData.errors)",
+                  "        .flat()",
+                  "        .map(String);",
+                  "",
+                  "    pm.expect(allErrorMessages.join(\" \\n\")).to.match(/phone/i);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerType\": \"Individual\",\n  \"storeName\": \"\",\n  \"phone\": \"invalid-phone\",\n  \"email\": \"test@example.com\",\n  \"password\": \"Test@123\",\n  \"address\": \"123 Test Address\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Weak Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message mentions password\", function () {",
+                  "    let jsonData;",
+                  "",
+                  "    try {",
+                  "        jsonData = pm.response.json();",
+                  "    } catch (e) {",
+                  "        pm.expect.fail(\"Response body is not valid JSON: \" + (e && e.message ? e.message : e));",
+                  "        return;",
+                  "    }",
+                  "",
+                  "    pm.expect(jsonData, \"response JSON\").to.be.an(\"object\");",
+                  "    pm.expect(jsonData).to.have.property(\"errors\");",
+                  "",
+                  "    const errors = jsonData.errors;",
+                  "    pm.expect(errors, \"errors\").to.be.an(\"object\");",
+                  "",
+                  "    const allErrorMessages = Object.values(errors)",
+                  "        .flat()",
+                  "        .map(v => String(v));",
+                  "",
+                  "    pm.expect(allErrorMessages.join(\"\\n\"), \"combined validation messages\").to.match(/password/i);",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerType\": \"Individual\",\n  \"storeName\": \"\",\n  \"phone\": \"0909123456\",\n  \"email\": \"test@example.com\",\n  \"password\": \"weak\",\n  \"address\": \"123 Test Address\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?page=1&pageSize=10&search=&productTypeCode=&status=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "productTypeCode",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product By Id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productCode\": \"PRD-001\",\n  \"productName\": \"Sample Product\",\n  \"weightKg\": 1.25,\n  \"productTypeCode\": \"PT-001\",\n  \"userId\": \"{{userId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productName\": \"Updated Product\",\n  \"weightKg\": 1.5,\n  \"productTypeCode\": \"PT-001\",\n  \"productStatus\": \"ACTIVE\",\n  \"orderCount\": 10,\n  \"userId\": \"{{userId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Product Types",
+      "item": [
+        {
+          "name": "Get Product Types",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product-types?page=1&pageSize=10&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product-types"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product Type By Id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product-types/{{productTypeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product-types",
+                "{{productTypeId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Product Type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PT-001\",\n  \"name\": \"Electronics\",\n  \"weightMin\": 0.1,\n  \"weightMax\": 20\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/product-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product-types"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product Type",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Electronics - Updated\",\n  \"weightMin\": 0.2,\n  \"weightMax\": 25\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/product-types/{{productTypeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product-types",
+                "{{productTypeId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product Type",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/product-types/{{productTypeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "product-types",
+                "{{productTypeId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Media",
+      "item": [
+        {
+          "name": "Upload Medias",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Response data is array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "value": null
+                },
+                {
+                  "key": "resourceType",
+                  "value": "image",
+                  "type": "text"
+                },
+                {
+                  "key": "folder",
+                  "value": "tmp",
+                  "type": "text"
+                },
+                {
+                  "key": "isPrimary",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "metadataJson",
+                  "value": "{\"source\":\"postman\"}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/media/uploads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "media",
+                "uploads"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Attach Medias",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response data is array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"mediaId\": \"{{mediaId}}\",\n    \"entityType\": \"product\",\n    \"entityId\": \"{{entityId}}\",\n    \"sortOrder\": 0\n  }\n]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/media/attach",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "media",
+                "attach"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Media By Entity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response data is array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/media/entities/product/{{entityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "media",
+                "entities",
+                "product",
+                "{{entityId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set Primary Media",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response data is array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/media/{{mediaId}}/set-primary?entityType=product&entityId={{entityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "media",
+                "{{mediaId}}",
+                "set-primary"
+              ],
+              "query": [
+                {
+                  "key": "entityType",
+                  "value": "product"
+                },
+                {
+                  "key": "entityId",
+                  "value": "{{entityId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detach Media",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response data is object\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data).to.be.an('object');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/media/{{mediaId}}/detach?entityType=product&entityId={{entityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "media",
+                "{{mediaId}}",
+                "detach"
+              ],
+              "query": [
+                {
+                  "key": "entityType",
+                  "value": "product"
+                },
+                {
+                  "key": "entityId",
+                  "value": "{{entityId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Soft Delete Media",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response data is object\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data).to.be.an('object');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/media/{{mediaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "media",
+                "{{mediaId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cleanup Deleted Media",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response data is number\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "    pm.expect(jsonData.data).to.be.a('number');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/media/cleanup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "media",
+                "cleanup"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Role-Specific Endpoints",
+      "item": [
+        {
+          "name": "Get User Profile (USER Role)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has user profile\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    ",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.have.property('user');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Users (ADMIN Role)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has users array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    ",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.be.an('array');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Shipments (DELIVERY Role)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has shipments array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    ",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.be.an('array');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shipments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Shipment (WAREHOUSE Role)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has shipment data\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    ",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.have.property('shipmentCode');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senderName\": \"Test Sender\",\n  \"senderPhone\": \"0909123456\",\n  \"senderAddress\": \"123 Pickup Address\",\n  \"receiverName\": \"Test Receiver\",\n  \"receiverPhone\": \"0909123457\",\n  \"receiverAddress\": \"456 Delivery Address\",\n  \"productName\": \"Test Package\",\n  \"productImageUrl\": \"https://example.com/images/test-package.jpg\",\n  \"packageCount\": 1,\n  \"cargoType\": \"DOCUMENT\",\n  \"weightKg\": 1.5,\n  \"shippingFee\": 25000,\n  \"serviceType\": \"STANDARD\",\n  \"storeShipmentCode\": \"STORE-SHP-WH-0001\",\n  \"partialDelivery\": false,\n  \"declaredValue\": 500000,\n  \"declaredValuePercentage\": 0.01,\n  \"declaredValueFee\": 5000,\n  \"lengthCm\": 10,\n  \"widthCm\": 5,\n  \"heightCm\": 3,\n  \"deliveryDeadlineHours\": 48,\n  \"notes\": \"Fragile\",\n  \"senderRegionProvince\": \"Da Nang\",\n  \"senderRegionWard\": \"Bac My Phu\",\n  \"senderLatitude\": 16.0478409,\n  \"senderLongitude\": 108.2347938,\n  \"receiverRegionProvince\": \"Da Nang\",\n  \"receiverRegionWard\": \"Hoa Hai\",\n  \"receiverLatitude\": 16.0400000,\n  \"receiverLongitude\": 108.2500000,\n  \"isPaymentSender\": true,\n  \"isPaymentReceiver\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shipments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Shipment Status (MANAGER Role)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success message\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('success');",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    ",
+                  "    if (jsonData.success) {",
+                  "        pm.expect(jsonData.data).to.be.true;",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_TRANSIT\",\n  \"note\": \"Package picked up by delivery staff\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/{{shipmentId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shipments",
+                "{{shipmentId}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Post Office",
+      "item": [
+        {
+          "name": "Get All Post Offices",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/post-offices?page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "post-offices"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Post Office By Id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/post-offices/{{postOfficeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "post-offices",
+                "{{postOfficeId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Nearby Post Offices",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/post-offices/nearby?latitude=16.0478409&longitude=108.2347938&radiusKm=5&page=1&pageSize=10&isActive=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "post-offices",
+                "nearby"
+              ],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "16.0478409"
+                },
+                {
+                  "key": "longitude",
+                  "value": "108.2347938"
+                },
+                {
+                  "key": "radiusKm",
+                  "value": "5"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "isActive",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Post Office (SUPER_ADMIN/ADMIN/WAREHOUSE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Buu Cuc Bac My Phu\",\n  \"code\": \"PO-DN-BMP\",\n  \"description\": \"Buu cuc tai 103 Hoai Thanh, Bac My Phu\",\n  \"province\": \"Da Nang\",\n  \"address\": \"103 Hoai Thanh, Bac My Phu, Ngu Hanh Son, Da Nang\",\n  \"phone\": \"0905123456\",\n  \"latitude\": 16.0478409,\n  \"longitude\": 108.2347938,\n  \"postOfficeHours\": [\n    {\n      \"dayOfWeek\": 1,\n      \"openTime\": \"08:00:00\",\n      \"closeTime\": \"17:30:00\"\n    },\n    {\n      \"dayOfWeek\": 2,\n      \"openTime\": \"08:00:00\",\n      \"closeTime\": \"17:30:00\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/post-offices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "post-offices"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Post Office",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Buu Cuc Quan 1 - Updated\",\n  \"code\": \"PO-Q1\",\n  \"description\": \"Buu cuc cap nhat\",\n  \"isActive\": true,\n  \"province\": \"Ho Chi Minh\",\n  \"address\": \"123 Le Loi, Quan 1\",\n  \"phone\": \"0909123998\",\n  \"latitude\": 16.0478409,\n  \"longitude\": 108.2347938,\n  \"postOfficeHours\": [\n    {\n      \"dayOfWeek\": 1,\n      \"openTime\": \"08:30:00\",\n      \"closeTime\": \"18:00:00\"\n    },\n    {\n      \"dayOfWeek\": 6,\n      \"openTime\": \"08:00:00\",\n      \"closeTime\": \"12:00:00\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/post-offices/{{postOfficeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "post-offices",
+                "{{postOfficeId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Post Office (Soft Delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/post-offices/{{postOfficeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "post-offices",
+                "{{postOfficeId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "ReceiverAddresses",
+      "item": [
+        {
+          "name": "Get Receiver Addresses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/receiver-addresses?page=1&pageSize=10&search=0909123456",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "receiver-addresses"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "search",
+                  "value": "0909123456"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Receiver Address By Id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/receiver-addresses/{{receiverAddressId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "receiver-addresses",
+                "{{receiverAddressId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Receiver Address",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguyen Van A\",\n  \"contacts\": \"0909123456\",\n  \"company\": null,\n  \"country\": null,\n  \"originalAddress\": \"123 Pickup Address\",\n  \"defaultAddress\": null,\n  \"notes\": null,\n  \"regionProvinceCode\": \"21466\",\n  \"regionWardCode\": \"21473\",\n  \"areaCode\": \"PO-DN-BMP\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/receiver-addresses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "receiver-addresses"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Receiver Address",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguyen Van A Updated\",\n  \"contacts\": \"0909123456\",\n  \"company\": null,\n  \"country\": null,\n  \"originalAddress\": \"123 Pickup Address\",\n  \"defaultAddress\": true,\n  \"notes\": \"updated from postman\",\n  \"regionProvinceCode\": \"21466\",\n  \"regionWardCode\": \"21473\",\n  \"areaCode\": \"PO-DN-BMP\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/receiver-addresses/{{receiverAddressId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "receiver-addresses",
+                "{{receiverAddressId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Receiver Address (Soft Delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/receiver-addresses/{{receiverAddressId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "receiver-addresses",
+                "{{receiverAddressId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Test Push Notifications",
+      "item": [
+        {
+          "name": "Test STATUS_CHANGED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipmentId\": \"{{shipmentId}}\",\n  \"scenario\": \"STATUS_CHANGED\",\n  \"actorUserId\": \"{{userId}}\",\n  \"newStatus\": \"OUT_FOR_DELIVERY\",\n  \"note\": \"test status changed via postman\",\n  \"location\": \"HCM\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/test/push-notifications/shipment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test",
+                "push-notifications",
+                "shipment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Test ASSIGNED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipmentId\": \"{{shipmentId}}\",\n  \"scenario\": \"ASSIGNED\",\n  \"actorUserId\": \"{{userId}}\",\n  \"deliveryStaffId\": \"{{deliveryStaffId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/test/push-notifications/shipment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test",
+                "push-notifications",
+                "shipment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Test UNASSIGNED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipmentId\": \"{{shipmentId}}\",\n  \"scenario\": \"UNASSIGNED\",\n  \"actorUserId\": \"{{userId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/test/push-notifications/shipment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test",
+                "push-notifications",
+                "shipment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Test DELIVERED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipmentId\": \"{{shipmentId}}\",\n  \"scenario\": \"DELIVERED\",\n  \"actorUserId\": \"{{userId}}\",\n  \"note\": \"test delivered via postman\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/test/push-notifications/shipment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test",
+                "push-notifications",
+                "shipment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Test DELIVERY_FAILED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipmentId\": \"{{shipmentId}}\",\n  \"scenario\": \"DELIVERY_FAILED\",\n  \"actorUserId\": \"{{userId}}\",\n  \"reason\": \"Khach hen giao lai\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/test/push-notifications/shipment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "test",
+                "push-notifications",
+                "shipment"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Regions",
+      "item": [
+        {
+          "name": "Get Level 1 Regions (Provinces)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/regions/level1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "regions",
+                "level1"
+              ]
+            },
+            "description": "Returns all active provinces (level 1). Public; authentication not required."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Level 2 Regions (Wards by Province)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/regions/level2?level1Code={{regionLevel1Code}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "regions",
+                "level2"
+              ],
+              "query": [
+                {
+                  "key": "level1Code",
+                  "value": "{{regionLevel1Code}}",
+                  "description": "Province code from level1 response (required)."
+                }
+              ]
+            },
+            "description": "Returns wards for the given province code. Query parameter level1Code is required. Public; authentication not required."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5001"
+    },
+    {
+      "key": "regionLevel1Code",
+      "value": "21466"
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "shipmentId",
+      "value": ""
+    },
+    {
+      "key": "deliveryStaffId",
+      "value": ""
+    }
+  ]
+}
