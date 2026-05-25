@@ -2,17 +2,16 @@
 
 import { useState } from "react";
 
-import ReceiverAddressFormModal from "../components/ReceiverAddressFormModal";
-import PaginationReceiverAddress from "../components/ReceiverAddressPagination";
-import ReceiverAddressSearch from "../components/ReceiverAddressSearch";
-import ReceiverAddressTable from "../components/ReceiverAddressTable";
-
 import {
   useReceiverAddresses,
   useDeleteReceiverAddress,
 } from "../hooks/useReceiverAddress";
 
 import type { GetReceiverAddressesParams } from "../types/receiverAddress.type";
+import ReceiverAddressSearch from '../components/ReceiverAddressSearch';
+import ReceiverAddressPagination from '../components/ReceiverAddressPagination';
+import ReceiverAddressTable from "../components/ReceiverAddressTable";
+import ReceiverAddressFormModal from "../components/ReceiverAddressFormModal";
 
 export default function ReceiverAddressPage() {
   const [params, setParams] = useState<GetReceiverAddressesParams>({
@@ -113,7 +112,7 @@ export default function ReceiverAddressPage() {
               </span>
             </div>
 
-            <PaginationReceiverAddress
+            <ReceiverAddressPagination
               pagination={pagination}
               onPageChange={handlePageChange}
             />

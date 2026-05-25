@@ -15,6 +15,8 @@ import { useAuth } from '@/src/shared/hooks/use-auth';
 // ── Context ─────────────────────────────────────────────────────────────
 
 interface SignalRContextValue {
+  /** The active hub connection, or null if not connected. */
+  connection: HubConnection | null;
   /** Get the active hub connection, or null if not connected. */
   getConnection: () => HubConnection | null;
   /** Whether the connection is currently active. */
@@ -145,6 +147,7 @@ export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
   // ── Render ──────────────────────────────────────────────────────────
 
   const value: SignalRContextValue = {
+    connection: connectionRef.current,
     getConnection,
     isConnected,
   };
