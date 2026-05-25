@@ -82,6 +82,19 @@ export const AuthTokenStore = {
     localStorage.removeItem(LS_KEYS.REFRESH_TOKEN);
   },
 
+  clearAll(): void {
+    if (typeof window === 'undefined') return;
+
+    // Clear localStorage
+    this.clear();
+
+    // Clear all auth cookies
+    document.cookie = 'access_token=; path=/; max-age=0';
+    document.cookie = 'refresh_token=; path=/; max-age=0';
+    document.cookie = 'is_authenticated=; path=/; max-age=0';
+    document.cookie = 'ui_role=; path=/; max-age=0';
+  },
+
   get isAuthenticated(): boolean {
     return this.accessToken != null;
   },
@@ -150,11 +163,21 @@ function createApiClient(): ApiClient {
     });
   }
 
-  // unused — kept for compatibility with legacy code
+  function redirectToLogin(): void {
+    AuthTokenStore.clear();
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // RESPONSE INTERCEPTOR
-  // ─────────────────────────────────────────────────────────────────────────
+    // Clear cookies
+    if (typeof document !== 'undefined') {
+      document.cookie = 'access_token=; path=/; max-age=0';
+      document.cookie = 'refresh_token=; path=/; max-age=0';
+      document.cookie = 'is_authenticated=; path=/; max-age=0';
+      document.cookie = 'ui_role=; path=/; max-age=0';
+    }
+
+    if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+      window.location.href = '/login';
+    }
+  }
 
   client.interceptors.response.use(
     (response) => response,
@@ -197,6 +220,12 @@ function createApiClient(): ApiClient {
 
         const { accessToken, refreshToken: newRefreshToken } = res.data;
         AuthTokenStore.setTokens({ accessToken, refreshToken: newRefreshToken });
+
+        // Update cookies so proxy middleware can see the new tokens
+        if (typeof document !== 'undefined') {
+          document.cookie = `access_token=${accessToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
+          document.cookie = `refresh_token=${newRefreshToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
+        }
 
         // Notify all queued requests
         refreshSucceeded = true;

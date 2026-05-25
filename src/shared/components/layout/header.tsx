@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "@/src/shared/hooks/use-auth";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+
+import { Loader2, LogOut, UserCircle2 } from "lucide-react";
+
 import { useProfile } from "@/src/features/profile/hooks/useProfile";
-import { Bell } from "lucide-react";
+import { useAuth } from "@/src/shared/hooks/use-auth";
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -31,92 +33,113 @@ export default function Header() {
     try {
       setIsLoggingOut(true);
       await logout();
+      router.replace("/login");
     } catch (err) {
       console.error("Logout error:", err);
     } finally {
       setIsLoggingOut(false);
       router.replace("/login");
+      router.replace("/login");
     }
   };
 
   return (
-    <header className="w-full bg-white shadow-sm border-b">
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
+    <header className="w-full border-b bg-white shadow-sm">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
+        {/* LOGO */}
+        <div className="mb-3 flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600 text-sm font-bold text-white shadow-sm">
+            W
+          </div>
+          <h1 className="text-lg font-bold tracking-wide text-red-700">
+            WMS
+          </h1>
+        </div>
 
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-
+        {/* MENU */}
+        <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
           {isLoggedIn ? (
             <>
-              <Link href="/dashboard" className="text-red-500 border-b-2 border-red-500 pb-1">
+              <Link href="/dashboard" className="border-b-2 border-red-500 pb-1 text-red-500">
                 TỔNG QUAN
               </Link>
-              <Link href="/shipments">ĐƠN HÀNG</Link>
-              <Link href="/returns">HOÀN 1 PHẦN</Link>
-              <Link href="/products">SẢN PHẨM</Link>
-              <Link href="/finance">DÒNG TIỀN</Link>
+              <Link href="/shipments" className="transition hover:text-red-500">
+                ĐƠN HÀNG
+              </Link>
+              <Link href="/products" className="transition hover:text-red-500">
+                SẢN PHẨM
+              </Link>
+              <Link href="/cod" className="transition hover:text-red-500">
+                DÒNG TIỀN
+              </Link>
             </>
           ) : (
             <>
-              <Link href="/dashboard" className="hover:text-red-500">
-                Trang chủ
-              </Link>
-              <Link href="#">Giới thiệu</Link>
-              <Link href="#">Tra cứu</Link>
-              <Link href="#">Dịch vụ</Link>
-              <Link href="#">Blog</Link>
+              <Link href="/" className="transition hover:text-red-500">Trang chủ</Link>
+              <Link href="/about" className="transition hover:text-red-500">Giới thiệu</Link>
+              <Link href="/tracking" className="transition hover:text-red-500">Tra cứu</Link>
+              <Link href="/service" className="transition hover:text-red-500">Dịch vụ</Link>
+              <Link href="#" className="transition hover:text-red-500">Blog</Link>
             </>
           )}
-
         </nav>
 
+        {/* RIGHT */}
         <div className="flex items-center gap-4">
-
           {/* CREATE ORDER */}
           <Link
             href={isLoggedIn ? "/create-shipment" : "/login"}
-            className="border border-red-500 text-red-500 px-4 py-1 rounded-md text-sm font-semibold hover:bg-red-50 transition" >            
+            className="border border-red-500 text-red-500 px-4 py-1 rounded-md text-sm font-semibold hover:bg-red-50 transition" >
             <span className="text-lg"> + </span> Tạo đơn
           </Link>
 
           {isLoggedIn ? (
             <div className="flex items-center gap-4">
+              {/* USER INFO */}
+              <Link
+                href="/profile"
+                className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-gray-100 transition"
+              >
+                <UserCircle2 size={34} className="text-gray-500" />
 
-              {/* Notification */}
-              <div className="relative">
-                <Bell size={20} className="text-gray-600" />
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-1.5 rounded-full">
-                  1
-                </span>
-              </div>
-
-              {/* Avatar + Info */}
-              <div className="flex items-center gap-2 cursor-pointer">
-
-                {/* <img
-                  src="/avatar.png"
-                  alt="avatar"
-                  className="w-8 h-8 rounded-full border"
-                /> */}
-
-                <div className="text-sm">
+                <div className="text-sm leading-tight">
                   <div className="font-semibold text-gray-700">
-                    {user?.fullName ?? user?.email}
+                    {displayName}
                   </div>
-                  <div className="text-red-500 text-xs">
-                    Thành viên mới
+                  <div className="text-xs text-gray-500">
+                    {displayEmail}
                   </div>
                 </div>
-              </div>
+              </Link>
 
-              {/* Logout */}
+              {/* LOGOUT */}
               <button
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="text-sm px-3 py-2 rounded-md border hover:bg-gray-100"
+                className="
+                  inline-flex items-center gap-2
+                  rounded-2xl bg-blue-500 px-4 py-2.5
+                  text-sm font-semibold text-white
+                  shadow-sm
+                  transition-all duration-200
+                  hover:bg-blue-600 hover:shadow-md
+                  active:scale-[0.98]
+                  disabled:cursor-not-allowed
+                  disabled:opacity-70
+                "
               >
-                {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
+                {isLoggingOut ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Đang đăng xuất...
+                  </>
+                ) : (
+                  <>
+                    <LogOut size={16} />
+                    Đăng xuất
+                  </>
+                )}
               </button>
-
             </div>
           ) : (
             <Link
@@ -126,7 +149,6 @@ export default function Header() {
               Đăng nhập / Đăng ký
             </Link>
           )}
-
         </div>
       </div>
     </header>
