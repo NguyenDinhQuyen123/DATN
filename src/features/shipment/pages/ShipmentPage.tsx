@@ -1,25 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import ShipmentTable from "@/src/features/shipment/components/list-shipment/shipmentTable";
-import ShipmentStatusTabs from "../components/list-shipment/shipmentStatus";
-import ShipmentSearch from "../components/list-shipment/shipmentSearchCode";
-import TrackingLog from "../components/list-shipment/trackingLogShipment";
+import ShipmentStatusTabs from "@/src/features/shipment/components/list-shipment/shipmentStatus";
+import ShipmentSearch from "@/src/features/shipment/components/list-shipment/shipmentSearchCode";
+import TrackingLog from "@/src/features/shipment/components/list-shipment/trackingLogShipment";
+import { ShipmentRealtimeUpdates } from "@/src/features/shipment/components/ShipmentRealtimeUpdates";
 
-import {
-  useShipments,
-  useTrackShipment,
-} from "@/src/features/shipment/hooks/useShipment";
+import { shipmentService } from "@/src/features/shipment/services/shipment.service";
 
 import type {
-  ShipmentStatus,
+  Shipment,
   ShipmentSearchRequest,
+  ShipmentStatus,
 } from "@/src/features/shipment/types/shipment.type";
 
-import { ShipmentRealtimeUpdates } from "../components/ShipmentRealtimeUpdates";
-
 export default function ShipmentPage() {
+  // =========================
+  // STATE
+  // =========================
+
   const [status, setStatus] =
     useState<ShipmentStatus>("");
 
@@ -27,6 +28,45 @@ export default function ShipmentPage() {
 
   const [refreshKey, setRefreshKey] =
     useState(0);
+
+  const [trackingCode, setTrackingCode] =
+    useState("");
+
+  const [shipment, setShipment] =
+    useState<Shipment | null>(null);
+
+  const [isTrackingSearch, setIsTrackingSearch] =
+    useState(false);
+
+  // =========================
+  // FILTERS
+  // =========================
+
+  const emptyFilters: ShipmentSearchRequest =
+    {
+      trackingCode: "",
+      storeShipmentCode: "",
+      senderName: "",
+      receiverName: "",
+      senderPhone: "",
+      receiverPhone: "",
+      createdByUserId: "",
+      assignedTo: "",
+      CreatedFrom: "",
+      CreatedTo: "",
+    };
+
+  const [filters, setFilters] =
+    useState<ShipmentSearchRequest>(
+      emptyFilters
+    );
+
+  const [
+    submittedFilters,
+    setSubmittedFilters,
+  ] = useState<ShipmentSearchRequest>(
+    emptyFilters
+  );
 
   // =========================
   // COUNTS
@@ -62,7 +102,7 @@ export default function ShipmentPage() {
 
       const results = await Promise.all(
         statuses.map((s) =>
-          getAllShipments({
+          shipmentService.getAllShipments({
             page: 1,
             pageSize: 1,
             status: s || undefined,
@@ -88,9 +128,16 @@ export default function ShipmentPage() {
           results[7].pagination.totalCount,
       });
     } catch (err) {
-      console.error(err);
+      console.error(
+        "Load shipment counts failed:",
+        err
+      );
     }
   };
+
+  // =========================
+  // EFFECT
+  // =========================
 
   useEffect(() => {
     loadCounts();
@@ -98,45 +145,76 @@ export default function ShipmentPage() {
 
   // =========================
   // SEARCH
-  const handleSearch = () => {
-    setPage(1);
+  // =========================
 
-    setSubmittedFilters(filters);
+  const handleSearch = async () => {
+    try {
+      setPage(1);
 
-    setRefreshKey((p) => p + 1);
+      setSubmittedFilters(filters);
+
+      setRefreshKey((prev) => prev + 1);
+
+      // SEARCH TRACKING CODE
+      if (filters.trackingCode) {
+        setTrackingCode(filters.trackingCode);
+
+        const response =
+          await shipmentService.trackShipment(
+            filters.trackingCode
+          );
+
+        setShipment(response);
+
+        setIsTrackingSearch(true);
+      } else {
+        setShipment(null);
+
+        setIsTrackingSearch(false);
+      }
+    } catch (error) {
+      console.error(
+        "Search shipment failed:",
+        error
+      );
+
+      setShipment(null);
+
+      setIsTrackingSearch(false);
+    }
   };
 
+  // =========================
   // CLEAR
-  const handleClear = () => {
-    const emptyFilters = {
-      trackingCode: "",
-      storeShipmentCode: "",
-      senderName: "",
-      receiverName: "",
-      senderPhone: "",
-      receiverPhone: "",
-      createdByUserId: "",
-      assignedTo: "",
-      CreatedFrom: "",
-      CreatedTo: "",
-    };
+  // =========================
 
+  const handleClear = () => {
     setFilters(emptyFilters);
 
     setSubmittedFilters(emptyFilters);
 
+    setTrackingCode("");
+
+    setShipment(null);
+
+    setIsTrackingSearch(false);
+
     setPage(1);
 
-    setRefreshKey((p) => p + 1);
+    setRefreshKey((prev) => prev + 1);
   };
+
+  // =========================
+  // RENDER
+  // =========================
 
   return (
     <div className="p-6">
-      {/* Real-time notifications */}
+      {/* REALTIME */}
       <ShipmentRealtimeUpdates
         onShipmentUpdate={() => {
           setRefreshKey((prev) => prev + 1);
-          // Reload counts when shipment updates
+
           loadCounts();
         }}
       />
@@ -148,6 +226,7 @@ export default function ShipmentPage() {
         onChange={setStatus}
       />
 
+      {/* SEARCH */}
       <ShipmentSearch
         filters={filters}
         onChangeFilters={setFilters}
@@ -155,7 +234,7 @@ export default function ShipmentPage() {
         onClear={handleClear}
       />
 
-      {/* SEARCH TRACKING CODE */}
+      {/* TRACKING DETAIL */}
       {isTrackingSearch && shipment ? (
         <div className="space-y-6">
           {/* SHIPMENT INFO */}
@@ -205,7 +284,9 @@ export default function ShipmentPage() {
                 </p>
 
                 <p className="mt-1 font-semibold text-blue-600">
-                  {shipment.statusDisplayName}
+                  {
+                    shipment.statusDisplayName
+                  }
                 </p>
               </div>
 
