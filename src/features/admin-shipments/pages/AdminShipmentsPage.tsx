@@ -5,7 +5,7 @@ import {
   Package, Plus, Truck, CheckCircle, XCircle, Clock,
 } from "lucide-react";
 import { useShipment } from "../hooks/useShipment";
-import { ShipmentStatus } from "../types/shipment.type";
+import { Shipment, ShipmentStatus } from "../types/shipment.type";
 import {
   STATUS_CONFIG,
   SHIPMENT_STATUSES,
@@ -70,7 +70,7 @@ export default function ShipmentPage() {
   // Assign / reassign modal
   const [assignModalOpen, setAssignModalOpen]       = useState(false);
   const [assignMode, setAssignMode]                 = useState<"assign" | "reassign">("assign");
-  const [assignShipment, setAssignShipmentTarget]   = useState<ReturnType<typeof data.data>[number] | null>(null);
+  const [assignShipment, setAssignShipmentTarget]   = useState<Shipment>();
 
   // ── Handlers ────────────────────────────────────────────────────────────
   const handleEdit = (id: string) => {
@@ -84,7 +84,7 @@ export default function ShipmentPage() {
   };
 
   // ── Assign ──────────────────────────────────────────────────────────────
-  const openAssignModal = (s: ReturnType<typeof data.data>[number], mode: "assign" | "reassign" = "assign") => {
+  const openAssignModal = (s: Shipment, mode: "assign" | "reassign" = "assign") => {
     setAssignShipmentTarget(s);
     setAssignMode(mode);
     setAssignModalOpen(true);
@@ -105,7 +105,7 @@ export default function ShipmentPage() {
   };
 
   // ── Unassign ────────────────────────────────────────────────────────────
-  const handleUnassign = async (s: ReturnType<typeof data.data>[number]) => {
+  const handleUnassign = async (s: Shipment) => {
     const ok = await confirmUnassign(s.trackingCode);
     if (!ok) return;
     unassign(s.id, {
@@ -115,7 +115,7 @@ export default function ShipmentPage() {
   };
 
   // ── Reassign ────────────────────────────────────────────────────────────
-  const handleReassign = async (s: ReturnType<typeof data.data>[number]) => {
+  const handleReassign = async (s: Shipment) => {
     openAssignModal(s, "reassign");
   };
 
@@ -135,7 +135,7 @@ export default function ShipmentPage() {
   };
 
   // ── Dispatch ───────────────────────────────────────────────────────────
-  const handleDispatch = async (s: ReturnType<typeof data.data>[number]) => {
+  const handleDispatch = async (s: Shipment) => {
     const ok = await confirmDispatch(s.trackingCode);
     if (!ok) return;
     dispatch(
@@ -147,7 +147,7 @@ export default function ShipmentPage() {
   };
 
   // ── Cancel ──────────────────────────────────────────────────────────────
-  const handleCancel = async (s: ReturnType<typeof data.data>[number]) => {
+  const handleCancel = async (s: Shipment) => {
     const { confirmed, reason } = await promptCancel(s.trackingCode);
     if (!confirmed) return;
     cancel(

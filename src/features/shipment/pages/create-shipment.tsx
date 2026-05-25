@@ -26,8 +26,23 @@ import type {
   PaymentData,
   CreateCheckoutReview,
 } from "../types/shipment.type";
+import {
+  useCreateReceiverAddress,
+} from "@/src/features/receiver-address/hooks/useReceiverAddress";
+import type { CreateProductRequest } from "@/src/features/product/types/product.type";
+import { PostOffice } from "../types/postOffice.type";
 
-import type { PostOffice } from "@/src/features/post-office/types/postOffice.type";
+const loadDraft = () => {
+  try {
+    if (typeof window === "undefined") return null;
+
+    const draft = localStorage.getItem("shipment_draft");
+
+    return draft ? JSON.parse(draft) : null;
+  } catch {
+    return null;
+  }
+};
 
 export default function CreateShipmentPage() {
   const router = useRouter();

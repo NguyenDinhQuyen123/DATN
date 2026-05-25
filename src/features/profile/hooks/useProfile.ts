@@ -1,29 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import { profileService } from "../services/profile.service";
 import { useAuth } from "@/src/shared/hooks/use-auth";
-import { EditProfile } from "../types/profile.type";
 
 export const useProfile = () => {
   const { isAuthenticated } = useAuth();
+  const pathname = usePathname();
+
+  // Never fetch profile on auth pages to prevent 401 loops
+  const isAuthPage = pathname === '/login' || pathname === '/register';
 
   return useQuery({
     queryKey: ["profile"],
-    queryFn: profileService.getProfile,
-    enabled: isAuthenticated, 
-  });
-};
-export const useUpdateProfile = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: EditProfile }) =>
-      profileService.updatePofile(id, data),
-
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["profile"],
-        exact: true,
-      });
-    },
+    queryFn: () => profileService.getProfile(),
+    select: (response) => response?.data ?? null,
+    enabled: isAuthenticated && !isAuthPage,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
   });
 };

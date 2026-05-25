@@ -3,31 +3,32 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { Loader2, LogOut, UserCircle2 } from "lucide-react";
 
-import { useAuth } from "@/src/shared/hooks/use-auth";
 import { useProfile } from "@/src/features/profile/hooks/useProfile";
+import { useAuth } from "@/src/shared/hooks/use-auth";
 
 export default function Header() {
   const { user, logout } = useAuth();
   const { data: profile } = useProfile();
 
-  const router = useRouter();
-  const [mounted, setMounted] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
 
-  // ✅ chỉ chạy 1 lần
   useEffect(() => {
-    setMounted(true);
+    setIsMounted(true);
   }, []);
 
-  const isLoggedIn = !!user;
+  const router = useRouter();
 
-  const displayName =
-    profile?.fullName || user?.fullName || user?.email || "Người dùng";
+  const isLoggedIn = !!user && isMounted;
 
-  const displayEmail = profile?.email || user?.email || "";
+  const displayName = isMounted
+    ? (profile?.fullName || user?.fullName || user?.email || "Người dùng")
+    : "Người dùng";
+  const displayEmail = isMounted ? (profile?.email || user?.email || "") : "";
 
   const handleLogout = async () => {
     try {
@@ -38,6 +39,8 @@ export default function Header() {
       console.error("Logout error:", err);
     } finally {
       setIsLoggingOut(false);
+      router.replace("/login");
+      router.replace("/login");
     }
   };
 
@@ -95,10 +98,8 @@ export default function Header() {
           {/* CREATE ORDER */}
           <Link
             href={isLoggedIn ? "/create-shipment" : "/login"}
-            className="rounded-md border border-red-500 px-4 py-2 text-sm font-semibold text-red-500 transition hover:bg-red-50"
-          >
-            <span className="mr-1 text-lg">+</span>
-            Tạo đơn
+            className="border border-red-500 text-red-500 px-4 py-1 rounded-md text-sm font-semibold hover:bg-red-50 transition" >
+            <span className="text-lg"> + </span> Tạo đơn
           </Link>
 
           {isLoggedIn ? (
@@ -152,7 +153,7 @@ export default function Header() {
             </div>
           ) : (
             <Link
-              href="/auth/login"
+              href="/login"
               className="rounded-md bg-red-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600"
             >
               Đăng nhập / Đăng ký

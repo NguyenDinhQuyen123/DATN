@@ -38,34 +38,55 @@ interface ApiClient extends AxiosInstance {
   ): Promise<R>;
 }
 
-// ─────────────────────────────────────────────────────────────
-// Cookie helpers
-// ─────────────────────────────────────────────────────────────
+// ── Token Storage (localStorage — survives page refresh) ──────────────────
 
-function getCookie(name: string): string | null {
-  if (typeof document === 'undefined') return null;
+const LS_KEYS = {
+  ACCESS_TOKEN: 'wms_access_token',
+  REFRESH_TOKEN: 'wms_refresh_token',
+} as const;
 
-  const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
-  return match?.[2] ?? null;
-}
+export const AuthTokenStore = {
+  get accessToken(): string | null {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem(LS_KEYS.ACCESS_TOKEN);
+  },
 
-function setCookie(name: string, value: string, days = 7): void {
-  if (typeof document === 'undefined') return;
+  get refreshToken(): string | null {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem(LS_KEYS.REFRESH_TOKEN);
+  },
 
-  document.cookie = `${name}=${value}; path=/; max-age=${
-    days * 24 * 60 * 60
-  }; SameSite=Lax`;
-}
+  setTokens(tokens: { accessToken: string; refreshToken: string }): void {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem(LS_KEYS.ACCESS_TOKEN, tokens.accessToken);
+    localStorage.setItem(LS_KEYS.REFRESH_TOKEN, tokens.refreshToken);
+  },
 
-function removeCookie(name: string): void {
-  if (typeof document === 'undefined') return;
+  clear(): void {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(LS_KEYS.ACCESS_TOKEN);
+    localStorage.removeItem(LS_KEYS.REFRESH_TOKEN);
+  },
 
-  document.cookie = `${name}=; path=/; max-age=0`;
-}
+  clearAll(): void {
+    if (typeof window === 'undefined') return;
 
-// ─────────────────────────────────────────────────────────────
-// API CLIENT
-// ─────────────────────────────────────────────────────────────
+    // Clear localStorage
+    this.clear();
+
+    // Clear all auth cookies
+    document.cookie = 'access_token=; path=/; max-age=0';
+    document.cookie = 'refresh_token=; path=/; max-age=0';
+    document.cookie = 'is_authenticated=; path=/; max-age=0';
+    document.cookie = 'ui_role=; path=/; max-age=0';
+  },
+
+  get isAuthenticated(): boolean {
+    return this.accessToken != null;
+  },
+};
+
+// ── Axios Instance ──────────────────────────────────────────────────────
 
 function createApiClient(): ApiClient {
   const client = axios.create({
@@ -99,21 +120,41 @@ function createApiClient(): ApiClient {
     reject: (error: unknown) => void;
   }> = [];
 
-  function onRefreshed(token: string) {
-    refreshSubscribers.forEach((cb) => cb.resolve(token));
-    refreshSubscribers = [];
+  function subscribeToRefresh(
+    config: InternalAxiosRequestConfig,
+  ): Promise<unknown> {
+    return new Promise((resolve, reject) => {
+      refreshSubscribers.push({
+        resolve: (token: string) => {
+          if (config.headers) {
+            config.headers.Authorization = `Bearer ${token}`;
+          }
+          resolve(client(config));
+        },
+        reject: (error: unknown) => {
+          reject(error);
+        },
+        config,
+      });
+    });
   }
 
-  function addSubscriber(
-    resolve: (token: string) => void,
-    reject: (error: unknown) => void,
-  ) {
-    refreshSubscribers.push({ resolve, reject });
+  function redirectToLogin(): void {
+    AuthTokenStore.clear();
+
+    // Clear cookies
+    if (typeof document !== 'undefined') {
+      document.cookie = 'access_token=; path=/; max-age=0';
+      document.cookie = 'refresh_token=; path=/; max-age=0';
+      document.cookie = 'is_authenticated=; path=/; max-age=0';
+      document.cookie = 'ui_role=; path=/; max-age=0';
+    }
+
+    if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+      window.location.href = '/login';
+    }
   }
 
-  // ─────────────────────────────────────────────
-  // RESPONSE INTERCEPTOR
-  // ─────────────────────────────────────────────
   client.interceptors.response.use(
     // IMPORTANT: unwrap data ONCE only
     (response) => response.data,
@@ -161,9 +202,13 @@ function createApiClient(): ApiClient {
         });
 
         const { accessToken, refreshToken: newRefreshToken } = res.data;
+        AuthTokenStore.setTokens({ accessToken, refreshToken: newRefreshToken });
 
-        setCookie('access_token', accessToken);
-        setCookie('refresh_token', newRefreshToken);
+        // Update cookies so proxy middleware can see the new tokens
+        if (typeof document !== 'undefined') {
+          document.cookie = `access_token=${accessToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
+          document.cookie = `refresh_token=${newRefreshToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
+        }
 
         onRefreshed(accessToken);
 

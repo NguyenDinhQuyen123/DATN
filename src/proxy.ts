@@ -15,6 +15,7 @@ export function proxy(request: NextRequest) {
   const token = request.cookies.get('access_token')?.value;
 
   let role: string | null = null;
+  let isTokenValid = false;
 
   if (token) {
     try {
@@ -23,14 +24,27 @@ export function proxy(request: NextRequest) {
       const padded = base64.padEnd(base64.length + (4 - base64.length % 4) % 4, '=');
       const payload = JSON.parse(Buffer.from(padded, 'base64').toString());
 
-      role = (payload.role ?? payload.roles?.[0] ?? '').toUpperCase() || null;
+      // Check if token is expired
+      const exp = payload.exp as number;
+      const now = Math.floor(Date.now() / 1000);
+      isTokenValid = exp > now;
+
+      if (isTokenValid) {
+        role = (
+          payload.role ??
+          payload.roles?.[0] ??
+          payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ??
+          ''
+        ).toUpperCase() || null;
+      }
     } catch {
       role = null;
+      isTokenValid = false;
     }
   }
 
-  const isLoggedIn = !!token;
-  const isPublic = ['/', '/home', '/login', '/register','/about','/service','/tracking'].includes(pathname);
+  const isLoggedIn = !!token && isTokenValid;
+  const isPublic = ['/', '/home', '/login', '/register', '/about', '/service', '/tracking'].includes(pathname);
 
   if (!isLoggedIn && !isPublic) {
     return NextResponse.redirect(new URL('/login', request.url));
