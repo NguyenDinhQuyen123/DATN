@@ -122,23 +122,37 @@ function createApiClient(): ApiClient {
   //
   // Flow:
   //   1. Request fails with 401
-  //   2. If already retried → reject
-  //   3. If refresh token missing → reject (no recovery possible)
+  //   2. If already retried → reject (let caller handle)
+  //   3. If refresh token missing → redirect to /login (no recovery)
   //   4. If another refresh is in-flight → queue this request
   //   5. Refresh token → get new tokens → update localStorage
   //   6. Retry original request with new token
   //   7. If refresh fails → clear tokens → redirect to /login
 
   let isRefreshing = false;
-  let refreshSubscribers: ((token: string) => void)[] = [];
+  let refreshSubscribers: Array<{
+    resolve: (token: string) => void;
+    reject: (error: unknown) => void;
+    config: InternalAxiosRequestConfig;
+  }> = [];
 
-  function subscribeToRefresh(callback: (token: string) => void): void {
-    refreshSubscribers.push(callback);
-  }
-
-  function notifySubscribers(token: string): void {
-    refreshSubscribers.forEach((cb) => cb(token));
-    refreshSubscribers = [];
+  function subscribeToRefresh(
+    config: InternalAxiosRequestConfig,
+  ): Promise<unknown> {
+    return new Promise((resolve, reject) => {
+      refreshSubscribers.push({
+        resolve: (token: string) => {
+          if (config.headers) {
+            config.headers.Authorization = `Bearer ${token}`;
+          }
+          resolve(client(config));
+        },
+        reject: (error: unknown) => {
+          reject(error);
+        },
+        config,
+      });
+    });
   }
 
   function redirectToLogin(): void {
@@ -175,21 +189,16 @@ function createApiClient(): ApiClient {
 
       // If a refresh is already in flight, queue this request
       if (isRefreshing) {
-        return new Promise((resolve) => {
-          subscribeToRefresh((newToken: string) => {
-            if (originalRequest.headers) {
-              originalRequest.headers.Authorization = `Bearer ${newToken}`;
-            }
-            resolve(client(originalRequest));
-          });
-        });
+        return subscribeToRefresh(originalRequest);
       }
 
       // Start the refresh process
       isRefreshing = true;
 
+      let refreshSucceeded = false;
+
       try {
-        const refreshToken = AuthTokenStore.refreshToken;
+        const refreshToken = AuthTokenStore.refreshToken!;
 
         // Call refresh endpoint — backend validates refresh token
         const res = await axios.post<{ accessToken: string; refreshToken: string }>(
@@ -202,19 +211,26 @@ function createApiClient(): ApiClient {
         AuthTokenStore.setTokens({ accessToken, refreshToken: newRefreshToken });
 
         // Notify all queued requests
-        notifySubscribers(accessToken);
+        refreshSucceeded = true;
+        refreshSubscribers.forEach(({ resolve }) => resolve(accessToken));
+        refreshSubscribers = [];
 
         // Retry the original request with the new token
         if (originalRequest.headers) {
           originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         }
         return client(originalRequest);
-      } catch {
-        // Refresh failed — clear everything and redirect
+      } catch (refreshError) {
+        // Refresh failed — notify queued subscribers and redirect
+        refreshSubscribers.forEach(({ reject }) => reject(toApiError(refreshError as AxiosError)));
+        refreshSubscribers = [];
         redirectToLogin();
-        return Promise.reject(toApiError(error));
+        return Promise.reject(toApiError(refreshError as AxiosError));
       } finally {
         isRefreshing = false;
+        if (refreshSucceeded) {
+          originalRequest._retry = false;
+        }
       }
     },
   );
