@@ -22,8 +22,8 @@ import { useAuth } from '@/src/shared/hooks/use-auth';
 // ── Context ─────────────────────────────────────────────────────────────
 
 interface SignalRContextValue {
-  /** The active hub connection, or null if not connected. */
-  connection: HubConnection | null;
+  /** Get the active hub connection, or null if not connected. */
+  getConnection: () => HubConnection | null;
   /** Whether the connection is currently active. */
   isConnected: boolean;
 }
@@ -44,6 +44,8 @@ export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
   const { isAuthenticated, isLoading } = useAuth();
   const [isConnected, setIsConnected] = useState(false);
   const connectionRef = useRef<HubConnection | null>(null);
+
+  const getConnection = useCallback(() => connectionRef.current, []);
 
   // ── Start connection ────────────────────────────────────────────────
 
@@ -120,12 +122,15 @@ export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
     if (isLoading) return;
 
     if (isAuthenticated) {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       startConnection();
     } else {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       stopConnection();
     }
 
     return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       stopConnection();
     };
   }, [isAuthenticated, isLoading, startConnection, stopConnection]);
@@ -133,7 +138,7 @@ export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
   // ── Render ──────────────────────────────────────────────────────────
 
   const value: SignalRContextValue = {
-    connection: connectionRef.current,
+    getConnection,
     isConnected,
   };
 
