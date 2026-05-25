@@ -11,33 +11,33 @@ import {
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
-const BASE    = "/users";
+const BASE = "/users";
 
 // ─── Raw types từ backend ─────────────────────────────────────────────────────
 
 interface RawUser {
-  id:          string;
-  fullName:    string;
-  email:       string | null;
-  phone:       string | null;
-  roles:       string[];
-  isActive:    boolean;
+  id: string;
+  fullName: string;
+  email: string | null;
+  phone: string | null;
+  roles: string[];
+  isActive: boolean;
   profileType: string;
-  createdAt:   string;
-  updatedAt:   string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface RawPagination {
   currentPage: number;
-  pageSize:    number;
-  totalCount:  number;
-  totalPages:  number;
-  hasNext:     boolean;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasNext: boolean;
   hasPrevious: boolean;
 }
 
 interface RawListResponse {
-  data:       RawUser[];
+  data: RawUser[];
   pagination: RawPagination;
 }
 
@@ -49,25 +49,26 @@ interface RawSingleResponse {
 
 function mapRole(roles: string[]): UserRole {
   if (roles.includes("SUPER_ADMIN")) return "SUPER_ADMIN";
-  if (roles.includes("ADMIN"))       return "ADMIN";
-  if (roles.includes("MANAGER"))     return "MANAGER";
-  if (roles.includes("DELIVERY"))    return "SHIPPER";
-  if (roles.includes("STAFF"))       return "CUSTOMER_SUPPORT";
-  return "CUSTOMER";
+  if (roles.includes("ADMIN")) return "ADMIN";
+  if (roles.includes("MANAGER")) return "MANAGER";
+  if (roles.includes("WAREHOUSE")) return "WAREHOUSE";
+  if (roles.includes("DELIVERY")) return "DELIVERY";
+  if (roles.includes("USER")) return "USER";
+  return "USER";
 }
 
 function mapUser(raw: RawUser): User {
   return {
-    id:              raw.id,
-    fullName:        raw.fullName,
-    email:           raw.email ?? "",
-    phone:           raw.phone ?? undefined,
-    role:            mapRole(raw.roles),
-    status:          raw.isActive ? "ACTIVE" : "BLOCKED",
+    id: raw.id,
+    fullName: raw.fullName,
+    email: raw.email ?? "",
+    phone: raw.phone ?? undefined,
+    role: mapRole(raw.roles),
+    status: raw.isActive ? "ACTIVE" : "BLOCKED",
     isEmailVerified: !!raw.email,
     isPhoneVerified: !!raw.phone,
-    createdAt:       raw.createdAt,
-    updatedAt:       raw.updatedAt,
+    createdAt: raw.createdAt,
+    updatedAt: raw.updatedAt,
   };
 }
 
@@ -78,10 +79,10 @@ export const userService = {
   async getAll(params: GetUsersParams): Promise<ApiResponse<User[]>> {
     const res = await apiClient.get<RawListResponse>(BASE, {
       params: {
-        page:     params.page     ?? 1,
+        page: params.page ?? 1,
         pageSize: params.pageSize ?? 10,
         ...(params.search && { search: params.search }),
-        ...(params.role   && { role:   params.role   }),
+        ...(params.role && { role: params.role }),
         ...(params.status && { status: params.status }),
       },
     });
@@ -90,11 +91,11 @@ export const userService = {
     return {
       data: res.data.map(mapUser),
       pagination: {
-        page:        p.currentPage,
-        pageSize:    p.pageSize,
-        totalCount:  p.totalCount,
-        totalPages:  p.totalPages,
-        hasNext:     p.hasNext,
+        page: p.currentPage,
+        pageSize: p.pageSize,
+        totalCount: p.totalCount,
+        totalPages: p.totalPages,
+        hasNext: p.hasNext,
         hasPrevious: p.hasPrevious,
       },
     };
@@ -106,12 +107,12 @@ export const userService = {
     return {
       data: {
         ...user,
-        stats:        { totalOrders: 0, completedOrders: 0, cancelledOrders: 0, totalShipments: 0, deliveredShipments: 0, failedShipments: 0, returnedShipments: 0 },
-        orders:       [],
-        shipments:    [],
+        stats: { totalOrders: 0, completedOrders: 0, cancelledOrders: 0, totalShipments: 0, deliveredShipments: 0, failedShipments: 0, returnedShipments: 0 },
+        orders: [],
+        shipments: [],
         securityLogs: [],
-        activities:   [],
-        permissions:  [],
+        activities: [],
+        permissions: [],
       },
     };
   },
@@ -119,16 +120,16 @@ export const userService = {
   async create(data: CreateUserRequest): Promise<ApiResponse<User>> {
     const res = await apiClient.post<RawSingleResponse>(BASE, {
       fullName: data.fullName,
-      email:    data.email,
-      phone:    data.phone,
-      roles:    [data.role],
+      email: data.email,
+      phone: data.phone,
+      roles: [data.role],
     });
     return { data: mapUser(res.data) };
   },
 
   async update(id: string, data: UpdateUserRequest): Promise<ApiResponse<User>> {
     const body: Record<string, unknown> = { ...data };
-    if (data.role)   { body.roles    = [data.role];              delete body.role;   }
+    if (data.role) { body.roles = [data.role]; delete body.role; }
     if (data.status) { body.isActive = data.status === "ACTIVE"; delete body.status; }
 
     const res = await apiClient.put<RawSingleResponse>(`${BASE}/${id}`, body);
@@ -147,8 +148,8 @@ export const userService = {
     return { data: res.data };
   },
 
-  async block(id: string):   Promise<ApiResponse<User>> { return userService.update(id, { status: "BLOCKED"   }); },
-  async unblock(id: string): Promise<ApiResponse<User>> { return userService.update(id, { status: "ACTIVE"    }); },
+  async block(id: string): Promise<ApiResponse<User>> { return userService.update(id, { status: "BLOCKED" }); },
+  async unblock(id: string): Promise<ApiResponse<User>> { return userService.update(id, { status: "ACTIVE" }); },
   async suspend(id: string): Promise<ApiResponse<User>> { return userService.update(id, { status: "SUSPENDED" }); },
 
   async verifyUser(id: string): Promise<ApiResponse<User>> {
