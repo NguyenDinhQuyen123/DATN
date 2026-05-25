@@ -24,30 +24,16 @@ export const useShipments = (params?: ShipmentSearchRequest) =>
     queryFn: () => shipmentService.getAllShipments(params),
   });
 
-// GET MY SHIPMENTS
-export const useMyShipments = (params?: ShipmentSearchRequest) =>
-  useQuery({
-    queryKey: ["shipments-my", params],
-    queryFn: () => shipmentService.getMyShipments(params),
+  // GET BY ID
+export const useShipmentById = ( id?: string) => {
+  return useQuery({
+    queryKey: ["shipment", id],
+    queryFn: () =>
+      shipmentService.getShipmentById(id!),
+    enabled: !!id,
   });
+};
 
-// TRACK
-export const useTrackShipment = (code?: string) =>
-  useQuery({
-    queryKey: ["shipment-track", code],
-    queryFn: () => shipmentService.trackShipment(code!),
-    enabled: !!code,
-  });
-
-// TRACKING HISTORY
-export const useTrackingHistory = (shipmentId?: string) =>
-  useQuery({
-    queryKey: ["shipment-tracking", shipmentId],
-    queryFn: () => shipmentService.getTrackingHistory(shipmentId!),
-    enabled: !!shipmentId,
-  });
-
-// CREATE
 export const useCreateShipment = () => {
   const queryClient = useQueryClient();
 
@@ -59,6 +45,33 @@ export const useCreateShipment = () => {
     },
   });
 };
+
+// Get by trackingCode
+export const useTrackShipment = (code?: string) =>
+  useQuery({
+    queryKey: ["shipment-track", code],
+    queryFn: () => shipmentService.trackShipment(code!),
+    enabled: !!code,
+  });
+
+// GET MY SHIPMENTS
+export const useMyShipments = (params?: ShipmentSearchRequest) =>
+  useQuery({
+    queryKey: ["shipments-my", params],
+    queryFn: () => shipmentService.getMyShipments(params),
+  });
+
+
+
+// TRACKING HISTORY
+export const useTrackingHistory = (shipmentId?: string) =>
+  useQuery({
+    queryKey: ["shipment-tracking", shipmentId],
+    queryFn: () => shipmentService.getTrackingHistory(shipmentId!),
+    enabled: !!shipmentId,
+  });
+
+
 // Checkout Review
 export const useCheckoutReview = (
   data: CreateCheckoutReview | null

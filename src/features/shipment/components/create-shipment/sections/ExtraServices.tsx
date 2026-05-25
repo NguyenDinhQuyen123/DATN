@@ -18,7 +18,6 @@ export default function ExtraServices({
   declaredValueFee = 0,
   deliveryDeadlineHours = null,
 }: Props) {
-  // Làm tròn xuống và format tiền VNĐ
   const formatMoney = (v: number) =>
     Math.floor(v).toLocaleString("vi-VN");
 

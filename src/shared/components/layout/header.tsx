@@ -1,10 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
-import { Loader2, LogOut, UserCircle2, User } from "lucide-react";
+import { Loader2, LogOut, UserCircle2 } from "lucide-react";
 
 import { useAuth } from "@/src/shared/hooks/use-auth";
 import { useProfile } from "@/src/features/profile/hooks/useProfile";
@@ -13,14 +13,21 @@ export default function Header() {
   const { user, logout } = useAuth();
   const { data: profile } = useProfile();
 
-  const displayName =
-    profile?.fullName || user?.fullName || user?.email || "Người dùng";
-  const displayEmail = profile?.email || user?.email || "";
-
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  // ✅ chỉ chạy 1 lần
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const isLoggedIn = !!user;
+
+  const displayName =
+    profile?.fullName || user?.fullName || user?.email || "Người dùng";
+
+  const displayEmail = profile?.email || user?.email || "";
 
   const handleLogout = async () => {
     try {
@@ -34,9 +41,16 @@ export default function Header() {
     }
   };
 
+  if (!mounted) {
+    return (
+      <header className="w-full border-b bg-white shadow-sm h-[64px]" />
+    );
+  }
+
   return (
     <header className="w-full border-b bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
+
         {/* LOGO */}
         <div className="mb-3 flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600 text-sm font-bold text-white shadow-sm">
@@ -77,6 +91,7 @@ export default function Header() {
 
         {/* RIGHT */}
         <div className="flex items-center gap-4">
+
           {/* CREATE ORDER */}
           <Link
             href={isLoggedIn ? "/create-shipment" : "/login"}
@@ -88,6 +103,7 @@ export default function Header() {
 
           {isLoggedIn ? (
             <div className="flex items-center gap-4">
+
               {/* USER INFO */}
               <Link
                 href="/profile"

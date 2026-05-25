@@ -20,11 +20,19 @@ import {  CashFlow, CashFlowResarchRequest } from '../types/cashFlow.type';
 
 export const shipmentService = {
 
+  getAllShipments: (params?: ShipmentSearchRequest) => {
+    const query = buildQuery(params as Record<string, unknown>);
+
+    return apiClient.get<PaginatedResponse<Shipment>>(
+      `/shipments${query ? `?${query}` : ''}`,
+    );
+  },
   createShipment: (data: CreateShipmentRequest) =>
     apiClient.post<ApiResponse<Shipment>>('/shipments', data),
 
+  getShipmentById: (id: string) =>
+    apiClient.get<ApiResponse<Shipment>>(`/shipments/${id}`),
   
-
   trackShipment: async (code: string): Promise<Shipment> => {
     const res = await apiClient.get<ApiResponse<Shipment>>(
       `/shipments/track/${code}`,
@@ -33,13 +41,7 @@ export const shipmentService = {
   },
 
 
-  getAllShipments: (params?: ShipmentSearchRequest) => {
-    const query = buildQuery(params as Record<string, unknown>);
-
-    return apiClient.get<PaginatedResponse<Shipment>>(
-      `/shipments${query ? `?${query}` : ''}`,
-    );
-  },
+  
 
   updateStatus: (id: string, data: UpdateShipmentStatusRequest) =>
     apiClient.post<ApiResponse<Shipment>>(

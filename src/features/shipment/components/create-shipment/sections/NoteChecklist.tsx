@@ -36,7 +36,6 @@ export default function NoteChecklist({ value = "", onChange }: Props) {
     };
   }, [value]);
 
-  // ✔ BUILD NOTES
   const buildNotes = (list: string[], other: string) => {
     const base = list.filter((i) => i !== "Khác");
 
@@ -45,7 +44,6 @@ export default function NoteChecklist({ value = "", onChange }: Props) {
       .join("; ");
   };
 
-  // ✔ FIX TOGGLE (QUAN TRỌNG NHẤT)
   const toggle = (item: string) => {
     const isChecked = parsed.selected.includes(item);
 

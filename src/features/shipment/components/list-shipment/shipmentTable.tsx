@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from "react";
 import Pagination from "@/src/shared/components/ui/pagination";
 import { useShipments } from "../../hooks/useShipment";
-
+import { useRouter } from "next/navigation";
 import type {
   Shipment,
   ShipmentStatus,
@@ -40,7 +40,7 @@ export default function ShipmentTable({
       day: "numeric",
     }).format(new Date());
   }, []);
-
+const router = useRouter();
   const params = useMemo(
     () => ({
       page,
@@ -134,12 +134,12 @@ export default function ShipmentTable({
                     </td>
 
                     {/* MÃ VẬN ĐƠN */}
-                    <td className="px-4 py-3">
-                      <span className="font-bold text-blue-600 hover:underline cursor-pointer">
-                        {item.trackingCode}
-                      </span>
-                    </td>
-
+                    <span
+                      onClick={() => router.push(`/shipments/${item.id}`)}
+                      className="font-bold text-blue-600 hover:underline cursor-pointer"
+                    >
+                      {item.trackingCode}
+                    </span>
                     {/* NGƯỜI GỬI */}
                     <td className="px-4 py-3">
                       <div className="font-medium text-gray-800">{item.senderName || "Chưa cập nhật"}</div>

@@ -111,7 +111,6 @@ export default function TrackingInfoTable({
     },
   ];
 
-  // chia đôi dữ liệu
   const middle = Math.ceil(rows.length / 2);
 
   const leftRows = rows.slice(0, middle);

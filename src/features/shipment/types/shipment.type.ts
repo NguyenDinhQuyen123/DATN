@@ -188,7 +188,7 @@ export interface TrackingLog {
 export interface Shipment {
   id: string;
   trackingCode: string;
-  storeShipmentCode: string;
+  storeShipmentCode: string | null;
 
   // Sender
   senderName: string;
@@ -196,7 +196,7 @@ export interface Shipment {
   senderAddress: string;
 
   senderRegionProvince: string;
-  senderRegionWard: string;
+  senderRegionWard: string | null;
 
   senderCode: string;
 
@@ -206,24 +206,25 @@ export interface Shipment {
   receiverAddress: string;
 
   receiverRegionProvince: string;
-  receiverRegionWard: string;
+  receiverRegionWard: string | null;
 
   receiverCode: string;
 
   // Product
   productName: string;
-
   productType: string;
 
   productCode: string | null;
-  productImageUrl?: string | null;
+  productImageUrl: string | null;
 
   packageCount: number;
 
- totalFee: number;
- distanceFee: number;
- weightFee: number;
- serviceFee: number;
+  // Fees breakdown (có trong interface của bạn nhưng API chưa trả đủ)
+  totalFee?: number;
+  distanceFee?: number;
+  weightFee?: number;
+  serviceFee?: number;
+
   // Package
   weightKg: number;
 
@@ -237,11 +238,14 @@ export interface Shipment {
   serviceType: ServiceType;
 
   status: string;
-  
+  statusDisplayName?: string;
 
-  partialDelivery: boolean;
+  partialDelivery?: boolean;
+
   totalOrderValue: number | null;
+
   deliveryDeadlineHours?: number | null;
+
   // Declared
   declaredValue: number;
 
@@ -251,43 +255,67 @@ export interface Shipment {
 
   // Payment
   isPaymentSender: boolean;
-
   isPaymentReceiver: boolean;
 
-  // Delivery
-  deliveryDeadline?: string;
+  // COD (CÓ TRONG API nhưng bạn chưa có)
+  codAmount?: number;
 
-  deliveredAt?: string | null;
+  // Delivery
+  deliveryDeadline: string | null;
+  deliveredAt: string | null;
 
   isOverdue: boolean;
 
   failedAttempts: number;
 
   // Location
-  senderLatitude?: number | null;
+  senderLatitude: number | null;
+  senderLongitude: number | null;
 
-  senderLongitude?: number | null;
-
-  receiverLatitude?: number | null;
-
-  receiverLongitude?: number | null;
+  receiverLatitude: number | null;
+  receiverLongitude: number | null;
 
   // Sign
-  signedBy?: string | null;
-
-  signedAt?: string | null;
+  signedBy: string | null;
+  signedAt: string | null;
 
   // Assignment
-  assignedTo?: string | null;
+  assignedTo: string | null;
+
+  assignedDriverName?: string | null;
+  assignedDriverPhone?: string | null;
+  assignedDriverVehicleType?: string | null;
+  assignedDriverVehiclePlate?: string | null;
+
+  assignedDriverZone?: string | null;
+
+  driverLatitude?: number | null;
+  driverLongitude?: number | null;
+
+  currentPostOfficeId?: string | null;
+  currentPostOfficeName?: string | null;
 
   // Notes
-  notes?: string;
+  notes?: string | null;
+
+  // Media
+  barcodeImageUrl?: string;
+  qrCodeImageUrl?: string;
+  shipmentLabelUrl?: string;
+  mediaUrl?: string | null;
+
+  // Return / cancel
+  returnInitiatedAt?: string | null;
+  returnReason?: string | null;
+
+  cancelledAt?: string | null;
+  cancelledBy?: string | null;
+  cancelReason?: string | null;
 
   // Dates
   createdAt: string;
+  updatedAt: string | null;
 
-  updatedAt?: string | null;
-  statusDisplayName?: string;
   // Tracking
   trackingLogs: TrackingLog[];
 }

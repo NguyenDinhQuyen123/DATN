@@ -1,5 +1,5 @@
 // ============================================================================
-// Axios API Client — Cookie-based auth (no AuthTokenStore)
+// Axios API Client — Cookie-based auth (FIXED)
 // ============================================================================
 
 import type {
@@ -14,31 +14,23 @@ import axios from 'axios';
 import { env } from '@/src/shared/config/env';
 import { ApiError } from '@/src/shared/lib/api-error';
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// Extend Axios
+// ─────────────────────────────────────────────────────────────
 
 interface ApiClient extends AxiosInstance {
-  get<T = unknown, R = T>(
-    url: string,
-    config?: AxiosRequestConfig,
-  ): Promise<R>;
-
+  get<T = unknown, R = T>(url: string, config?: AxiosRequestConfig): Promise<R>;
   post<T = unknown, R = T>(
     url: string,
     data?: unknown,
     config?: AxiosRequestConfig,
   ): Promise<R>;
-
   put<T = unknown, R = T>(
     url: string,
     data?: unknown,
     config?: AxiosRequestConfig,
   ): Promise<R>;
-
-  delete<T = unknown, R = T>(
-    url: string,
-    config?: AxiosRequestConfig,
-  ): Promise<R>;
-
+  delete<T = unknown, R = T>(url: string, config?: AxiosRequestConfig): Promise<R>;
   patch<T = unknown, R = T>(
     url: string,
     data?: unknown,
@@ -46,25 +38,18 @@ interface ApiClient extends AxiosInstance {
   ): Promise<R>;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
 // Cookie helpers
-// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
 
 function getCookie(name: string): string | null {
   if (typeof document === 'undefined') return null;
 
-  const match = document.cookie.match(
-    new RegExp(`(^| )${name}=([^;]+)`),
-  );
-
+  const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
   return match?.[2] ?? null;
 }
 
-function setCookie(
-  name: string,
-  value: string,
-  days = 7,
-): void {
+function setCookie(name: string, value: string, days = 7): void {
   if (typeof document === 'undefined') return;
 
   document.cookie = `${name}=${value}; path=/; max-age=${
@@ -78,7 +63,9 @@ function removeCookie(name: string): void {
   document.cookie = `${name}=; path=/; max-age=0`;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// API CLIENT
+// ─────────────────────────────────────────────────────────────
 
 function createApiClient(): ApiClient {
   const client = axios.create({
@@ -89,91 +76,57 @@ function createApiClient(): ApiClient {
     },
   }) as ApiClient;
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // REQUEST: attach access token from cookie
-  // ─────────────────────────────────────────────────────────────────────────
+  // ─────────────────────────────────────────────
+  // REQUEST: attach token
+  // ─────────────────────────────────────────────
+  client.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+    const token = getCookie('access_token');
 
-  client.interceptors.request.use(
-    (config: InternalAxiosRequestConfig) => {
-      const token = getCookie('access_token');
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
 
-      if (token && config.headers) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
+    return config;
+  });
 
-      return config;
-    },
-  );
-
-  // ── Response Unwrap Interceptor ─────────────────────────────────────
-
-  client.interceptors.response.use(
-    (response) => response.data,
-    undefined,
-  );
-
-  // ── Response Interceptor (auto refresh on 401) ──────────────────────
-  //
-  // Flow:
-  //   1. Request fails with 401
-  //   2. If already retried → reject (let caller handle)
-  //   3. If refresh token missing → redirect to /login (no recovery)
-  //   4. If another refresh is in-flight → queue this request
-  //   5. Refresh token → get new tokens → update localStorage
-  //   6. Retry original request with new token
-  //   7. If refresh fails → clear tokens → redirect to /login
-
+  // ─────────────────────────────────────────────
+  // REFRESH CONTROL
+  // ─────────────────────────────────────────────
   let isRefreshing = false;
+
   let refreshSubscribers: Array<{
     resolve: (token: string) => void;
     reject: (error: unknown) => void;
-    config: InternalAxiosRequestConfig;
   }> = [];
 
-  function subscribeToRefresh(
-    config: InternalAxiosRequestConfig,
-  ): Promise<unknown> {
-    return new Promise((resolve, reject) => {
-      refreshSubscribers.push({
-        resolve: (token: string) => {
-          if (config.headers) {
-            config.headers.Authorization = `Bearer ${token}`;
-          }
-          resolve(client(config));
-        },
-        reject: (error: unknown) => {
-          reject(error);
-        },
-        config,
-      });
-    });
+  function onRefreshed(token: string) {
+    refreshSubscribers.forEach((cb) => cb.resolve(token));
+    refreshSubscribers = [];
   }
 
-  function subscribe(cb: (token: string) => void) {
-    subscribers.push(cb);
+  function addSubscriber(
+    resolve: (token: string) => void,
+    reject: (error: unknown) => void,
+  ) {
+    refreshSubscribers.push({ resolve, reject });
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ─────────────────────────────────────────────
   // RESPONSE INTERCEPTOR
-  // ─────────────────────────────────────────────────────────────────────────
-
+  // ─────────────────────────────────────────────
   client.interceptors.response.use(
+    // IMPORTANT: unwrap data ONCE only
     (response) => response.data,
 
     async (error: AxiosError) => {
       const originalRequest =
-        error.config as InternalAxiosRequestConfig & {
-          _retry?: boolean;
-        };
+        error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
-     if (
-  error.response?.status !== 401 ||
-  originalRequest._retry
-) {
-  return Promise.reject(toApiError(error));
-} {
+      if (error.response?.status !== 401 || originalRequest._retry) {
         return Promise.reject(toApiError(error));
       }
+
+      originalRequest._retry = true;
 
       const refreshToken = getCookie('refresh_token');
 
@@ -182,53 +135,54 @@ function createApiClient(): ApiClient {
         return Promise.reject(toApiError(error));
       }
 
-      // nếu đang refresh thì queue lại request
+      // If already refreshing → queue request
       if (isRefreshing) {
-        return subscribeToRefresh(originalRequest);
+        return new Promise((resolve, reject) => {
+          addSubscriber(
+            (token: string) => {
+              if (originalRequest.headers) {
+                originalRequest.headers.Authorization = `Bearer ${token}`;
+              }
+              resolve(client(originalRequest));
+            },
+            reject,
+          );
+        });
       }
 
-      // Start the refresh process
       isRefreshing = true;
 
-      let refreshSucceeded = false;
-
       try {
-        const refreshToken = AuthTokenStore.refreshToken!;
+        const res = await axios.post<{
+          accessToken: string;
+          refreshToken: string;
+        }>(`${env.API_BASE_URL}/auth/refresh-token`, {
+          refreshToken,
+        });
 
-        // Call refresh endpoint — backend validates refresh token
-        const res = await axios.post<{ accessToken: string; refreshToken: string }>(
-          `${env.API_BASE_URL}/auth/refresh-token`,
-          { refreshToken },
-        );
-
-        const { accessToken, refreshToken: newRefreshToken } =
-          res.data.data;
+        const { accessToken, refreshToken: newRefreshToken } = res.data;
 
         setCookie('access_token', accessToken);
         setCookie('refresh_token', newRefreshToken);
 
-        // Notify all queued requests
-        refreshSucceeded = true;
-        refreshSubscribers.forEach(({ resolve }) => resolve(accessToken));
-        refreshSubscribers = [];
+        onRefreshed(accessToken);
 
         if (originalRequest.headers) {
-          originalRequest.headers.Authorization =
-            `Bearer ${accessToken}`;
+          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         }
 
         return client(originalRequest);
       } catch (refreshError) {
-        // Refresh failed — notify queued subscribers and redirect
-        refreshSubscribers.forEach(({ reject }) => reject(toApiError(refreshError as AxiosError)));
+        refreshSubscribers.forEach((cb) =>
+          cb.reject(toApiError(refreshError as AxiosError)),
+        );
+
         refreshSubscribers = [];
-        redirectToLogin();
+        logoutClient();
+
         return Promise.reject(toApiError(refreshError as AxiosError));
       } finally {
         isRefreshing = false;
-        if (refreshSucceeded) {
-          originalRequest._retry = false;
-        }
       }
     },
   );
@@ -236,9 +190,9 @@ function createApiClient(): ApiClient {
   return client;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
 // LOGOUT
-// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
 
 function logoutClient(): void {
   removeCookie('access_token');
@@ -248,43 +202,32 @@ function logoutClient(): void {
 
   localStorage.clear();
   sessionStorage.clear();
-
- 
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ERROR HANDLER (NO any)
-// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// ERROR HANDLER
+// ─────────────────────────────────────────────────────────────
 
 function toApiError(error: AxiosError): ApiError {
   if (error.response) {
-    const data = error.response.data as
-      | Record<string, unknown>
-      | undefined;
+    const data = error.response.data as Record<string, unknown> | undefined;
 
     const message =
       (data?.message as string) ??
       (data?.error as string) ??
       `HTTP ${error.response.status}`;
 
-    return new ApiError(
-      message,
-      error.response.status,
-      data,
-    );
+    return new ApiError(message, error.response.status, data);
   }
 
   if (error.code === 'ECONNABORTED') {
     return new ApiError('Request timeout', 408);
   }
 
-  return new ApiError(
-    'Unable to connect server',
-    0,
-  );
+  return new ApiError('Unable to connect server', 0);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
 
 const apiClient = createApiClient();
 
