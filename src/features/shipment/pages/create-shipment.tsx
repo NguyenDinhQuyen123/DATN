@@ -38,8 +38,7 @@ import {
   useCreateReceiverAddress,
 } from "@/src/features/receiver-address/hooks/useReceiverAddress";
 import type { CreateProductRequest } from "@/src/features/product/types/product.type";
-
-import type { PostOffice } from "@/src/features/post-office/types/postOffice.type";
+import { PostOffice } from "../types/postOffice.type";
 
 const loadDraft = () => {
   try {

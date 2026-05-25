@@ -1,4 +1,4 @@
-import { User } from "@/src/features/user/types/user.type";
+import { User } from "./user.type";
 
 export type ApiResponse<T> = {
   data: T;

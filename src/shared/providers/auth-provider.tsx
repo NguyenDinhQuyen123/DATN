@@ -81,16 +81,33 @@ function buildUser(
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
-  const [state, setState] = useState({
-    user: null as AuthUser | null,
-    isAuthenticated: false,
-    isLoading: true,
+  const [state, setState] = useState(() => {
+    // If on login/register page, start with unauthenticated state
+    if (typeof window !== 'undefined' &&
+        (window.location.pathname === '/login' || window.location.pathname === '/register')) {
+      AuthTokenStore.clear();
+      setAuthCookie(false);
+      return { user: null, isAuthenticated: false, isLoading: false };
+    }
+
+    // Otherwise start with loading state, will restore in useEffect
+    return {
+      user: null as AuthUser | null,
+      isAuthenticated: false,
+      isLoading: true,
+    };
   });
 
   const { user, isAuthenticated, isLoading } = state;
 
   // Restore auth state from localStorage after hydration
   useEffect(() => {
+    // Skip if already handled in initial state (login/register pages)
+    if (typeof window !== 'undefined' &&
+        (window.location.pathname === '/login' || window.location.pathname === '/register')) {
+      return;
+    }
+
     if (AuthTokenStore.isAuthenticated) {
       const token = AuthTokenStore.accessToken!;
       const payload = decodeJwt(token);

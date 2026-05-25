@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
-
-import { usePostOffice } from "@/src/features/post-office/hooks/usePostOffice";
-import type { PostOffice } from "@/src/features/post-office/types/postOffice.type";
+import { PostOffice } from "../../../types/postOffice.type";
+import { usePostOffice } from "../../../hooks/usePostOffice";
 
 type Props = {
   latitude?: number;
@@ -13,7 +12,7 @@ type Props = {
     pickupProvince?: string;
     pickupWard?: string;
     pickupPostOffice?: PostOffice;
-    pickupPostOfficeCode?: string; 
+    pickupPostOfficeCode?: string;
   }) => void;
 };
 
@@ -27,7 +26,7 @@ export default function PickupMethod({
   const [selectedId, setSelectedId] = useState("");
   const onChangeRef = useRef(onChange);
 
-  
+
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -51,10 +50,10 @@ export default function PickupMethod({
   const allQuery = useGetAll(
     shouldFetchAll
       ? {
-          page: 1,
-          pageSize: 20,
-        }
-      : undefined
+        page: 1,
+        pageSize: 20,
+      }
+      : {},
   );
 
   const postOffices: PostOffice[] = useMemo(() => {
@@ -67,7 +66,7 @@ export default function PickupMethod({
     return nearbyData;
   }, [nearbyQuery.data, allQuery.data, shouldFetchAll]);
 
-  
+
   useEffect(() => {
     if (!postOffices.length) return;
 
@@ -78,7 +77,7 @@ export default function PickupMethod({
     onChangeRef.current?.({
       pickupProvince: first.province,
       pickupWard: first.address,
-      pickupPostOffice: first,        
+      pickupPostOffice: first,
       pickupPostOfficeCode: first.code,
     });
   }, [postOffices]);
@@ -90,12 +89,12 @@ export default function PickupMethod({
       const po = postOffices.find((x) => x.id === id);
       if (!po) return;
 
-     onChangeRef.current?.({
-      pickupProvince: po.province,
-      pickupWard: po.address,
-       pickupPostOffice: po,   
-      pickupPostOfficeCode: po.code, 
-    });
+      onChangeRef.current?.({
+        pickupProvince: po.province,
+        pickupWard: po.address,
+        pickupPostOffice: po,
+        pickupPostOfficeCode: po.code,
+      });
     },
     [postOffices]
   );
@@ -112,7 +111,7 @@ export default function PickupMethod({
       {loading ? (
         <p className="text-sm text-gray-500">Đang tải bưu cục...</p>
       ) : (
-        <select
+          <select
           value={selectedId}
           onChange={(e) => handleChange(e.target.value)}
           className="w-full p-2 border rounded-md text-sm"
