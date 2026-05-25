@@ -1,8 +1,8 @@
 "use client";
 
-import About from "../../../features/landing/components/about";
-import Blog from "../../../features/landing/components/blog";
-import Countries from "../../../features/landing/components/countries";
+import Countries from "@/src/features/landing/components/Countries";
+import About from "../../../features/landing/components/About";
+import Blog from "../../../features/landing/components/Blog";
 import Banner from "@/src/features/landing/components/HeroSlider";
 import TrackingSearch from "@/src/features/landing/components/TrackingSearch";
 export default function HomePage() {

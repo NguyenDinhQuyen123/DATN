@@ -11,7 +11,6 @@ export interface Profile {
 }
 
 export interface FullProfile extends Profile {
-  id : string;
   profileType: string;
   customerCode: string;
   customerType: string;
@@ -38,7 +37,6 @@ export interface FullProfile extends Profile {
   lng: number | null;
 }
 export interface EditProfile {
-  id: string;
   storeName?: string;
   address?: string;
   customerRegionProvince?: string;
@@ -46,4 +44,6 @@ export interface EditProfile {
   fullName?: string;
   email?: string;
   phone?: string;
+  lat?: number | null;
+  lng?: number | null;
 }
