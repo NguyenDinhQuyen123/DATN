@@ -31,8 +31,38 @@ const DASHBOARD_URL = '/dashboard';
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const isAuthenticated = request.cookies.has('is_authenticated');
-  const isProtected = PROTECTED_PATTERNS.some((pattern) => pathname.startsWith(pattern));
+  if (
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/api') ||
+    pathname.includes('.')
+  ) {
+    return NextResponse.next();
+  }
+
+  const token = request.cookies.get('access_token')?.value;
+
+  let role: string | null = null;
+
+  if (token) {
+    try {
+      const parts = token.split('.');
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + (4 - base64.length % 4) % 4, '=');
+      const payload = JSON.parse(Buffer.from(padded, 'base64').toString());
+
+      role = (
+        payload.role ??
+        payload.roles?.[0] ??
+        payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ??
+        ''
+      ).toUpperCase() || null;
+    } catch {
+      role = null;
+    }
+  }
+
+  const isLoggedIn = !!token;
+  const isPublic = ['/', '/home', '/login', '/register','/about','/service','/tracking'].includes(pathname);
 
   if (isProtected && !isAuthenticated) {
     const loginUrl = new URL(LOGIN_URL, request.url);

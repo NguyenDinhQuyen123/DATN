@@ -3,15 +3,29 @@
 import Link from "next/link";
 import { useAuth } from "@/src/shared/hooks/use-auth";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useProfile } from "@/src/features/profile/hooks/useProfile";
 import { Bell } from "lucide-react";
 
 export default function Header() {
   const { user, logout } = useAuth();
+  const { data: profile } = useProfile();
+
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const router = useRouter();
 
-  const isLoggedIn = !!user;
+  const isLoggedIn = !!user && isMounted;
+
+  const displayName = isMounted
+    ? (profile?.fullName || user?.fullName || user?.email || "Người dùng")
+    : "Người dùng";
+  const displayEmail = isMounted ? (profile?.email || user?.email || "") : "";
 
   const handleLogout = async () => {
     try {
@@ -107,7 +121,7 @@ export default function Header() {
           ) : (
             <Link
               href="/login"
-              className="bg-red-500 text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-red-600 transition"
+              className="rounded-md bg-red-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600"
             >
               Đăng nhập / Đăng ký
             </Link>

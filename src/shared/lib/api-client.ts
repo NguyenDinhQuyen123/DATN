@@ -111,23 +111,18 @@ function createApiClient(): ApiClient {
     (error) => Promise.reject(error),
   );
 
-  // ── Response Unwrap Interceptor ─────────────────────────────────────
-
-  client.interceptors.response.use(
-    (response) => response.data,
-    undefined,
-  );
-
-  // ── Response Interceptor (auto refresh on 401) ──────────────────────
+  // ─────────────────────────────────────────────────────────────────────────
+  // RESPONSE INTERCEPTOR
   //
   // Flow:
   //   1. Request fails with 401
   //   2. If already retried → reject (let caller handle)
-  //   3. If refresh token missing → redirect to /login (no recovery)
+  //   3. If refresh token missing → logout (no recovery)
   //   4. If another refresh is in-flight → queue this request
-  //   5. Refresh token → get new tokens → update localStorage
+  //   5. Refresh token → get new tokens → update cookies
   //   6. Retry original request with new token
-  //   7. If refresh fails → clear tokens → redirect to /login
+  //   7. If refresh fails → clear tokens → logout
+  // ─────────────────────────────────────────────────────────────────────────
 
   let isRefreshing = false;
   let refreshSubscribers: Array<{
@@ -155,12 +150,11 @@ function createApiClient(): ApiClient {
     });
   }
 
-  function redirectToLogin(): void {
-    AuthTokenStore.clear();
-    if (typeof window !== 'undefined') {
-      window.location.href = '/login';
-    }
-  }
+  // unused — kept for compatibility with legacy code
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // RESPONSE INTERCEPTOR
+  // ─────────────────────────────────────────────────────────────────────────
 
   client.interceptors.response.use(
     (response) => response,
@@ -169,9 +163,7 @@ function createApiClient(): ApiClient {
         _retry?: boolean;
       };
 
-      // Only handle 401 errors with a valid config
       if (
-        !originalRequest ||
         error.response?.status !== 401 ||
         originalRequest._retry
       ) {
@@ -183,7 +175,6 @@ function createApiClient(): ApiClient {
 
       // If we have no refresh token, there's nothing to recover with
       if (!AuthTokenStore.refreshToken) {
-        redirectToLogin();
         return Promise.reject(toApiError(error));
       }
 
@@ -198,10 +189,7 @@ function createApiClient(): ApiClient {
       let refreshSucceeded = false;
 
       try {
-        const refreshToken = AuthTokenStore.refreshToken!;
-
-        // Call refresh endpoint — backend validates refresh token
-        const res = await axios.post<{ accessToken: string; refreshToken: string }>(
+        const res = await axios.post<{ data: { accessToken: string; refreshToken: string } }>(
           `${env.API_BASE_URL}/auth/refresh-token`,
           { refreshToken },
           { headers: { 'Content-Type': 'application/json' } },
@@ -224,7 +212,7 @@ function createApiClient(): ApiClient {
         // Refresh failed — notify queued subscribers and redirect
         refreshSubscribers.forEach(({ reject }) => reject(toApiError(refreshError as AxiosError)));
         refreshSubscribers = [];
-        redirectToLogin();
+        logoutClient();
         return Promise.reject(toApiError(refreshError as AxiosError));
       } finally {
         isRefreshing = false;

@@ -8,24 +8,42 @@ import type { AuthRoleValue } from '../constants/auth-role.constant';
  * Role is passed from the login UI via the role dropdown.
  */
 export const authLoginService = {
-  loginByEmail: (email: string, password: string, role: AuthRoleValue) =>
-    apiClient.post<ApiResponse<LoginResponse>>('/auth/login-by-email', {
-      email,
-      password,
-    }, {
-      headers: { 'X-User-Role': role },
-    }),
+  loginByEmail: (
+    email: string,
+    password: string,
+    role: AuthRoleValue
+  ) : Promise<ApiResponse<LoginResponse>> => {
+    return apiClient.post<ApiResponse<LoginResponse>>(
+      '/auth/login-by-email',
+      {
+        email,
+        password,
+        role,
+      }
+    );
+  },
 
-  loginByPhone: (phone: string, password: string, role: AuthRoleValue) =>
-    apiClient.post<ApiResponse<LoginResponse>>('/auth/login-by-phone', {
-      phone,
-      password,
-    }, {
-      headers: { 'X-User-Role': role },
-    }),
+  loginByPhone: (
+    phone: string,
+    password: string,
+    role: AuthRoleValue
+  ) : Promise<ApiResponse<LoginResponse>> => {
+    return apiClient.post<ApiResponse<LoginResponse>>(
+      '/auth/login-by-phone',
+      {
+        phone,
+        password,
+        role,
+      }
+    );
+  },
 
-  loginByCustomerCode: (customerCode: string, password: string, role: AuthRoleValue) =>
-    apiClient.post<ApiResponse<LoginResponse>>(
+  loginByCustomerCode: (
+    customerCode: string,
+    password: string,
+    role: AuthRoleValue
+  ) : Promise<ApiResponse<LoginResponse>> => {
+    return apiClient.post<ApiResponse<LoginResponse>>(
       '/auth/login-by-customer-code',
       { customerCode, password },
       { headers: { 'X-User-Role': role } },

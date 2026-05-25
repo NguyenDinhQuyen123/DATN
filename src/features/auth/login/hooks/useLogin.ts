@@ -5,14 +5,13 @@ import { AuthTokenStore } from '@/src/shared/lib/api-client';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { authLoginService } from '../services/login.service';
-import type { LoginResponse } from '../types/login.type';
-import type { AuthRoleValue } from '../constants/auth-role.constant';
-import { ROLE_HOME_ROUTES } from '../constants/auth-role.constant';
 
-function resolveHomeRoute(roles: string[]): string {
-  if (roles.includes('ADMIN')) return ROLE_HOME_ROUTES.ADMIN;
-  return ROLE_HOME_ROUTES.USER;
-}
+import type {
+  LoginResponse,
+} from '../types/login.type';
+
+import { ApiResponse } from '@/src/shared/types';
+import { AuthRoleValue } from '../constants/auth-role.constant';
 
 export const useLogin = () => {
   const { refreshSession } = useAuth();
@@ -24,25 +23,45 @@ export const useLogin = () => {
   const clearError = useCallback(() => setError(null), []);
 
   const handleLoginSuccess = useCallback(
-    async (data: { accessToken: string; refreshToken: string; user?: { roles?: string[] } }) => {
-      AuthTokenStore.setTokens({
-        accessToken: data.accessToken,
-        refreshToken: data.refreshToken,
-      });
+    async (data: LoginResponse) => {
+      // ✅ Set cookie trước
+      if (data.accessToken) {
+        document.cookie = `access_token=${data.accessToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
+      }
+      if (data.refreshToken) {
+        document.cookie = `refresh_token=${data.refreshToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
+      }
+      document.cookie = `is_authenticated=true; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
 
-      document.cookie = 'is_authenticated=true; path=/; max-age=604800; SameSite=Lax';
+      const roles = data.user?.roles || [];
+      const primaryRole = roles[0]?.toUpperCase() ?? 'USER';
+      document.cookie = `ui_role=${primaryRole}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
 
+      // ✅ refreshSession sau khi đã có cookie
       await refreshSession();
 
-      const roles = data.user?.roles ?? [];
-      const destination = resolveHomeRoute(roles);
-      router.replace(destination);
+      const isAdmin = roles.map(r => r.toUpperCase()).includes('ADMIN');
+
+      if (isAdmin) {
+        router.replace('/admin/dashboard');
+        return;
+      }
+
+      router.replace('/dashboard');
     },
-    [refreshSession, router],
+    [refreshSession, router]
   );
 
+  // ─────────────────────────────────────────────
+  // LOGIN
+  // ─────────────────────────────────────────────
+
   const login = useCallback(
-    async (identifier: string, password: string, role: AuthRoleValue): Promise<LoginResponse> => {
+    async (
+      identifier: string,
+      password: string,
+      role: AuthRoleValue
+    ): Promise<ApiResponse<LoginResponse>> => {
       setLoading(true);
       setError(null);
 
@@ -50,34 +69,33 @@ export const useLogin = () => {
         let res;
 
         if (identifier.includes('@')) {
-          res = await authLoginService.loginByEmail(identifier, password, role);
+          res =
+            await authLoginService.loginByEmail(
+              identifier,
+              password,
+              role
+            );
         } else if (/^\d+$/.test(identifier)) {
-          res = await authLoginService.loginByPhone(identifier, password, role);
+          res =
+            await authLoginService.loginByPhone(
+              identifier,
+              password,
+              role
+            );
         } else {
-          res = await authLoginService.loginByCustomerCode(identifier, password, role);
+          res =
+            await authLoginService.loginByCustomerCode(
+              identifier,
+              password,
+              role
+            );
         }
 
-        await handleLoginSuccess(res.data);
-        return res.data;
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Đăng nhập thất bại');
-        throw err;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [handleLoginSuccess],
-  );
+        const data = res.data;
 
-  const loginWithFirebase = useCallback(
-    async (data: { firebaseUid: string; fcmToken?: string }, role: AuthRoleValue): Promise<LoginResponse> => {
-      setLoading(true);
-      setError(null);
+        await handleLoginSuccess(data);
 
-      try {
-        const res = await authLoginService.loginWithFirebase(data, role);
-        await handleLoginSuccess(res.data);
-        return res.data;
+        return res;
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Đăng nhập Firebase thất bại');
         throw err;
