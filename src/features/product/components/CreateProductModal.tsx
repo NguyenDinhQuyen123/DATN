@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
-
 import { X } from "lucide-react";
 
-import { useCreateProduct} from "../../hooks/useProduct";
-
-
 import { useProfile } from "@/src/features/profile/hooks/useProfile";
-import { ProductForm } from "../../types/product.type";
-import { useProductTypes } from "@/src/features/admin-product-types/hooks/useProductType";
+
+
+
+import { useProductType } from "../hooks/useProductType";
+import { ProductForm } from "../types/product.type";
+import { ProductType } from "../types/productType.type";
+import { useCreateProduct } from "../hooks/useProduct";
 
 type Props = {
   open: boolean;
@@ -20,22 +21,28 @@ export default function CreateProductModal({
   open,
   onClose,
 }: Props) {
+  const [form, setForm] = useState<ProductForm>({
+    productCode: "",
+    productName: "",
+    weightKg: 0,
+    productTypeCode: "",
+  });
 
-  const [form, setForm] =useState<ProductForm>({
-      productCode: "",
-      productName: "",
-      weightKg: 0,
-      productTypeCode: "",
-    });
+  const { mutate, isPending } = useCreateProduct();
 
-  const {mutate,isPending} = useCreateProduct();
+  const { useGetAll } = useProductType();
 
-  const { data: productTypeData } = useProductTypes();
+  const { data: productTypeData } = useGetAll();
 
-  const productTypes = productTypeData?.data || [];
+  // FIX TYPE
+  const productTypes: ProductType[] =
+    productTypeData?.data?.data || [];
+
   const selectedProductType = productTypes.find(
-    (type) => type.code === form.productTypeCode
+    (type: ProductType) =>
+      type.code === form.productTypeCode
   );
+
   const { data: profileData } = useProfile();
 
   const handleCreate = () => {
@@ -44,13 +51,15 @@ export default function CreateProductModal({
       !form.productName ||
       !form.productTypeCode
     ) {
-      alert(
-        "Vui lòng nhập đầy đủ thông tin"
-      );
-
+      alert("Vui lòng nhập đầy đủ thông tin");
       return;
     }
-    mutate( { ...form, userId: String( profileData?.id|| ""),},
+
+    mutate(
+      {
+        ...form,
+        userId: String(profileData?.id || ""),
+      },
       {
         onSuccess: () => {
           onClose();
@@ -67,7 +76,6 @@ export default function CreateProductModal({
   };
 
   if (!open) return null;
-
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
@@ -95,17 +103,12 @@ export default function CreateProductModal({
             </label>
 
             <input
-              value={
-                form.productCode
-              }
+              value={form.productCode}
               onChange={(e) =>
-                setForm(
-                  (prev) => ({
-                    ...prev,
-                    productCode:
-                      e.target.value,
-                  })
-                )
+                setForm((prev: ProductForm) => ({
+                  ...prev,
+                  productCode: e.target.value,
+                }))
               }
               className="h-12 w-full rounded-lg border border-gray-300 px-4 outline-none focus:border-red-400"
               placeholder="FURN001"
@@ -119,17 +122,12 @@ export default function CreateProductModal({
             </label>
 
             <input
-              value={
-                form.productName
-              }
+              value={form.productName}
               onChange={(e) =>
-                setForm(
-                  (prev) => ({
-                    ...prev,
-                    productName:
-                      e.target.value,
-                  })
-                )
+                setForm((prev: ProductForm) => ({
+                  ...prev,
+                  productName: e.target.value,
+                }))
               }
               className="h-12 w-full rounded-lg border border-gray-300 px-4 outline-none focus:border-red-400"
               placeholder="Bàn học gỗ"
@@ -147,21 +145,16 @@ export default function CreateProductModal({
               min={0}
               value={form.weightKg}
               onChange={(e) =>
-                setForm(
-                  (prev) => ({
-                    ...prev,
-                    weightKg:
-                      Number(
-                        e.target.value
-                      ),
-                  })
-                )
+                setForm((prev: ProductForm) => ({
+                  ...prev,
+                  weightKg: Number(e.target.value),
+                }))
               }
               className="h-12 w-full rounded-lg border border-gray-300 px-4 outline-none focus:border-red-400"
             />
           </div>
 
-         {/* PRODUCT TYPE */}
+          {/* PRODUCT TYPE */}
           <div>
             <label className="mb-2 block text-sm font-medium">
               Loại hàng
@@ -170,7 +163,7 @@ export default function CreateProductModal({
             <select
               value={form.productTypeCode}
               onChange={(e) =>
-                setForm((prev) => ({
+                setForm((prev: ProductForm) => ({
                   ...prev,
                   productTypeCode: e.target.value,
                 }))
@@ -181,7 +174,7 @@ export default function CreateProductModal({
                 Chọn loại hàng
               </option>
 
-              {productTypes.map((type) => (
+              {productTypes.map((type: ProductType) => (
                 <option
                   key={type.id}
                   value={type.code}
@@ -192,17 +185,18 @@ export default function CreateProductModal({
             </select>
 
             {selectedProductType && (
-            <div className="mt-2 text-sm text-gray-600">
-              KL cho phép: {" "}
-              <span className="text-blue-600">
-                {selectedProductType.weightMin}kg
-              </span>
-              {" "}-{" "}
-              <span className=" text-blue-600">
-                {selectedProductType.weightMax}kg
-              </span>
-            </div>
-          )}
+              <div className="mt-2 text-sm text-gray-600">
+                KL cho phép:
+                <span className="text-blue-600">
+                  {" "}
+                  {selectedProductType.weightMin}kg
+                </span>
+                {" - "}
+                <span className="text-blue-600">
+                  {selectedProductType.weightMax}kg
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -217,9 +211,7 @@ export default function CreateProductModal({
 
           <button
             disabled={isPending}
-            onClick={
-              handleCreate
-            }
+            onClick={handleCreate}
             className="h-12 rounded-lg bg-red-500 px-5 text-white transition hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isPending

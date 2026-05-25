@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -44,16 +43,9 @@ export default function Header() {
     }
   };
 
-  if (!mounted) {
-    return (
-      <header className="w-full border-b bg-white shadow-sm h-[64px]" />
-    );
-  }
-
   return (
     <header className="w-full border-b bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
-
         {/* LOGO */}
         <div className="mb-3 flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600 text-sm font-bold text-white shadow-sm">
@@ -94,7 +86,6 @@ export default function Header() {
 
         {/* RIGHT */}
         <div className="flex items-center gap-4">
-
           {/* CREATE ORDER */}
           <Link
             href={isLoggedIn ? "/create-shipment" : "/login"}
@@ -104,7 +95,6 @@ export default function Header() {
 
           {isLoggedIn ? (
             <div className="flex items-center gap-4">
-
               {/* USER INFO */}
               <Link
                 href="/profile"

@@ -2,6 +2,7 @@
 
 export type ServiceType = "EXPRESS" | "FAST" | "SUPER";
 export type PaymentType = "SENDER" | "RECEIVER";
+export type PickupType = "POST_OFFICE_DROPOFF" | "HOME_PICKUP";
 export type ShipmentStatus = | ""
   | "CREATED"
   | "RECEIVED"

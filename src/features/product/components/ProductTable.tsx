@@ -1,6 +1,6 @@
 "use client";
 
-import type { Product } from "../../types/product.type";
+import { Product } from "../types/product.type";
 import EmptyProduct from "./EmptyProduct";
 
 type Props = {

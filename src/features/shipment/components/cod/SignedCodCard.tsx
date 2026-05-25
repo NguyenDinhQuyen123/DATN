@@ -6,13 +6,8 @@ import {
   useShipments,
   useMyCashFlow,
 } from "@/src/features/shipment/hooks/useShipment";
+import { Shipment } from "../../types/shipment.type";
 
-type Shipment = {
-  id: string;
-  status: string;
-  totalFee: number;
-  shippingFee: number;
-};
 
 export default function SignedCodCard() {
   // gọi đồng thời 2 hook

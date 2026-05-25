@@ -3,13 +3,7 @@
 import { Info } from "lucide-react";
 
 import { useShipments } from "@/src/features/shipment/hooks/useShipment";
-
-type Shipment = {
-  id: string;
-  status: string;
-  totalFee: number;
-  shippingFee: number;
-};
+import { Shipment } from "../../types/shipment.type";
 
 export default function TransitMoneyCard() {
   const { data, isLoading } = useShipments();

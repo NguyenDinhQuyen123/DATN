@@ -18,19 +18,21 @@ export default function ProfileHeader({ profile }: ProfileHeaderProps) {
 
   const updateProfile = useUpdateProfile();
 
-  const handleSave = (data: EditProfile) => {
-    updateProfile.mutate(
-      {
-        id: profile.id,
-        data,
+ const handleSave = (data: EditProfile) => {
+  if (!profile.id) return;
+
+  updateProfile.mutate(
+    {
+      id: profile.id,
+      data,
+    },
+    {
+      onSuccess: () => {
+        setOpenEdit(false);
       },
-      {
-        onSuccess: () => {
-          setOpenEdit(false);
-        },
-      }
-    );
-  };
+    }
+  );
+};
 
 
   return (

@@ -119,8 +119,8 @@ export default function CreateShipmentPage() {
       heightCm: packageData!.heightCm,
       declaredValue: declareData.declaredValue || 0,
 
-      senderLatitude: pickupPostOffice!.latitude,
-      senderLongitude: pickupPostOffice!.longitude,
+      senderLatitude: pickupPostOffice!.latitude ?? 0,
+      senderLongitude: pickupPostOffice!.longitude ?? 0,
       receiverLatitude: receiverSenderData!.receiverLatitude,
       receiverLongitude: receiverSenderData!.receiverLongitude,
 
@@ -185,8 +185,8 @@ export default function CreateShipmentPage() {
 
       senderRegionProvince: pickupRegion.province || null,
       senderRegionWard: pickupRegion.ward || null,
-      senderLongitude: pickupPostOffice!.longitude,
-      senderLatitude: pickupPostOffice!.latitude,
+      senderLongitude: pickupPostOffice!.longitude || 0,
+      senderLatitude: pickupPostOffice!.latitude || 0,
 
       receiverName: receiverSenderData!.receiverName,
       receiverPhone: receiverSenderData!.receiverPhone,

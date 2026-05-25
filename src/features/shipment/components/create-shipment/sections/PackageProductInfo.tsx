@@ -4,18 +4,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Check, ChevronDown, ImagePlus, Plus, X } from "lucide-react";
 import { useProducts } from "@/src/features/product/hooks/useProduct";
-
 import type { Product } from "@/src/features/product/types/product.type";
 import { PackageForm } from "../../../types/shipment.type";
-import { useProductTypes } from "@/src/features/admin-product-types/hooks/useProductType";
 import { ProductType } from "@/src/features/admin-product-types/types/productType.type";
+import { useProductType } from "../../../hooks/useProductType";
 
 type Props = {
   onChange?: (data: PackageForm) => void;
 };
 
 export default function PackageProductInfo({ onChange }: Props) {
-  const { data: productTypeRes } = useProductTypes();
+  
+    const { useGetAll } = useProductType();
+
+  const { data: productTypeRes } = useGetAll();
   const { data: productRes } = useProducts();
 
   const productTypes: ProductType[] = useMemo(

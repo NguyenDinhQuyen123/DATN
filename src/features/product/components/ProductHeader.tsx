@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Search } from "lucide-react";
 import CreateProductModal from "./CreateProductModal";
-import {  ProductTypeOption } from "../../types/product.type";
+import { ProductTypeOption } from "../types/product.type";
 
 
 type Props = {

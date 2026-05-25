@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Package,
   Truck,
@@ -66,7 +68,7 @@ export default function TrackingStatusCard({
         <InfoCard
           icon={<Wallet size={22} />}
           title="Tổng phí"
-          value={shipment.totalFee}
+          value={shipment.totalFee ?? 0}
           sub="Thanh toán vận chuyển"
         />
       </div>

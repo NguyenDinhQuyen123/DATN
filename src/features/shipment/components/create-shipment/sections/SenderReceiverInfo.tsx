@@ -231,13 +231,13 @@ export default function SenderReceiverInfo({
         </div>
 
         {/* SUGGESTIONS */}
-        {showSuggestions && !!locations?.data?.results?.length && (
+        {showSuggestions && !!locations?.data?.data?.results.length && (
           <div
             className="absolute z-50 bg-white border border-gray-200 rounded-2xl w-full mt-2 overflow-hidden shadow-2xl"
             onMouseLeave={() => setShowSuggestions(false)}
           >
             <div className="max-h-72 overflow-y-auto">
-              {locations.data.results
+              {locations.data.data.results
                 .slice(0, 5)
                 .map((item: LocationItem) => (
                   <button

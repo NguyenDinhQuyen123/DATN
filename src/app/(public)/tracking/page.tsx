@@ -1,5 +1,14 @@
-import TrackingHomePage from "../../../features/tracking/page/TrackingHomePage";
+"use client";
 
-export default function Page() {
-  return <TrackingHomePage />;
+import TrackingHomePage from "@/src/features/tracking/page/TrackingHomePage";
+import { Suspense } from "react";
+
+export const dynamic = "force-dynamic";
+
+export default function TrackingPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <TrackingHomePage />
+    </Suspense>
+  );
 }

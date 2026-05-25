@@ -3,12 +3,13 @@
 
 import { useMemo, useState } from "react";
 
-import ProductHeader from "@/src/features/product/components/main/ProductHeader";
-import ProductPagination from "@/src/features/product/components/main/ProductPagination";
-import ProductTable from "@/src/features/product/components/main/ProductTable";
+
 
 import { useProducts } from "@/src/features/product/hooks/useProduct";
-import { useProductTypes } from "../../admin-product-types/hooks/useProductType";
+import { useProductType } from "../hooks/useProductType";
+import ProductHeader from "../components/ProductHeader";
+import ProductTable from "../components/ProductTable";
+import ProductPagination from "../components/ProductPagination";
 
 export default function ProductsPage() {
 
@@ -24,8 +25,9 @@ export default function ProductsPage() {
 
   const {data,isLoading, isError,error,} = useProducts(queryParams);
  
+  const { useGetAll } = useProductType();
 
-  const {data: productTypeData } = useProductTypes({ page: 1, pageSize: 100,});
+  const {data: productTypeData } = useGetAll({ page: 1, pageSize: 100,});
 
   const products = Array.isArray(data?.data)
   ? data.data
@@ -64,8 +66,8 @@ export default function ProductsPage() {
         productTypeCode={
           productTypeCode
         }
-        productTypes={
-          productTypeData?.data || []
+       productTypes={
+          productTypeData?.data?.data || []
         }
         onSearchChange={(value) => {
           setSearch(value);

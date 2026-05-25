@@ -50,7 +50,7 @@ export default function EditProfileModal({
   useEffect(() => {
     if (open && profile) {
       setForm({
-        id: profile.id,
+        id: profile.id || "",
         storeName: profile.storeName,
         address: profile.address,
         customerRegionProvince: profile.customerRegionProvince,
