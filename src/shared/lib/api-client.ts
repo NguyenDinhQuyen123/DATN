@@ -46,39 +46,55 @@ interface ApiClient extends AxiosInstance {
   ): Promise<R>;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Cookie helpers
-// ─────────────────────────────────────────────────────────────────────────────
+// ── Token Storage (localStorage — survives page refresh) ──────────────────
 
-function getCookie(name: string): string | null {
-  if (typeof document === 'undefined') return null;
+const LS_KEYS = {
+  ACCESS_TOKEN: 'wms_access_token',
+  REFRESH_TOKEN: 'wms_refresh_token',
+} as const;
 
-  const match = document.cookie.match(
-    new RegExp(`(^| )${name}=([^;]+)`),
-  );
+export const AuthTokenStore = {
+  get accessToken(): string | null {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem(LS_KEYS.ACCESS_TOKEN);
+  },
 
-  return match?.[2] ?? null;
-}
+  get refreshToken(): string | null {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem(LS_KEYS.REFRESH_TOKEN);
+  },
 
-function setCookie(
-  name: string,
-  value: string,
-  days = 7,
-): void {
-  if (typeof document === 'undefined') return;
+  setTokens(tokens: { accessToken: string; refreshToken: string }): void {
+    if (typeof window === 'undefined') return;
+    localStorage.setItem(LS_KEYS.ACCESS_TOKEN, tokens.accessToken);
+    localStorage.setItem(LS_KEYS.REFRESH_TOKEN, tokens.refreshToken);
+  },
 
-  document.cookie = `${name}=${value}; path=/; max-age=${
-    days * 24 * 60 * 60
-  }; SameSite=Lax`;
-}
+  clear(): void {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(LS_KEYS.ACCESS_TOKEN);
+    localStorage.removeItem(LS_KEYS.REFRESH_TOKEN);
+  },
 
-function removeCookie(name: string): void {
-  if (typeof document === 'undefined') return;
+  clearAll(): void {
+    if (typeof window === 'undefined') return;
 
-  document.cookie = `${name}=; path=/; max-age=0`;
-}
+    // Clear localStorage
+    this.clear();
 
-// ─────────────────────────────────────────────────────────────────────────────
+    // Clear all auth cookies
+    document.cookie = 'access_token=; path=/; max-age=0';
+    document.cookie = 'refresh_token=; path=/; max-age=0';
+    document.cookie = 'is_authenticated=; path=/; max-age=0';
+    document.cookie = 'ui_role=; path=/; max-age=0';
+  },
+
+  get isAuthenticated(): boolean {
+    return this.accessToken != null;
+  },
+};
+
+// ── Axios Instance ──────────────────────────────────────────────────────
 
 function createApiClient(): ApiClient {
   const client = axios.create({
@@ -149,13 +165,21 @@ function createApiClient(): ApiClient {
     });
   }
 
-  function subscribe(cb: (token: string) => void) {
-    subscribers.push(cb);
-  }
+  function redirectToLogin(): void {
+    AuthTokenStore.clear();
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // RESPONSE INTERCEPTOR
-  // ─────────────────────────────────────────────────────────────────────────
+    // Clear cookies
+    if (typeof document !== 'undefined') {
+      document.cookie = 'access_token=; path=/; max-age=0';
+      document.cookie = 'refresh_token=; path=/; max-age=0';
+      document.cookie = 'is_authenticated=; path=/; max-age=0';
+      document.cookie = 'ui_role=; path=/; max-age=0';
+    }
+
+    if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+      window.location.href = '/login';
+    }
+  }
 
   client.interceptors.response.use(
     (response) => response.data,
@@ -201,11 +225,14 @@ function createApiClient(): ApiClient {
           { refreshToken },
         );
 
-        const { accessToken, refreshToken: newRefreshToken } =
-          res.data.data;
+        const { accessToken, refreshToken: newRefreshToken } = res.data;
+        AuthTokenStore.setTokens({ accessToken, refreshToken: newRefreshToken });
 
-        setCookie('access_token', accessToken);
-        setCookie('refresh_token', newRefreshToken);
+        // Update cookies so proxy middleware can see the new tokens
+        if (typeof document !== 'undefined') {
+          document.cookie = `access_token=${accessToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
+          document.cookie = `refresh_token=${newRefreshToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
+        }
 
         // Notify all queued requests
         refreshSucceeded = true;

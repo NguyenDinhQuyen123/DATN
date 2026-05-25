@@ -151,43 +151,67 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const [state, setState] = useState(initAuthState);
+  const [state, setState] = useState(() => {
+    // If on login/register page, start with unauthenticated state
+    if (typeof window !== 'undefined' &&
+        (window.location.pathname === '/login' || window.location.pathname === '/register')) {
+      AuthTokenStore.clear();
+      setAuthCookie(false);
+      console.log('[AuthProvider] Init: Auth page detected, clearing tokens');
+      return { user: null, isAuthenticated: false, isLoading: false };
+    }
+
+    // Otherwise start with loading state, will restore in useEffect
+    console.log('[AuthProvider] Init: Not auth page, will restore from localStorage');
+    return {
+      user: null as AuthUser | null,
+      isAuthenticated: false,
+      isLoading: true,
+    };
+  });
+
   const { user, isAuthenticated, isLoading } = state;
 
-  // ─────────────────────────────
-  // TIMER REF
-  // ─────────────────────────────
+  console.log('[AuthProvider] Render:', { isAuthenticated, isLoading, pathname: typeof window !== 'undefined' ? window.location.pathname : 'SSR' });
 
-  const logoutTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  // ─────────────────────────────
-  // LOGOUT (must be above useEffect)
-  // ─────────────────────────────
-
-  const logout = useCallback(async (): Promise<void> => {
-    if (logoutTimerRef.current) {
-      clearTimeout(logoutTimerRef.current);
-      logoutTimerRef.current = null;
+  // Restore auth state from localStorage after hydration
+  useEffect(() => {
+    // Skip if already handled in initial state (login/register pages)
+    if (typeof window !== 'undefined' &&
+        (window.location.pathname === '/login' || window.location.pathname === '/register')) {
+      return;
     }
 
-    const refreshToken = getCookie('refresh_token');
+    if (AuthTokenStore.isAuthenticated) {
+      const token = AuthTokenStore.accessToken!;
+      const payload = decodeJwt(token);
 
-    if (refreshToken) {
-      try {
-        await apiClient.post('/auth/logout', { refreshToken });
-      } catch {}
+      if (payload) {
+        const exp = payload.exp as number;
+        if (exp * 1000 > Date.now()) {
+          setState({
+            user: buildUser(payload),
+            isAuthenticated: true,
+            isLoading: false,
+          });
+          return;
+        }
+      }
     }
 
-    removeCookie('access_token');
-    removeCookie('refresh_token');
-    removeCookie('ui_role');
-    setAuthCookie(false);
+    setState({ user: null, isAuthenticated: false, isLoading: false });
+  }, []);
 
-    localStorage.clear();
-    sessionStorage.clear();
+  const login = useCallback(async (email: string, password: string): Promise<void> => {
+    const res = await apiClient.post<
+      ApiResponse<{ accessToken: string; refreshToken: string; user: BaseUserDto }>
+    >('/auth/login-by-email', { email, password });
 
-    queryClient.removeQueries({ queryKey: ['profile'] });
+    const { accessToken, refreshToken, user: userData } = res.data;
+    AuthTokenStore.setTokens({ accessToken, refreshToken });
+    setAuthCookie(true);
 
+    const payload = decodeJwt(accessToken);
     setState({
       user: null,
       isAuthenticated: false,

@@ -15,7 +15,9 @@ import { useAuth } from '@/src/shared/hooks/use-auth';
 // ── Context ─────────────────────────────────────────────────────────────
 
 interface SignalRContextValue {
-  connection: HubConnection | null;
+  /** Get the active hub connection, or null if not connected. */
+  getConnection: () => HubConnection | null;
+  /** Whether the connection is currently active. */
   isConnected: boolean;
 }
 
@@ -35,8 +37,8 @@ export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
   const [isConnected, setIsConnected] = useState(false);
   const [connection, setConnection] = useState<HubConnection | null>(null);
   const connectionRef = useRef<HubConnection | null>(null);
-  // Tracks whether the component is still mounted before calling setState
-  const mountedRef = useRef(true);
+
+  const getConnection = useCallback(() => connectionRef.current, []);
 
   // ── Start connection ────────────────────────────────────────────────
 
@@ -126,19 +128,16 @@ export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
 
     if (isLoading) return;
 
-    // Defer so setState inside startConnection/stopConnection
-    // does not fire synchronously within the effect body
-    const timer = setTimeout(() => {
-      if (isAuthenticated) {
-        startConnection();
-      } else {
-        stopConnection();
-      }
-    }, 0);
+    if (isAuthenticated) {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      startConnection();
+    } else {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      stopConnection();
+    }
 
     return () => {
-      clearTimeout(timer);
-      mountedRef.current = false;
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       stopConnection();
     };
   }, [isAuthenticated, isLoading, startConnection, stopConnection]);
@@ -146,7 +145,7 @@ export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
   // ── Render ──────────────────────────────────────────────────────────
 
   const value: SignalRContextValue = {
-    connection,
+    getConnection,
     isConnected,
   };
 
