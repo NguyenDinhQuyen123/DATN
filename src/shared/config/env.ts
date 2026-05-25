@@ -16,5 +16,5 @@ export const env = {
     | 'production',
 
   /** Request timeout in milliseconds */
-  REQUEST_TIMEOUT_MS: Number(process.env.REQUEST_TIMEOUT_MS ?? 15_000),
+  REQUEST_TIMEOUT_MS: Number(process.env.REQUEST_TIMEOUT_MS ?? 30_000),
 } as const;
