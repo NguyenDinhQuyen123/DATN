@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
-import { Loader2, LogOut, UserCircle2, User } from "lucide-react";
+import { Loader2, LogOut, UserCircle2 } from "lucide-react";
 
-import { useAuth } from "@/src/shared/hooks/use-auth";
 import { useProfile } from "@/src/features/profile/hooks/useProfile";
+import { useAuth } from "@/src/shared/hooks/use-auth";
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -38,6 +38,7 @@ export default function Header() {
       console.error("Logout error:", err);
     } finally {
       setIsLoggingOut(false);
+      router.replace("/login");
       router.replace("/login");
     }
   };
