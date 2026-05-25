@@ -2,9 +2,9 @@ export type UserRole =
   | "SUPER_ADMIN"
   | "ADMIN"
   | "MANAGER"
-  | "CUSTOMER_SUPPORT"
-  | "SHIPPER"
-  | "CUSTOMER";
+  | "WAREHOUSE"
+  | "DELIVERY"
+  | "USER";
 
 export type UserStatus =
   | "ACTIVE"
