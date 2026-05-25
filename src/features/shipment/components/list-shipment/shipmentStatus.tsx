@@ -1,54 +1,23 @@
 "use client";
 
 import { useState } from "react";
-
 import { ShipmentStatus } from "../../types/shipment.type";
 
 type Props = {
   onChange?: (status: ShipmentStatus) => void;
   defaultValue?: ShipmentStatus;
-
-  counts: {
-    ALL: number;
-    CREATED: number;
-    RECEIVED: number;
-    IN_TRANSIT: number;
-    OUT_FOR_DELIVERY: number;
-    DELIVERED: number;
-    FAILED_DELIVERY: number;
-    RETURNED: number;
-  };
+  counts: Record<string, number>;
 };
 
 const TABS = [
   { label: "Tất cả", value: "", key: "ALL" },
   { label: "Đã tạo đơn", value: "CREATED", key: "CREATED" },
   { label: "Đã tiếp nhận", value: "RECEIVED", key: "RECEIVED" },
-  {
-    label: "Đang vận chuyển",
-    value: "IN_TRANSIT",
-    key: "IN_TRANSIT",
-  },
-  {
-    label: "Đang giao hàng",
-    value: "OUT_FOR_DELIVERY",
-    key: "OUT_FOR_DELIVERY",
-  },
-  {
-    label: "Giao thành công",
-    value: "DELIVERED",
-    key: "DELIVERED",
-  },
-  {
-    label: "Giao thất bại",
-    value: "FAILED_DELIVERY",
-    key: "FAILED_DELIVERY",
-  },
-  {
-    label: "Hoàn hàng",
-    value: "RETURNED",
-    key: "RETURNED",
-  },
+  { label: "Đang vận chuyển", value: "IN_TRANSIT", key: "IN_TRANSIT" },
+  { label: "Đang giao hàng", value: "OUT_FOR_DELIVERY", key: "OUT_FOR_DELIVERY" },
+  { label: "Giao thành công", value: "DELIVERED", key: "DELIVERED" },
+  { label: "Giao thất bại", value: "FAILED_DELIVERY", key: "FAILED_DELIVERY" },
+  { label: "Hoàn hàng", value: "RETURNED", key: "RETURNED" },
 ] as const;
 
 export default function ShipmentStatusTabs({
@@ -56,8 +25,7 @@ export default function ShipmentStatusTabs({
   defaultValue = "",
   counts,
 }: Props) {
-  const [active, setActive] =
-    useState<ShipmentStatus>(defaultValue);
+  const [active, setActive] = useState<ShipmentStatus>(defaultValue);
 
   const handleClick = (value: ShipmentStatus) => {
     setActive(value);
@@ -71,11 +39,10 @@ export default function ShipmentStatusTabs({
 
         return (
           <button
-            key={tab.value}
+            key={tab.key}
             onClick={() => handleClick(tab.value)}
             className={`
-              whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition
-              flex items-center gap-2
+              flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition
               ${
                 isActive
                   ? "bg-red-500 text-white shadow"
@@ -92,7 +59,7 @@ export default function ShipmentStatusTabs({
                   : "bg-white text-gray-700"
               }`}
             >
-              {counts[tab.key]}
+              {counts[tab.key] ?? 0}
             </span>
           </button>
         );

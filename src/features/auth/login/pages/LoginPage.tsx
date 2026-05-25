@@ -35,7 +35,7 @@ export default function LoginPage() {
       <div className="absolute inset-0 bg-black/10" />
 
       <div className="absolute top-6 left-10 text-red-500 text-2xl font-bold z-10">
-        Hệ thống vận đơn
+        WMS
       </div>
 
       <div className="absolute inset-0 flex items-center justify-end z-10">
@@ -44,9 +44,9 @@ export default function LoginPage() {
             onSubmit={handleLogin}
             loading={loading}
             error={error}
-            onGoRegister={() => router.push("/auth/register")}
             selectedRole={selectedRole}
             onRoleChange={setSelectedRole}
+            onGoRegister={() => router.push("/register")}
           />
         </div>
       </div>

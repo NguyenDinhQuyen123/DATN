@@ -1,12 +1,5 @@
 'use client';
 
-// ============================================================================
-// SignalRProvider — manages SignalR hub connection lifecycle.
-//
-// Creates a connection when the user is authenticated, automatically
-// reconnects on disconnection, and cleans up on unmount.
-// ============================================================================
-
 import {
   createContext,
   useCallback,
@@ -22,9 +15,7 @@ import { useAuth } from '@/src/shared/hooks/use-auth';
 // ── Context ─────────────────────────────────────────────────────────────
 
 interface SignalRContextValue {
-  /** The active hub connection, or null if not connected. */
   connection: HubConnection | null;
-  /** Whether the connection is currently active. */
   isConnected: boolean;
 }
 
@@ -35,7 +26,6 @@ export const SignalRContext = createContext<SignalRContextValue | undefined>(
 // ── Provider ────────────────────────────────────────────────────────────
 
 interface SignalRProviderProps {
-  /** The hub name to connect to (e.g., 'wms'). */
   hubName: string;
   children: React.ReactNode;
 }
@@ -43,17 +33,18 @@ interface SignalRProviderProps {
 export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
   const { isAuthenticated, isLoading } = useAuth();
   const [isConnected, setIsConnected] = useState(false);
+  const [connection, setConnection] = useState<HubConnection | null>(null);
   const connectionRef = useRef<HubConnection | null>(null);
+  // Tracks whether the component is still mounted before calling setState
+  const mountedRef = useRef(true);
 
   // ── Start connection ────────────────────────────────────────────────
 
   const startConnection = useCallback(async () => {
-    // Don't create a new connection if one already exists
     if (connectionRef.current) {
       if (connectionRef.current.state === HubConnectionState.Connected) {
         return;
       }
-      // Stop existing connection before creating new one
       try {
         await connectionRef.current.stop();
       } catch {
@@ -61,41 +52,53 @@ export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
       }
     }
 
-    const connection = createHubConnection(hubName);
+    const conn = createHubConnection(hubName);
 
-    // Connection lifecycle events
-    connection.onreconnecting(() => {
+    conn.onreconnecting(() => {
+      if (!mountedRef.current) return;
       setIsConnected(false);
       if (process.env.NEXT_PUBLIC_APP_ENV === 'development') {
         console.log(`[SignalR] Reconnecting to ${hubName}...`);
       }
     });
 
-    connection.onreconnected(() => {
+    conn.onreconnected(() => {
+      if (!mountedRef.current) return;
       setIsConnected(true);
       if (process.env.NEXT_PUBLIC_APP_ENV === 'development') {
         console.log(`[SignalR] Reconnected to ${hubName}`);
       }
     });
 
-    connection.onclose(() => {
+    conn.onclose(() => {
+      if (!mountedRef.current) return;
       setIsConnected(false);
+      setConnection(null);
+      connectionRef.current = null;
       if (process.env.NEXT_PUBLIC_APP_ENV === 'development') {
         console.log(`[SignalR] Disconnected from ${hubName}`);
       }
     });
 
     try {
-      await connection.start();
-      connectionRef.current = connection;
+      await conn.start();
+      // Don't update state if component unmounted while awaiting
+      if (!mountedRef.current) {
+        await conn.stop();
+        return;
+      }
+      connectionRef.current = conn;
+      setConnection(conn);
       setIsConnected(true);
 
       if (process.env.NEXT_PUBLIC_APP_ENV === 'development') {
         console.log(`[SignalR] Connected to ${hubName}`);
       }
     } catch (error) {
+      if (!mountedRef.current) return;
       console.error(`[SignalR] Failed to connect to ${hubName}:`, error);
       connectionRef.current = null;
+      setConnection(null);
       setIsConnected(false);
     }
   }, [hubName]);
@@ -110,6 +113,8 @@ export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
         // Ignore stop errors
       }
       connectionRef.current = null;
+      if (!mountedRef.current) return;
+      setConnection(null);
       setIsConnected(false);
     }
   }, []);
@@ -117,15 +122,23 @@ export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
   // ── Manage connection based on auth state ───────────────────────────
 
   useEffect(() => {
+    mountedRef.current = true;
+
     if (isLoading) return;
 
-    if (isAuthenticated) {
-      startConnection();
-    } else {
-      stopConnection();
-    }
+    // Defer so setState inside startConnection/stopConnection
+    // does not fire synchronously within the effect body
+    const timer = setTimeout(() => {
+      if (isAuthenticated) {
+        startConnection();
+      } else {
+        stopConnection();
+      }
+    }, 0);
 
     return () => {
+      clearTimeout(timer);
+      mountedRef.current = false;
       stopConnection();
     };
   }, [isAuthenticated, isLoading, startConnection, stopConnection]);
@@ -133,7 +146,7 @@ export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
   // ── Render ──────────────────────────────────────────────────────────
 
   const value: SignalRContextValue = {
-    connection: connectionRef.current,
+    connection,
     isConnected,
   };
 

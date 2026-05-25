@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useRegion } from "@/src/features/region/hooks/useRegion";
 import type { RegisterRequest } from "../types/register.type";
+import AddressAutocomplete from "./AddressAutocomplete";
 
 type ApiError = {
   response?: { data?: { error?: string } };
@@ -25,6 +26,8 @@ type FormState = {
   wardName: string;
   addressDetail: string;
   agree: boolean;
+  lat: number | null;
+  lng: number | null;
 };
 
 const initialForm: FormState = {
@@ -42,6 +45,8 @@ const initialForm: FormState = {
   wardName: "",
   addressDetail: "",
   agree: false,
+  lat: null,
+  lng: null,
 };
 
 type Props = {
@@ -101,6 +106,8 @@ export default function RegisterForm({ onSubmit, loading, error, success }: Prop
     address: form.addressDetail.trim(),
     customerRegionProvince: form.provinceName,
     customerRegionWard: form.wardName,
+    latitude: form.lat || 0,
+    longitude: form.lng || 0,
   });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -245,13 +252,7 @@ export default function RegisterForm({ onSubmit, loading, error, success }: Prop
           </div>
         </div>
 
-        {/* ADDRESS */}
-        <input
-          className="input w-full mt-6"
-          placeholder="Địa chỉ chi tiết *"
-          value={form.addressDetail}
-          onChange={(e) => updateForm({ addressDetail: e.target.value })}
-        />
+     
 
         {/* LOCATION */}
         <div className="grid grid-cols-2 gap-6 mt-6">
@@ -293,6 +294,16 @@ export default function RegisterForm({ onSubmit, loading, error, success }: Prop
             ))}
           </select>
         </div>
+        <AddressAutocomplete
+          value={form.addressDetail}
+          provinceName={form.provinceName}
+          wardName={form.wardName}
+          className="input w-full mt-6"
+          onChange={(text) => updateForm({ addressDetail: text, lat: null, lng: null })}
+          onSelect={({ label, lat, lng }) =>
+            updateForm({ addressDetail: label, lat, lng })
+          }
+        />
 
         {/* POLICY */}
         <div className="mt-6 flex items-center gap-2">

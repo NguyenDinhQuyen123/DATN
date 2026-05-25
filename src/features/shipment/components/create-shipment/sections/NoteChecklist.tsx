@@ -20,7 +20,6 @@ const OPTIONS = [
 ];
 
 export default function NoteChecklist({ value = "", onChange }: Props) {
-  // ✔ FIX PARSE (KHÔNG DÙNG "; " CỨNG)
   const parsed = useMemo(() => {
     const arr = value
       ? value.split(";").map((i) => i.trim()).filter(Boolean)

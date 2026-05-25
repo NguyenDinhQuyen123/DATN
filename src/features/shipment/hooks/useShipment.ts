@@ -1,189 +1,127 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { shipmentService } from "../services/shipment.service";
 
 import type {
   AssignShipmentRequest,
+  CreateCheckoutReview,
   CreateShipmentRequest,
-  PaginationResponse,
-  Shipment,
   ShipmentSearchRequest,
-  TrackingLog,
   UpdateShipmentStatusRequest,
 } from "../types/shipment.type";
+import { CashFlowResarchRequest } from "../types/cashFlow.type";
 
-export const useShipment = () => {
-  const [loadingMap, setLoadingMap] = useState<
-    Record<string, boolean>
-  >({});
+// GET ALL
+export const useShipments = (params?: ShipmentSearchRequest) =>
+  useQuery({
+    queryKey: ["shipments", params],
+    queryFn: () => shipmentService.getAllShipments(params),
+  });
 
-  const [error, setError] = useState<string | null>(
-    null
-  );
+// GET MY SHIPMENTS
+export const useMyShipments = (params?: ShipmentSearchRequest) =>
+  useQuery({
+    queryKey: ["shipments-my", params],
+    queryFn: () => shipmentService.getMyShipments(params),
+  });
 
-  // ====================================================
-  // LOADING
-  // ====================================================
+// TRACK
+export const useTrackShipment = (code?: string) =>
+  useQuery({
+    queryKey: ["shipment-track", code],
+    queryFn: () => shipmentService.trackShipment(code!),
+    enabled: !!code,
+  });
 
-  const setLoading = useCallback(
-    (key: string, value: boolean) => {
-      setLoadingMap((prev) => ({
-        ...prev,
-        [key]: value,
-      }));
+// TRACKING HISTORY
+export const useTrackingHistory = (shipmentId?: string) =>
+  useQuery({
+    queryKey: ["shipment-tracking", shipmentId],
+    queryFn: () => shipmentService.getTrackingHistory(shipmentId!),
+    enabled: !!shipmentId,
+  });
+
+// CREATE
+export const useCreateShipment = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: CreateShipmentRequest) =>
+      shipmentService.createShipment(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["shipments"] });
     },
-    []
-  );
+  });
+};
+// Checkout Review
+export const useCheckoutReview = (
+  data: CreateCheckoutReview | null
+) => {
+  return useQuery({
+    queryKey: ["checkout-review", data],
+    queryFn: () => shipmentService.checkoutReview(data!),
 
-  const isLoading = useCallback(
-    (key: string) => {
-      return loadingMap[key] ?? false;
+    enabled: !!data, 
+
+    staleTime: 0,
+    gcTime: 0,
+
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+};
+
+// UPDATE STATUS
+export const useUpdateShipmentStatus = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateShipmentStatusRequest }) =>
+      shipmentService.updateStatus(id, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["shipments"] });
+      queryClient.invalidateQueries({ queryKey: ["shipment-track", variables.id] });
     },
-    [loadingMap]
-  );
+  });
+};
 
-  // ====================================================
-  // ERROR
-  // ====================================================
+// ASSIGN
+export const useAssignShipment = () => {
+  const queryClient = useQueryClient();
 
-  const getErrorMessage = (
-    err: unknown
-  ): string => {
-    if (err instanceof Error) {
-      return err.message;
-    }
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: AssignShipmentRequest }) =>
+      shipmentService.assignShipment(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["shipments"] });
+    },
+  });
+};
 
-    return "Something went wrong";
-  };
+// UNASSIGN
+export const useUnassignShipment = () => {
+  const queryClient = useQueryClient();
 
-
-
-  const request = async <T,>(
-    key: string,
-    fn: () => Promise<T>
-  ): Promise<T> => {
-    try {
-      setLoading(key, true);
-
-      setError(null);
-
-      return await fn();
-    } catch (err: unknown) {
-      const message = getErrorMessage(err);
-
-      setError(message);
-
-      throw err;
-    } finally {
-      setLoading(key, false);
-    }
-  };
-
-  // CREATE SHIPMENT
-
-  const createShipment = async (
-    data: CreateShipmentRequest
-  ): Promise<Shipment> => {
-    return request("createShipment", () =>
-      shipmentService.createShipment(data)
-    );
-  };
-
-  // TRACK SHIPMENT
-
-  const trackShipment = async (
-    code: string
-  ): Promise<Shipment> => {
-    return request("trackShipment", () =>
-      shipmentService.trackShipment(code)
-    );
-  };
-
-  // GET ALL SHIPMENTS
-
-  const getAllShipments = async (
-    params?: ShipmentSearchRequest
-  ): Promise<PaginationResponse<Shipment>> => {
-    return request("getAllShipments", () =>
-      shipmentService.getAllShipments(params)
-    );
-  };
-
-  // UPDATE STATUS
-
-  const updateStatus = async (
-    id: string,
-    data: UpdateShipmentStatusRequest
-  ) => {
-    return request("updateStatus", () =>
-      shipmentService.updateStatus(id, data)
-    );
-  };
-
-  // ASSIGN SHIPMENT
-
-  const assignShipment = async (
-    id: string,
-    data: AssignShipmentRequest
-  ) => {
-    return request("assignShipment", () =>
-      shipmentService.assignShipment(id, data)
-    );
-  };
-
-  // ====================================================
-  // UNASSIGN SHIPMENT
-  // ====================================================
-
-  const unassignShipment = async (
-    id: string
-  ) => {
-    return request("unassignShipment", () =>
-      shipmentService.unassignShipment(id)
-    );
-  };
-
-  // ====================================================
-  // MY SHIPMENTS
-  // ====================================================
-
-  const getMyShipments = async (
-    params?: ShipmentSearchRequest
-  ): Promise<PaginationResponse<Shipment>> => {
-    return request("getMyShipments", () =>
-      shipmentService.getMyShipments(params)
-    );
-  };
-
-  // TRACKING HISTORY
-
-  const getTrackingHistory = async (
-    shipmentId: string
-  ): Promise<TrackingLog[]> => {
-    return request("getTrackingHistory", () =>
-      shipmentService.getTrackingHistory(
-        shipmentId
-      )
-    );
-  };
-
-
-
-  return {
-    // state
-    error,
-    isLoading,
-
-    // actions
-    createShipment,
-    trackShipment,
-    getAllShipments,
-    updateStatus,
-    assignShipment,
-    unassignShipment,
-    getMyShipments,
-    getTrackingHistory,
-  };
+  return useMutation({
+    mutationFn: (id: string) => shipmentService.unassignShipment(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["shipments"] });
+    },
+  });
+};
+// Dòng tiền
+export const useMyCashFlow = (params?: CashFlowResarchRequest) => {
+  return useQuery({
+    queryKey: ["my-cash-flow", params],
+    queryFn: async () => {
+      const res = await shipmentService.getMyCashFlow(params);
+      return res.data; 
+    },
+  });
 };

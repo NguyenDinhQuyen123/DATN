@@ -24,27 +24,14 @@ export interface Product {
 
 }
 
-export interface Pagination {
-  currentPage: number;
-  pageSize: number;
 
-  totalCount: number;
-  totalPages: number;
 
-  hasNext: boolean;
-  hasPrevious: boolean;
-}
+export type ProductTypeOption = {
+  id: string;
+  code: string;
+  name: string;
+};
 
-export interface ProductListData {
-  pagination: Pagination;
-  data: Product[];
-
-  success: boolean;
-  message: string | null;
-  error: string | null;
-  timestamp: string;
-
-}
 
 export interface GetProductsParams {
   page?: number;
@@ -56,14 +43,19 @@ export interface GetProductsParams {
   productStatus?: string;
 }
 
+export type ProductForm = {
+  productCode: string;
+  productName: string;
+  weightKg: number;
+  productTypeCode: string;
+};
+
 export interface CreateProductRequest {
   productCode: string;
   productName: string;
 
   weightKg: number;
-
   productTypeCode: string;
-
   userId: string;
 }
 
@@ -80,12 +72,3 @@ export interface UpdateProductRequest {
   userId?: string;
 }
 
-export interface ApiResponse<T> {
-  success: boolean;
-  message?: string | null;
-  error?: string | null;
-
-  data: T;
-
-  timestamp?: string;
-}

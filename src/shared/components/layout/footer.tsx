@@ -1,91 +1,156 @@
-import Image from "next/image";
 import {
-  
   Phone,
   Mail,
   MapPin,
 } from "lucide-react";
-import { FaFacebook, FaInstagram, FaYoutube } from "react-icons/fa";
+
+import {
+  FaFacebook,
+  FaInstagram,
+  FaYoutube,
+} from "react-icons/fa";
+
 export default function Footer() {
   return (
-    <footer className="bg-[#e5e7eb] text-sm text-gray-800 pt-10 border-t">
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
-
+    <footer className="border-t bg-gray-100 pt-10 text-sm text-gray-700">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 md:grid-cols-3">
+        
         {/* LEFT */}
         <div>
-          <div className="flex items-center gap-2 mb-4">
-            <Image src="/logo.png" alt="logo" width={120} height={40} />
+          {/* LOGO */}
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600 text-base font-bold text-white shadow-sm">
+              W
+            </div>
+
+            <div>
+              <h1 className="text-2xl font-roboto font-bold tracking-wide text-red-700">
+                WMS
+              </h1>
+
+              <p className="text-xs text-gray-500">
+                Wallet Management System
+              </p>
+            </div>
           </div>
 
-          <h2 className="font-semibold text-base uppercase mb-2">
-            Công ty TNHH Một Thành Viên Chuyển Phát Nhanh Thuận Phong
+          <h2 className="mb-3 text-base font-semibold uppercase leading-6">
+            Đồ án tốt nghiệp - Hệ thống quản lý vận đơn 
           </h2>
 
-          <p className="text-gray-600">
-            Giấy CNĐKKD: 0313617136 - Ngày cấp: 13/01/2016, đăng ký thay đổi lần 13 ngày 18/08/2025
+          <p className="leading-6 text-gray-600">
+            Website hỗ trợ quản lý sản phẩm, vận đơn,
+            thanh toán COD và theo dõi dòng tiền vận
+            chuyển được xây dựng bằng{" "}
+            <span className="font-medium text-blue-600">
+              Next.js
+            </span>
+            ,{" "}
+            <span className="font-medium text-blue-600">
+              TypeScript
+            </span>{" "}
+            và{" "}
+            <span className="font-medium text-blue-600">
+              NestJS
+            </span>
+            .
           </p>
 
-          <p className="text-gray-600 mt-2">
-            Cơ quan cấp: Phòng Đăng ký kinh doanh - Sở KH & ĐT TP.HCM
+          <p className="mt-3 text-gray-600">
+            Hệ thống hỗ trợ thống kê doanh thu,
+            đối soát COD và quản lý thanh toán
+            đơn hàng theo thời gian thực.
           </p>
-
-          <div className="mt-4">
-            <Image src="/logo.png" alt="bct" width={120} height={50} />
-          </div>
         </div>
 
         {/* MIDDLE */}
         <div className="grid grid-cols-2 gap-6">
+          
+          {/* DỊCH VỤ */}
           <div>
-            <h3 className="font-semibold mb-3">Truy cập nhanh</h3>
+            <h3 className="mb-3 text-base font-semibold">
+              Dịch vụ
+            </h3>
+
             <ul className="space-y-2 text-gray-600">
-              <li>Trung tâm chăm sóc khách hàng</li>
-              <li>Liên hệ với chúng tôi</li>
-              <li>Chính sách khiếu nại</li>
-              <li>Điều khoản chung</li>
+              <li>Quản lý vận đơn thông minh</li>
+              <li>Theo dõi trạng thái giao hàng</li>
+              <li>Đối soát thanh toán COD</li>
+              <li>Thống kê doanh thu vận chuyển</li>
+              <li>Hỗ trợ quản lý dòng tiền</li>
             </ul>
           </div>
 
+          {/* GIẢI PHÁP */}
           <div>
-            <h3 className="font-semibold mb-3">Thông tin công ty</h3>
+            <h3 className="mb-3 text-base font-semibold">
+              Giải pháp
+            </h3>
+
             <ul className="space-y-2 text-gray-600">
-              <li>Câu chuyện thương hiệu</li>
-              <li>Tầm nhìn & giá trị cốt lõi</li>
-              <li>Lịch sử phát triển</li>
-              <li>Mạng lưới & quy mô</li>
-              <li>Blog</li>
+              <li>Tối ưu quy trình vận chuyển</li>
+              <li>Quản lý dữ liệu thời gian thực</li>
+              <li>Hệ thống dashboard trực quan</li>
+              <li>Báo cáo & phân tích dữ liệu</li>
+              <li>Nâng cao hiệu suất quản lý</li>
             </ul>
           </div>
         </div>
 
         {/* RIGHT */}
         <div>
-          <h3 className="font-semibold mb-3">Thông tin liên hệ</h3>
+          <h3 className="mb-3 text-base font-semibold">
+            Thông tin liên hệ
+          </h3>
 
-          <div className="space-y-3 text-gray-600">
-            <div className="flex items-center gap-2">
-              <Mail size={16} /> cskh@jtexpress.vn
+          <div className="space-y-4 text-gray-600">
+            <div className="flex items-center gap-3">
+              <Mail
+                size={18}
+                className="text-blue-600"
+              />
+
+              <span>
+                wms.support@gmail.com
+              </span>
             </div>
-            <div className="flex items-center gap-2">
-              <Phone size={16} /> 1900 1088
+
+            <div className="flex items-center gap-3">
+              <Phone
+                size={18}
+                className="text-blue-600"
+              />
+
+              <span>0123 456 789</span>
             </div>
-            <div className="flex items-start gap-2">
-              <MapPin size={16} />
-              10 Mai Chí Thọ, Phường An Khánh, TP. Hồ Chí Minh
+
+            <div className="flex items-start gap-3">
+              <MapPin
+                size={18}
+                className="mt-1 text-blue-600"
+              />
+
+              <span>
+                Đại học Đông Á - Đà Nẵng
+              </span>
             </div>
           </div>
 
-          <h3 className="font-semibold mt-6 mb-3">Tải ứng dụng</h3>
+          {/* SOCIAL */}
+          <div className="mt-6 flex gap-4 text-xl">
+            <FaFacebook className="cursor-pointer transition hover:text-blue-600" />
 
-          
+            <FaInstagram className="cursor-pointer transition hover:text-pink-500" />
+
+            <FaYoutube className="cursor-pointer transition hover:text-red-500" />
+          </div>
         </div>
       </div>
 
-      {/* SOCIAL */}
-      <div className="mt-10 border-t py-4 flex justify-center gap-4">
-        <FaFacebook className="cursor-pointer hover:text-blue-600" />
-        <FaInstagram className="cursor-pointer hover:text-pink-500" />
-        <FaYoutube className="cursor-pointer hover:text-red-500" />
+      {/* BOTTOM */}
+      <div className="mt-10 border-t border-gray-200 py-4 text-center text-xs text-gray-500">
+        © 2026 WMS - Wallet Management System.
+        All rights reserved.
       </div>
     </footer>
   );

@@ -1,7 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Search } from "lucide-react";
+
+import { shipmentData } from "../../shipment/data/shipment.data";
 
 const tabs = [
   "Tra cứu đơn hàng",
@@ -10,20 +13,44 @@ const tabs = [
 ];
 
 export default function TrackingSearch() {
+  const router = useRouter();
+
   const [activeTab, setActiveTab] = useState(0);
+  const [trackingCode, setTrackingCode] = useState("");
+
+  const handleSearch = () => {
+    if (!trackingCode.trim()) {
+      alert("Vui lòng nhập mã vận đơn");
+      return;
+    }
+
+    // tìm shipment theo trackingCode
+    const shipment = shipmentData.find(
+      (item) =>
+        item.trackingCode.toLowerCase() ===
+        trackingCode.trim().toLowerCase()
+    );
+
+    if (!shipment) {
+      alert("Không tìm thấy vận đơn");
+      return;
+    }
+
+    // chuyển trang
+    router.push(`/tracking/${shipment.trackingCode}`);
+  };
 
   return (
-    <div className="w-full flex justify-center -mt-16 z-20 relative">
-      
-      <div className="bg-white rounded-2xl shadow-lg w-[90%] max-w-5xl p-4">
+    <div className="relative z-20 -mt-16 flex w-full justify-center">
+      <div className="w-[90%] max-w-5xl rounded-2xl bg-white p-4 shadow-lg">
         
         {/* Tabs */}
-        <div className="flex gap-2 mb-4">
+        <div className="mb-4 flex gap-2">
           {tabs.map((tab, index) => (
             <button
               key={index}
               onClick={() => setActiveTab(index)}
-              className={`px-6 py-3 rounded-xl text-sm md:text-base transition ${
+              className={`rounded-xl px-6 py-3 text-sm transition md:text-base ${
                 activeTab === index
                   ? "bg-gray-100 font-semibold"
                   : "bg-gray-50 text-gray-500 hover:bg-gray-100"
@@ -34,21 +61,25 @@ export default function TrackingSearch() {
           ))}
         </div>
 
-        {/* Search box */}
-        <div className="flex items-center gap-3">
+        {/* Search */}
+        <div className="flex flex-col gap-3 md:flex-row">
           
-          {/* Input */}
-          <div className="flex items-center flex-1 border rounded-lg px-3 py-3">
-            <Search className="text-gray-400 mr-2" size={18} />
+          <div className="flex flex-1 items-center rounded-lg border px-3 py-3">
+            <Search className="mr-2 text-gray-400" size={18} />
+
             <input
               type="text"
-              placeholder="Nhập mã vận đơn của bạn (cách nhau bởi dấu phẩy), tối đa 10 vận đơn."
-              className="w-full outline-none text-sm md:text-base"
+              value={trackingCode}
+              onChange={(e) => setTrackingCode(e.target.value)}
+              placeholder="Nhập mã vận đơn..."
+              className="w-full text-sm outline-none md:text-base"
             />
           </div>
 
-          {/* Button */}
-          <button className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-medium transition">
+          <button
+            onClick={handleSearch}
+            className="rounded-lg bg-red-600 px-6 py-3 font-medium text-white transition hover:bg-red-700"
+          >
             Tìm kiếm
           </button>
         </div>

@@ -1,4 +1,3 @@
-
 export interface RegisterRequest {
   email: string;
   phone: string;
@@ -14,4 +13,6 @@ export interface RegisterRequest {
 
   customerRegionProvince: string;
   customerRegionWard: string;
+  latitude?: number;
+  longitude?: number;
 }
