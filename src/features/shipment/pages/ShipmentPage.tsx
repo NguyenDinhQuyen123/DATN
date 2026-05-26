@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import ShipmentTable from "@/src/features/shipment/components/list-shipment/shipmentTable";
 import ShipmentStatusTabs from "@/src/features/shipment/components/list-shipment/shipmentStatus";
 import ShipmentSearch from "@/src/features/shipment/components/list-shipment/shipmentSearchCode";
-import TrackingLog from "@/src/features/shipment/components/list-shipment/trackingLogShipment";
 import { ShipmentRealtimeUpdates } from "@/src/features/shipment/components/ShipmentRealtimeUpdates";
 
 import { shipmentService } from "@/src/features/shipment/services/shipment.service";
@@ -15,6 +14,7 @@ import type {
   ShipmentSearchRequest,
   ShipmentStatus,
 } from "@/src/features/shipment/types/shipment.type";
+import ShipmentTimeline from "../../admin-shipments/components/ShipmentTimeline";
 
 export default function ShipmentPage() {
   // =========================
@@ -73,14 +73,28 @@ export default function ShipmentPage() {
   // =========================
 
   const [counts, setCounts] = useState({
-    ALL: 0,
-    CREATED: 0,
-    RECEIVED: 0,
-    IN_TRANSIT: 0,
-    OUT_FOR_DELIVERY: 0,
-    DELIVERED: 0,
-    FAILED_DELIVERY: 0,
-    RETURNED: 0,
+  ALL: 0,
+
+  CREATED: 0,
+  COLLECTED: 0,
+
+  TRANSPORTING: 0,
+  ARRIVED: 0,
+
+  RECEIVED: 0,
+  IN_TRANSIT: 0,
+
+  OUT_FOR_DELIVERY: 0,
+  DELIVERED: 0,
+
+  FAILED_DELIVERY: 0,
+
+  RETURN_INITIATED: 0,
+  RETURNING: 0,
+  RETURN_COMPLETED: 0,
+
+  RETURNED: 0,
+  CANCELLED: 0,
   });
 
   // =========================
@@ -90,15 +104,22 @@ export default function ShipmentPage() {
   const loadCounts = async () => {
     try {
       const statuses: ShipmentStatus[] = [
-        "",
-        "CREATED",
-        "RECEIVED",
-        "IN_TRANSIT",
-        "OUT_FOR_DELIVERY",
-        "DELIVERED",
-        "FAILED_DELIVERY",
-        "RETURNED",
-      ];
+       "",
+      "CREATED",
+    "COLLECTED",
+      "TRANSPORTING",
+      "ARRIVED",
+      "RECEIVED",
+      "IN_TRANSIT",
+      "OUT_FOR_DELIVERY",
+      "DELIVERED",
+      "FAILED_DELIVERY",
+      "RETURN_INITIATED",
+      "RETURNING",
+      "RETURN_COMPLETED",
+      "RETURNED",
+      "CANCELLED"
+          ];
 
       const results = await Promise.all(
         statuses.map((s) =>
@@ -110,23 +131,30 @@ export default function ShipmentPage() {
         )
       );
 
-      setCounts({
-        ALL: results[0].pagination.totalCount,
-        CREATED:
-          results[1].pagination.totalCount,
-        RECEIVED:
-          results[2].pagination.totalCount,
-        IN_TRANSIT:
-          results[3].pagination.totalCount,
-        OUT_FOR_DELIVERY:
-          results[4].pagination.totalCount,
-        DELIVERED:
-          results[5].pagination.totalCount,
-        FAILED_DELIVERY:
-          results[6].pagination.totalCount,
-        RETURNED:
-          results[7].pagination.totalCount,
-      });
+     setCounts({
+  ALL: results[0].pagination.totalCount,
+
+  CREATED: results[1].pagination.totalCount,
+  COLLECTED: results[2].pagination.totalCount,
+
+  TRANSPORTING: results[3].pagination.totalCount,
+  ARRIVED: results[4].pagination.totalCount,
+
+  RECEIVED: results[5].pagination.totalCount,
+  IN_TRANSIT: results[6].pagination.totalCount,
+
+  OUT_FOR_DELIVERY: results[7].pagination.totalCount,
+  DELIVERED: results[8].pagination.totalCount,
+
+  FAILED_DELIVERY: results[9].pagination.totalCount,
+
+  RETURN_INITIATED: results[10].pagination.totalCount,
+  RETURNING: results[11].pagination.totalCount,
+  RETURN_COMPLETED: results[12].pagination.totalCount,
+
+  RETURNED: results[13].pagination.totalCount,
+  CANCELLED: results[14].pagination.totalCount,
+});
     } catch (err) {
       console.error(
         "Load shipment counts failed:",
@@ -326,8 +354,13 @@ export default function ShipmentPage() {
           </div>
 
           {/* TRACKING LOG */}
-          <TrackingLog
-            trackingCode={trackingCode}
+          <ShipmentTimeline
+            shipment={{
+              ...shipment,
+              storeShipmentCode:
+                shipment.storeShipmentCode ??
+                undefined,
+            }}
           />
         </div>
       ) : (

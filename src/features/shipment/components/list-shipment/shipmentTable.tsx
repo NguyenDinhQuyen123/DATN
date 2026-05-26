@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import Pagination from "@/src/shared/components/ui/pagination";
 import { useShipments } from "../../hooks/useShipment";
-import { useRouter } from "next/navigation";
 import type {
   Shipment,
   ShipmentStatus,
   ShipmentSearchRequest,
 } from "../../types/shipment.type";
+import { STATUS_MAP } from "../../constants/shipment-tabs";
 
 type Props = {
   status: ShipmentStatus;
@@ -21,7 +22,20 @@ type Props = {
 
 
 
+function StatusBadge({ status }: { status?: ShipmentStatus }) {
+  const cfg = status ? STATUS_MAP[status] : undefined;
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+        cfg?.className ?? "bg-gray-100 text-gray-600"
+      }`}
+    >
+      {cfg?.label ?? status ?? "-"}
+    </span>
+  );
+}
 
+/* ================= MAIN TABLE ================= */
 export default function ShipmentTable({
   page,
   onPageChange,
@@ -31,16 +45,19 @@ export default function ShipmentTable({
   onTotalChange,
 }: Props) {
   const pageSize = 20;
+  const router = useRouter();
 
-  const currentDate = useMemo(() => {
-    return new Intl.DateTimeFormat("vi-VN", {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    }).format(new Date());
-  }, []);
-const router = useRouter();
+  const currentDate = useMemo(
+    () =>
+      new Intl.DateTimeFormat("vi-VN", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }).format(new Date()),
+    []
+  );
+
   const params = useMemo(
     () => ({
       page,
@@ -66,7 +83,15 @@ const router = useRouter();
     return (
       <div className="flex h-64 items-center justify-center rounded-2xl border bg-white shadow-sm">
         <div className="flex flex-col items-center gap-2 text-gray-500">
-          <svg className="h-8 w-8 animate-spin text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <svg
+            className="h-8 w-8 animate-spin text-blue-500"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          </svg>
           <span className="text-sm font-medium">Đang tải dữ liệu...</span>
         </div>
       </div>
@@ -90,7 +115,9 @@ const router = useRouter();
           <div>
             <h2 className="text-lg font-bold text-gray-800">Danh sách vận đơn</h2>
             <p className="mt-1 text-sm text-gray-500">
-              Tổng số: <span className="font-semibold text-blue-600">{totalShipments}</span> đơn hàng
+              Tổng số:{" "}
+              <span className="font-semibold text-blue-600">{totalShipments}</span>{" "}
+              đơn hàng
             </p>
           </div>
           <div className="text-sm font-medium text-gray-500">{currentDate}</div>
@@ -116,9 +143,16 @@ const router = useRouter();
             <tbody className="divide-y divide-gray-100">
               {shipments.length === 0 ? (
                 <tr>
-                  <td className="px-4 py-12 text-center" colSpan={8}>
+                  <td className="px-4 py-12 text-center" colSpan={9}>
                     <div className="flex flex-col items-center justify-center text-gray-400">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="mb-2 h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="mb-2 h-10 w-10"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                      >
                         <path strokeLinecap="round" strokeLinejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                       </svg>
                       <span className="text-sm font-medium">Không tìm thấy vận đơn nào</span>
@@ -127,34 +161,51 @@ const router = useRouter();
                 </tr>
               ) : (
                 shipments.map((item, index) => (
-                  <tr key={item.id} className="transition-colors hover:bg-blue-50/50">
+                  <tr
+                    key={item.id}
+                    className="cursor-pointer transition-colors hover:bg-blue-50/50"
+                  >
                     {/* STT */}
                     <td className="px-4 py-3 font-medium text-gray-400">
                       {(page - 1) * pageSize + index + 1}
                     </td>
 
                     {/* MÃ VẬN ĐƠN */}
+                    <td className="px-4 py-3">
                     <span
-                      onClick={() => router.push(`/shipments/${item.id}`)}
                       className="font-bold text-blue-600 hover:underline cursor-pointer"
+                      onClick={() => router.push(`/shipments/${item.id}`)}
                     >
                       {item.trackingCode}
                     </span>
+                  </td>
+
                     {/* NGƯỜI GỬI */}
                     <td className="px-4 py-3">
-                      <div className="font-medium text-gray-800">{item.senderName || "Chưa cập nhật"}</div>
-                      <div className="text-xs text-gray-500">{item.senderPhone || "-"}</div>
+                      <div className="font-medium text-gray-800">
+                        {item.senderName || "Chưa cập nhật"}
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {item.senderPhone || "-"}
+                      </div>
                     </td>
 
                     {/* NGƯỜI NHẬN */}
                     <td className="px-4 py-3">
-                      <div className="font-medium text-gray-800">{item.receiverName || "Chưa cập nhật"}</div>
-                      <div className="text-xs text-gray-500">{item.receiverPhone || "-"}</div>
+                      <div className="font-medium text-gray-800">
+                        {item.receiverName || "Chưa cập nhật"}
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {item.receiverPhone || "-"}
+                      </div>
                     </td>
 
                     {/* HÀNG HÓA */}
                     <td className="px-4 py-3">
-                      <div className="line-clamp-1 max-w-[150px] font-medium text-gray-800" title={item.productName}>
+                      <div
+                        className="line-clamp-1 max-w-[150px] font-medium text-gray-800"
+                        title={item.productName}
+                      >
                         {item.productName || "Sản phẩm"}
                       </div>
                       <div className="text-xs text-gray-500">
@@ -172,8 +223,8 @@ const router = useRouter();
 
                     {/* TRẠNG THÁI */}
                     <td className="px-4 py-3">
-                      {item.status}                 
-                       </td>
+                      <StatusBadge status={item.status} />
+                    </td>
 
                     {/* NGÀY TẠO */}
                     <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
@@ -183,17 +234,14 @@ const router = useRouter();
                             month: "2-digit",
                             year: "numeric",
                             hour: "2-digit",
-                            minute: "2-digit"
+                            minute: "2-digit",
                           })
                         : "-"}
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="font-bold text-blue-600 hover:underline cursor-pointer">
-                        {item.notes}
-                      </span>
-                    </td>
-                       <td className="px-4 py-3">
-                      
+
+                    {/* GHI CHÚ */}
+                    <td className="px-4 py-3 text-sm text-gray-600">
+                      {item.notes || "-"}
                     </td>
                   </tr>
                 ))

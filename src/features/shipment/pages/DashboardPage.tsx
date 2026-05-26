@@ -7,6 +7,7 @@ import DashboardStats from "../components/dashboard/DashboardStats";
 import DashboardChart from "../components/dashboard/DashboardChart";
 
 import { shipmentData } from "../data/shipment.data";
+import OverviewCard from "../components/dashboard/TotalOverview";
 
 export default function DashboardPage() {
   const overview = useMemo(() => {
@@ -57,43 +58,7 @@ export default function DashboardPage() {
           <DashboardChart />
 
           {/* TOTAL OVERVIEW */}
-          <div className="grid grid-cols-1  gap-6">
-            <div className="rounded-2xl bg-white p-5 shadow-sm">
-              <h3 className="text-lg font-semibold mb-3">
-                Tổng quan nhanh
-              </h3>
-
-              <div className="space-y-3 text-sm text-gray-700">
-                <p>
-                  📦 Đang xử lý:{" "}
-                  <span className="font-bold text-orange-500">
-                    {overview.processing}
-                  </span>
-                </p>
-
-                <p>
-                  🚚 Đang vận chuyển:{" "}
-                  <span className="font-bold text-blue-500">
-                    {overview.shipping}
-                  </span>
-                </p>
-
-                <p>
-                  💙 Thành công:{" "}
-                  <span className="font-bold text-green-600">
-                    {overview.success}
-                  </span>
-                </p>
-
-                <p>
-                  ❌ Thất bại / hoàn:{" "}
-                  <span className="font-bold text-red-500">
-                    {overview.failed}
-                  </span>
-                </p>
-              </div>
-            </div>
-          </div>
+          <OverviewCard />
         </div>
       </div>
     </div>

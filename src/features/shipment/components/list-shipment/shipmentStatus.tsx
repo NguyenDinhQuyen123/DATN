@@ -8,17 +8,8 @@ type Props = {
   defaultValue?: ShipmentStatus;
   counts: Record<string, number>;
 };
+import { TABS } from "@/src/features/shipment/constants/shipment-tabs";
 
-const TABS = [
-  { label: "Tất cả", value: "", key: "ALL" },
-  { label: "Đã tạo đơn", value: "CREATED", key: "CREATED" },
-  { label: "Đã tiếp nhận", value: "RECEIVED", key: "RECEIVED" },
-  { label: "Đang vận chuyển", value: "IN_TRANSIT", key: "IN_TRANSIT" },
-  { label: "Đang giao hàng", value: "OUT_FOR_DELIVERY", key: "OUT_FOR_DELIVERY" },
-  { label: "Giao thành công", value: "DELIVERED", key: "DELIVERED" },
-  { label: "Giao thất bại", value: "FAILED_DELIVERY", key: "FAILED_DELIVERY" },
-  { label: "Hoàn hàng", value: "RETURNED", key: "RETURNED" },
-] as const;
 
 export default function ShipmentStatusTabs({
   onChange,
@@ -33,37 +24,46 @@ export default function ShipmentStatusTabs({
   };
 
   return (
-    <div className="flex items-center gap-2 overflow-x-auto border-b bg-gray-50 px-2 py-2">
-      {TABS.map((tab) => {
-        const isActive = active === tab.value;
+    <div className="w-full bg-gray-50 p-2 rounded-xl border border-gray-200/60">
+     
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:flex lg:flex-wrap items-center gap-2">
+        {TABS.map((tab) => {
+          const isActive = active === tab.value;
 
-        return (
-          <button
-            key={tab.key}
-            onClick={() => handleClick(tab.value)}
-            className={`
-              flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition
-              ${
-                isActive
-                  ? "bg-red-500 text-white shadow"
-                  : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-              }
-            `}
-          >
-            <span>{tab.label}</span>
-
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                isActive
-                  ? "bg-white text-red-500"
-                  : "bg-white text-gray-700"
-              }`}
+          return (
+            <button
+              key={tab.key}
+              onClick={() => handleClick(tab.value)}
+              className={`
+                flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200
+                md:text-sm md:px-4 md:py-2 lg:w-auto w-full group
+                ${
+                  isActive
+                    ? "bg-red-500 text-white shadow-sm ring-2 ring-red-500/20"
+                    : "bg-white text-gray-600 hover:bg-gray-100 border border-gray-200/80 shadow-sm"
+                }
+              `}
             >
-              {counts[tab.key] ?? 0}
-            </span>
-          </button>
-        );
-      })}
+              {/* Tên nhãn trạng thái */}
+              <span className="truncate pr-1">{tab.label}</span>
+
+              {/* Số lượng đơn (Badge) */}
+              <span
+                className={`
+                  shrink-0 min-w-[20px] h-5 rounded-full px-1.5 flex items-center justify-center text-[11px] font-bold transition-colors
+                  ${
+                    isActive
+                      ? "bg-white text-red-500"
+                      : "bg-gray-100 text-gray-500 group-hover:bg-gray-200"
+                  }
+                `}
+              >
+                {counts[tab.key] ?? 0}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

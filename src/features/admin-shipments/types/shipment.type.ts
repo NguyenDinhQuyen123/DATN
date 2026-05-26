@@ -213,7 +213,8 @@ export interface Shipment {
   // Timestamps
   createdAt: string;
   updatedAt?: string;
-
+  deliveryDeadlineHours?: number;
+  estimatedDeliveryTime?: number;
   // Related
   trackingLogs?: TrackingLog[];
   deliveryAttempts?: DeliveryAttempt[];
