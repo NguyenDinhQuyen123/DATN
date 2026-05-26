@@ -21,7 +21,7 @@ export default function DriverPendingRemittances({
       try {
         const response = await paymentService.getPendingRemittances();
         if (response.data) {
-          setDrivers(response.data.data || []);
+          setDrivers(response.data || []);
         }
       } catch (error) {
         console.error("Failed to fetch pending remittances:", error);

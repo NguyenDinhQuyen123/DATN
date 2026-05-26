@@ -19,12 +19,14 @@ export default function PaymentDashboard({
     const fetchSummary = async () => {
       setIsLoading(true);
       try {
-        const response = deliveryStaffId
-          ? await paymentService.getDriverPayments(deliveryStaffId)
-          : await paymentService.getManagementPaymentSummary();
-
-        if (response.data) {
-          setSummary(response.data.data);
+        if (deliveryStaffId) {
+          const response = await paymentService.getDriverPayments(deliveryStaffId);
+          // Driver payments return paginated response - this component doesn't display them directly
+        } else {
+          const response = await paymentService.getManagementPaymentSummary();
+          if (response.data) {
+            setSummary(response.data);
+          }
         }
       } catch (error) {
         console.error("Failed to fetch payment summary:", error);

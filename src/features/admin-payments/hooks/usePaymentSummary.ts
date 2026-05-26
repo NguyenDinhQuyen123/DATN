@@ -22,7 +22,7 @@ export function usePaymentSummary(options: UsePaymentSummaryOptions = {}) {
       try {
         const response = await paymentService.getManagementPaymentSummary(options);
         if (response.data) {
-          setSummary(response.data.data);
+          setSummary(response.data);
         }
       } catch (err) {
         setError("Không thể tải dữ liệu thanh toán");

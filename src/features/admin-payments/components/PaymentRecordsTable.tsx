@@ -46,10 +46,10 @@ export default function PaymentRecordsTable({
         });
 
         if (response.data) {
-          setRecords(response.data.data || []);
-          setTotalCount(response.data.totalCount || 0);
+          setRecords(response.data || []);
+          setTotalCount(response.pagination?.totalCount || 0);
           setTotalPages(
-            Math.ceil((response.data.totalCount || 0) / pageSize) || 1
+            Math.ceil((response.pagination?.totalCount || 0) / pageSize) || 1
           );
         }
       } catch (error) {

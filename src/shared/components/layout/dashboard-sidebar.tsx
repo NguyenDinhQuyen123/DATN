@@ -10,6 +10,7 @@ import {
   PackageCheck,
   ShoppingBag,
   Wallet,
+  CreditCard,
   Settings,
   ChevronLeft,
   ChevronRight,
@@ -35,6 +36,11 @@ const menuItems = [
     name: "Dòng tiền",
     icon: Wallet,
     href: "/cod",
+  },
+  {
+    name: "Thanh toán",
+    icon: CreditCard,
+    href: "/payments",
   },
   {
     name: "Thiết lập",
