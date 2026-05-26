@@ -21,8 +21,7 @@ export default function ShipmentPage() {
   // STATE
   // =========================
 
-  const [status, setStatus] =
-    useState<ShipmentStatus>("");
+ const [status, setStatus] = useState<ShipmentStatus | "ALL">("ALL");
 
   const [page, setPage] = useState(1);
 
@@ -74,7 +73,6 @@ export default function ShipmentPage() {
 
   const [counts, setCounts] = useState({
   ALL: 0,
-
   CREATED: 0,
   COLLECTED: 0,
 
@@ -104,7 +102,7 @@ export default function ShipmentPage() {
   const loadCounts = async () => {
     try {
       const statuses: ShipmentStatus[] = [
-       "",
+        "ALL",
       "CREATED",
     "COLLECTED",
       "TRANSPORTING",
@@ -133,7 +131,6 @@ export default function ShipmentPage() {
 
      setCounts({
   ALL: results[0].pagination.totalCount,
-
   CREATED: results[1].pagination.totalCount,
   COLLECTED: results[2].pagination.totalCount,
 

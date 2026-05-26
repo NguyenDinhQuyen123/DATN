@@ -13,10 +13,11 @@ import { TABS } from "@/src/features/shipment/constants/shipment-tabs";
 
 export default function ShipmentStatusTabs({
   onChange,
-  defaultValue = "",
+  defaultValue = "CREATED",
   counts,
 }: Props) {
-  const [active, setActive] = useState<ShipmentStatus>(defaultValue);
+  const [active, setActive] =
+  useState<ShipmentStatus>(defaultValue ?? "CREATED");
 
   const handleClick = (value: ShipmentStatus) => {
     setActive(value);

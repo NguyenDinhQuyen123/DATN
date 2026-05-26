@@ -12,17 +12,18 @@ import type {
 import { STATUS_MAP } from "../../constants/shipment-tabs";
 
 type Props = {
-  status: ShipmentStatus;
+  status: ShipmentStatus | "ALL";
   filters: ShipmentSearchRequest;
   refreshKey: number;
   page: number;
   onPageChange: (page: number) => void;
   onTotalChange?: (total: number) => void;
+  
 };
 
 
 
-function StatusBadge({ status }: { status?: ShipmentStatus }) {
+function StatusBadge({ status }: { status?: ShipmentStatus  }) {
   const cfg = status ? STATUS_MAP[status] : undefined;
   return (
     <span
@@ -39,7 +40,7 @@ function StatusBadge({ status }: { status?: ShipmentStatus }) {
 export default function ShipmentTable({
   page,
   onPageChange,
-  status = "",
+  status = "ALL",
   filters,
   refreshKey,
   onTotalChange,
@@ -62,7 +63,7 @@ export default function ShipmentTable({
     () => ({
       page,
       pageSize,
-      status: status || undefined,
+      status: status === "ALL" ? undefined : status,
       ...filters,
       refreshKey,
     }),

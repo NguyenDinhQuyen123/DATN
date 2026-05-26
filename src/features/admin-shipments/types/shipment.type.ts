@@ -1,6 +1,7 @@
 // ─── Enums / Literals ────────────────────────────────────────────────────────
 
 export type ShipmentStatus =
+  | "ALL"
   | "CREATED"
   | "COLLECTED"
   | "TRANSPORTING"
@@ -57,15 +58,15 @@ export interface Shipper {
 export interface TrackingLog {
   id: string;
   shipmentId: string;
-  postOfficeId?: string;
+  postOfficeId?: string | null;
   postOfficeName?: string;
-  fromStatus?: string;
-  toStatus: string;
-  note?: string;
-  location?: string;
-  lat?: number;
-  lng?: number;
-  updatedBy: string;
+  fromStatus?: string | null;
+  toStatus?: string | null;
+  note?: string | null;
+  location?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  updatedBy?: string | null;
   createdAt: string;
 }
 
@@ -414,7 +415,7 @@ export interface UpdateShipmentStatusRequest {
   failNote?: string;
   failPhotoUrls?: string[];
   vehicleType?: string;
-  postOfficeId?: string;
+  postOfficeId?: string | null;
   postOfficeName?: string;
   deliveryStaffId?: string;
 }
@@ -438,7 +439,7 @@ export interface Driver {
   licenseExpiryDate?: string;
   completedDeliveries?: number;
   averageRating?: number;
-  postOfficeId?: string;
+  postOfficeId?: string | null;
   postOfficeName?: string;
   lat?: number;
   lng?: number;
@@ -449,7 +450,7 @@ export interface Driver {
 export interface GetDriversParams {
   zone?: string;
   vehicleType?: string;
-  postOfficeId?: string;
+  postOfficeId?: string | null;
   isActive?: boolean;
   licenseValid?: boolean;
 }

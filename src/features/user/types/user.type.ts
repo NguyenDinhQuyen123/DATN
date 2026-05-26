@@ -86,7 +86,7 @@ export interface CreateUserRequest {
   contactPerson?: string | null;
   contactPersonPhone?: string | null;
 
-  postOfficeId?: string | null;
+postOfficeId?: string | null;
 
   confirmPassword?: string;
 }

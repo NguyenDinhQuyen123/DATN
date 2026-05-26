@@ -17,7 +17,6 @@ import {
 import AdminShipmentSearch from "../components/AdminShipmentSearch";
 import AdminShipmentTable from "../components/AdminShipmentTable";
 import AdminShipmentPagination from "../components/AdminShipmentPagination";
-import AdminShipmentFormModal from "../components/AdminShipmentFormModal";
 import AssignDriverModal from "../components/AssignDriverModal";
 
 import {
@@ -31,6 +30,7 @@ import {
 
 import { useShipmentListRealtime } from "../hooks/use-shipment-list-realtime";
 import { ShipmentRealtimeUpdates } from "@/src/features/shipment/components/ShipmentRealtimeUpdates";
+import AdminShipmentFormModal from "../components/AdminShipmentForm/AdminShipmentFormModal";
 
 export default function ShipmentPage() {
   const {

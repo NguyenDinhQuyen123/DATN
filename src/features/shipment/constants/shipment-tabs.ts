@@ -1,7 +1,7 @@
 
 
 export type ShipmentStatus =
-  |""
+  | "ALL"
   | "CREATED"
   | "COLLECTED"
   | "TRANSPORTING"
@@ -19,7 +19,6 @@ export type ShipmentStatus =
 
 export type StatusCounts = {
   ALL: number;
-
   CREATED: number;
   COLLECTED: number;
 
@@ -46,11 +45,10 @@ export type TabKey = ShipmentStatus | "ALL";
 
 export const TABS: readonly {
   label: string;
-  value: ShipmentStatus | "";
+  value: ShipmentStatus ;
   key: TabKey;
 }[] = [
-  { label: "Tất cả", value: "", key: "ALL" },
-
+  { label: "Tất cả", value: "ALL", key: "ALL" },
   { label: "Đã tạo đơn", value: "CREATED", key: "CREATED" },
   { label: "Đã lấy hàng", value: "COLLECTED", key: "COLLECTED" },
 
@@ -74,7 +72,7 @@ export const TABS: readonly {
 ] as const;
 
 export const SHIPMENT_STATUS_LIST = [
-  "",
+  "ALL",
   "CREATED",
   "COLLECTED",
   "TRANSPORTING",
@@ -96,11 +94,10 @@ export type StatusMeta = {
 };
 
 export const STATUS_MAP: Record<ShipmentStatus, StatusMeta> = {
-  "": {
+  ALL: {
     label: "Tất cả",
     className: "bg-gray-100 text-gray-700",
   },
-
   CREATED: {
     label: "Đã tạo đơn",
     className: "bg-gray-100 text-gray-700",

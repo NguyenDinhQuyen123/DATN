@@ -6,7 +6,7 @@ export type PaymentType = "SENDER" | "RECEIVER";
 export type DropoffMethod = "POST_OFFICE_DROPOFF" | "HOME_PICKUP";
 
 export type ShipmentStatus =
-  |""
+  |"ALL"
   | "CREATED"
   | "COLLECTED"
   | "TRANSPORTING"
@@ -24,7 +24,6 @@ export type ShipmentStatus =
 
 export type StatusCounts = {
   ALL: number;
-
   CREATED: number;
   COLLECTED: number;
 
@@ -198,7 +197,7 @@ export interface TrackingLog {
 
   fromStatus?: string | null;
 
-  toStatus: string;
+  toStatus?: string | null;
 
   note?: string | null;
 
@@ -211,6 +210,7 @@ export interface TrackingLog {
   updatedBy?: string | null;
 
   createdAt: string;
+  performedBy?: string | null;
 }
 
 
