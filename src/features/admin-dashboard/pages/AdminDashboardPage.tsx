@@ -4,11 +4,11 @@ import { useDashboard } from "../hooks/useDashboard";
 import DashboardOverview from "../components/widgets/AdminDashboardOverview";
 import DashboardFilters from "../components/widgets/AdminDashboardFilters";
 import RevenueTrendChart from "../components/charts/AdminRevenueTrendChart";
-import OrdersTrendChart from "../components/charts/AdminOrdersTrendChart";
-import DeliveryStatusChart from "../components/charts/AdminDeliveryStatusChart";
-import TopShippersTable from "../components/tables/AdminTopShippersTable";
+// import OrdersTrendChart from "../components/charts/AdminOrdersTrendChart";
+// import DeliveryStatusChart from "../components/charts/AdminDeliveryStatusChart";
+// import TopShippersTable from "../components/tables/AdminTopShippersTable";
 import RecentOrdersTable from "../components/tables/AdminRecentOrdersTable";
-import DelayedOrdersTable from "../components/tables/AdminDelayedOrdersTable";
+// import DelayedOrdersTable from "../components/tables/AdminDelayedOrdersTable";
 import AdminDashboardCardSkeleton from "../components/skeletons/AdminDashboardCardSkeleton";
 
 const DashboardPage = () => {
@@ -17,11 +17,11 @@ const DashboardPage = () => {
     error,
     overview,
     revenueTrend,
-    orderTrend,
-    deliveryStatus,
-    topDrivers,
+    // orderTrend,
+    // deliveryStatus,
+    // topDrivers,
     recentOrders,
-    delayedOrders,
+    // delayedOrders,
     selectedRange,
     setSelectedRange,
     refetch,
@@ -65,12 +65,12 @@ const DashboardPage = () => {
     );
   }
 
-  const topShippersMapped = topDrivers.map((d) => ({
-    id:   d.driverId,
-    name: d.driverName,
-    completedOrders: d.shipmentCount,
-    successRate: d.codRemitted ?? 0,
-  }));
+  // const topShippersMapped = topDrivers.map((d) => ({
+  //   id:   d.driverId,
+  //   name: d.driverName,
+  //   completedOrders: d.shipmentCount,
+  //   successRate: d.codRemitted ?? 0,
+  // }));
 
   return (
     <div className="p-6 bg-[#f7f8fc] min-h-screen">
@@ -83,13 +83,13 @@ const DashboardPage = () => {
       {/* KPI Cards */}
       <DashboardOverview overview={overview} />
 
-      {/* Charts Row */}
-      <div className="grid grid-cols-3 gap-6 mb-6">
+     {/* Charts Row - tạm comment chờ API */}
+      {/* <div className="grid grid-cols-3 gap-6 mb-6">
         <div className="col-span-2">
           <OrdersTrendChart data={orderTrend} />
         </div>
         <DeliveryStatusChart data={deliveryStatus} />
-      </div>
+      </div> */}
 
       {/* Revenue Chart */}
       {revenueTrend.length > 0 && (
@@ -99,10 +99,10 @@ const DashboardPage = () => {
       )}
 
       {/* Tables Row */}
-      <div className="grid grid-cols-2 gap-6">
-        <TopShippersTable data={topShippersMapped} />
-        <DelayedOrdersTable data={delayedOrders} />
-      </div>
+      {/* <div className="grid grid-cols-2 gap-6"> */}
+        {/* <TopShippersTable data={topShippersMapped} /> */}
+        {/* <DelayedOrdersTable data={delayedOrders} />
+      </div> */}
 
       <RecentOrdersTable data={recentOrders} />
     </div>
