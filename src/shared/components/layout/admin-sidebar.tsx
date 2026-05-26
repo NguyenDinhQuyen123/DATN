@@ -12,6 +12,7 @@ import {
   Settings,
   Truck,
   Building2,
+  DollarSign,
 } from "lucide-react";
 import { useSidebarStore } from "@/src/shared/store/sidebar-store";
 
@@ -40,6 +41,11 @@ const menuItems = [
     title: "Shipments",
     href: "/admin/shipments",
     icon: Truck,
+  },
+  {
+    title: "Payments",
+    href: "/admin/payments",
+    icon: DollarSign,
   },
   {
     title: "WMS Configs",
