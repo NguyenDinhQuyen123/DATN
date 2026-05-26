@@ -75,6 +75,14 @@ export default function TrackingInfoTable({
     },
     {
       icon: <Wallet size={18} />,
+      label: "Phí bảo hiểm",
+      value:
+        shipment.declaredValueFee?.toLocaleString(
+          "vi-VN"
+        ) + " VNĐ",
+    },
+    {
+      icon: <Wallet size={18} />,
       label: "Tổng tiền",
       value:
         shipment.totalOrderValue?.toLocaleString(

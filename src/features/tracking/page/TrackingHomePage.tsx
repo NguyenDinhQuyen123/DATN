@@ -8,9 +8,9 @@ import TrackingEmpty from "../components/TrackingEmpty";
 import TrackingNotFound from "../components/TrackingNotFound";
 import TrackingStatusCard from "../components/TrackingStatusCard";
 import TrackingInfoTable from "../components/TrackingInfoTable";
-import TrackingLog from "../../shipment/components/list-shipment/trackingLogShipment";
 
 import { useTrackShipment } from "../../shipment/hooks/useShipment";
+import ShipmentTimeline from "../../admin-shipments/components/ShipmentTimeline";
 
 export default function TrackingHomePage() {
   const router = useRouter();
@@ -59,8 +59,12 @@ export default function TrackingHomePage() {
             <TrackingInfoTable shipment={shipment} />
 
             {/* TRACKING LOG */}
-            <TrackingLog
-              trackingCode={shipment.trackingCode}
+            <ShipmentTimeline
+              shipment={{
+                ...shipment,
+                storeShipmentCode:
+                  shipment.storeShipmentCode ?? undefined,
+              }}
             />
           </div>
         )}

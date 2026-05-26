@@ -1,46 +1,42 @@
 "use client";
 
-import { useMemo } from "react";
 import DashboardCard from "./DashboardCard";
-import {
-  useMyCashFlow,
-  useShipments,
-} from "@/src/features/shipment/hooks/useShipment";
+import { useMyCashFlow } from "@/src/features/shipment/hooks/useShipment";
 
 export default function DashboardStats() {
-  const { data: cashFlow, isLoading: loadingCashFlow } = useMyCashFlow();
-  const { data: shipmentRes, isLoading: loadingShipments } = useShipments();
+  // tổng tất cả đơn
+  const { data: allCashFlow, isLoading: loadingAll } = useMyCashFlow();
 
-  const shipments = shipmentRes?.data ?? [];
+  // đơn thành công
+  const { data: deliveredCashFlow, isLoading: loadingDelivered } =
+    useMyCashFlow({
+      statuses: "DELIVERED",
+    });
 
-  const stats = useMemo(() => {
-    return {
-      totalOrders: cashFlow?.shipmentCount ?? 0,
-      deliveredOrders: cashFlow?.deliveredCount ?? 0,
-      totalShippingFee: cashFlow?.totalShippingFees ?? 0,
+  // đơn đã lấy
+  const { data: pickedUpCashFlow, isLoading: loadingPickedUp } =
+    useMyCashFlow({
+      statuses: "PICKED_UP",
+    });
 
-      // ĐÃ LẤY = RECEIVED
-      receivedOrders: shipments.filter(
-        (s) => s.status === "RECEIVED" || s.status === "IN_TRANSIT" || s.status === "OUT_FOR_DELIVERY"
-      ).length,
-    };
-  }, [cashFlow, shipments]);
-
-  if (loadingCashFlow || loadingShipments) {
+  if (loadingAll || loadingDelivered || loadingPickedUp) {
     return (
-      <div className="p-6 bg-gray-50 min-h-screen">
-        Đang tải thống kê...
-      </div>
+      <div className="p-6 bg-gray-50 min-h-screen">Đang tải thống kê...</div>
     );
   }
+
+  const stats = {
+    totalOrders: allCashFlow?.shipmentCount ?? 0,
+    deliveredOrders: deliveredCashFlow?.shipmentCount ?? 0,
+    receivedOrders: pickedUpCashFlow?.shipmentCount ?? 0,
+    totalShippingFee: allCashFlow?.totalShippingFees ?? 0,
+  };
 
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
       <h1 className="text-2xl font-bold mb-6">Thống kê đơn hàng</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-        {/* TOTAL ORDERS */}
         <DashboardCard
           title="ĐƠN HÀNG"
           value={stats.totalOrders}
@@ -48,7 +44,6 @@ export default function DashboardStats() {
           icon="📈"
         />
 
-        {/* DELIVERED */}
         <DashboardCard
           title="THÀNH CÔNG"
           value={stats.deliveredOrders}
@@ -56,7 +51,6 @@ export default function DashboardStats() {
           icon="💙"
         />
 
-        {/* RECEIVED */}
         <DashboardCard
           title="ĐÃ LẤY"
           value={stats.receivedOrders}
@@ -64,7 +58,6 @@ export default function DashboardStats() {
           icon="📦"
         />
 
-        {/* SHIPPING FEE */}
         <DashboardCard
           title="PHÍ VẬN CHUYỂN"
           value={`${stats.totalShippingFee.toLocaleString()} ₫`}

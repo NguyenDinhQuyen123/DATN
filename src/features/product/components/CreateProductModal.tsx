@@ -34,10 +34,8 @@ export default function CreateProductModal({
 
   const { data: productTypeData } = useGetAll();
 
-  // FIX TYPE
-  const productTypes: ProductType[] =
-    productTypeData?.data?.data || [];
-
+    const productTypes: ProductType[] =
+    productTypeData?.data ?? [];
   const selectedProductType = productTypes.find(
     (type: ProductType) =>
       type.code === form.productTypeCode

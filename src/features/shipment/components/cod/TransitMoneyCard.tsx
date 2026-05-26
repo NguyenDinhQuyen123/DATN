@@ -1,39 +1,42 @@
 "use client";
 
 import { Info } from "lucide-react";
+import { useMyCashFlow } from "@/src/features/shipment/hooks/useShipment";
 
-import { useShipments } from "@/src/features/shipment/hooks/useShipment";
-import { Shipment } from "../../types/shipment.type";
+const STATUSES = [
+  "RECEIVED",
+  "IN_TRANSIT",
+  "OUT_FOR_DELIVERY",
+] as const;
 
-export default function TransitMoneyCard() {
-  const { data, isLoading } = useShipments();
+export default function TransitCodCard() {
+  const received = useMyCashFlow({ statuses: "RECEIVED" });
+  const inTransit = useMyCashFlow({ statuses: "IN_TRANSIT" });
+  const outForDelivery = useMyCashFlow({ statuses: "OUT_FOR_DELIVERY" });
 
-  const shipments: Shipment[] = data?.data ?? [];
+  const isLoading =
+    received.isLoading ||
+    inTransit.isLoading ||
+    outForDelivery.isLoading;
 
-  // các trạng thái đang luân chuyển
-  const transitStatuses = [
-    "RECEIVED",
-    "IN_TRANSIT",
-    "OUT_FOR_DELIVERY",
+  const shipments = [
+    received.data,
+    inTransit.data,
+    outForDelivery.data,
   ];
 
-  // lọc đơn an toàn hơn
-  const transitShipments = shipments.filter((item) =>
-    transitStatuses.includes(item.status?.trim())
-  );
-
-  // tổng số đơn
-  const totalOrders = transitShipments.length;
-
-  // tổng COD
-  const totalCod = transitShipments.reduce(
-    (sum, item) => sum + (item.totalFee || 0),
+  const totalShipmentCount = shipments.reduce(
+    (sum, item) => sum + (item?.shipmentCount ?? 0),
     0
   );
 
-  // tổng phí ship
-  const totalShippingFee = transitShipments.reduce(
-    (sum, item) => sum + (item.shippingFee || 0),
+  const totalShippingFees = shipments.reduce(
+    (sum, item) => sum + (item?.totalShippingFees ?? 0),
+    0
+  );
+
+  const totalCodAmount = shipments.reduce(
+    (sum, item) => sum + (item?.totalCodAmount ?? 0),
     0
   );
 
@@ -44,13 +47,9 @@ export default function TransitMoneyCard() {
     <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
       <div className="mb-6 flex items-center gap-2">
         <h2 className="text-2xl font-semibold text-gray-800">
-          Tiền đang luân chuyển
+          Tiền đang luân chuyển COD
         </h2>
-
-        <Info
-          size={18}
-          className="text-blue-500"
-        />
+        <Info size={18} className="text-blue-500" />
       </div>
 
       {isLoading ? (
@@ -63,46 +62,31 @@ export default function TransitMoneyCard() {
             {/* Tổng đơn */}
             <div className="flex items-center justify-between">
               <span className="text-gray-600">
-                Tổng đơn hàng
+                Tổng đơn đang luân chuyển
               </span>
-
               <span className="font-semibold text-gray-800">
-                {totalOrders} ĐH
+                {totalShipmentCount} ĐH
               </span>
             </div>
 
-            {/* Phí vận chuyển */}
+            {/* Phí ship */}
             <div className="flex items-center justify-between pt-5">
-              <div className="flex items-center gap-3">
-                <span className="text-gray-600">
-                  Phí vận chuyển
-                </span>
-
-                <span className="font-medium text-emerald-500">
-                  {totalOrders} ĐH
-                </span>
-              </div>
-
+              <span className="text-gray-600">Phí vận chuyển</span>
               <span className="font-semibold text-gray-800">
-                {formatCurrency(totalShippingFee)}
+                {formatCurrency(totalShippingFees)}
               </span>
             </div>
           </div>
 
-          {/* Tạm tính */}
+          {/* COD */}
           <div className="mt-5 flex items-center justify-between border-t pt-5">
             <span className="text-2xl font-semibold text-gray-800">
-              Tạm tính
+              Tổng tiền đang luân chuyển
             </span>
 
             <span className="text-3xl font-bold text-emerald-600">
-              {formatCurrency(totalCod)}
+              {formatCurrency(totalCodAmount)}
             </span>
-          </div>
-
-          {/* debug */}
-          <div className="mt-4 text-sm text-gray-400">
-            Có {totalOrders} đơn đang luân chuyển
           </div>
         </>
       )}

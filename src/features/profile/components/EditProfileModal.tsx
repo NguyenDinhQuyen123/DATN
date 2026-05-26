@@ -8,15 +8,13 @@ import {
   Phone,
   Map,
   MapPin,
-  Home,
   Edit3,
   Check,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useRegion } from "@/src/features/region/hooks/useRegion";
 import { EditProfile, FullProfile } from "../types/profile.type";
-
-/* ================= TYPES ================= */
+import AddressAutocomplete from "../../auth/register/components/AddressAutocomplete";
 
 interface Props {
   open: boolean;
@@ -24,8 +22,6 @@ interface Props {
   profile: FullProfile;
   onSave: (data: EditProfile) => void;
 }
-
-/* ================= MAIN COMPONENT ================= */
 
 export default function EditProfileModal({
   open,
@@ -58,22 +54,17 @@ export default function EditProfileModal({
         fullName: profile.fullName,
         email: profile.email,
         phone: profile.phone,
+        lat: profile.lat ?? null,
+        lng: profile.lng ?? null,
       });
-
       setEditRegion(false);
     }
   }, [open, profile]);
 
   /* ================= INIT REGION ================= */
   useEffect(() => {
-    if (!open) return;
-    if (!profile?.customerRegionProvince) return;
-    if (provinces.length === 0) return;
-
-    const found = provinces.find(
-      (p) => p.name === profile.customerRegionProvince
-    );
-
+    if (!open || !profile?.customerRegionProvince || provinces.length === 0) return;
+    const found = provinces.find((p) => p.name === profile.customerRegionProvince);
     if (found) {
       onSelectProvince(found.code);
       fetchWards(found.code);
@@ -81,25 +72,32 @@ export default function EditProfileModal({
   }, [open, profile?.customerRegionProvince, provinces]);
 
   useEffect(() => {
-    if (!open) return;
-    if (!profile?.customerRegionWard) return;
-    if (wards.length === 0) return;
-
+    if (!open || !profile?.customerRegionWard || wards.length === 0) return;
     const found = wards.find((w) => w.name === profile.customerRegionWard);
-
-    if (found) {
-      onSelectWard(found.code);
-    }
+    if (found) onSelectWard(found.code);
   }, [open, profile?.customerRegionWard, wards]);
 
-  /* ================= MEMO REGION ================= */
-  const selectedProvinceName = useMemo(() => {
-    return provinces.find((p) => p.code === selectedProvince)?.name || "";
-  }, [selectedProvince, provinces]);
+  /* ================= MEMO ================= */
+  const selectedProvinceName = useMemo(
+    () => provinces.find((p) => p.code === selectedProvince)?.name || "",
+    [selectedProvince, provinces]
+  );
 
-  const selectedWardName = useMemo(() => {
-    return wards.find((w) => w.code === selectedWard)?.name || "";
-  }, [selectedWard, wards]);
+  const selectedWardName = useMemo(
+    () => wards.find((w) => w.code === selectedWard)?.name || "",
+    [selectedWard, wards]
+  );
+
+  // Province/ward name hiển thị cho AddressAutocomplete:
+  // - Khi đang editRegion → dùng tên từ selectedProvince/Ward (user đang chọn mới)
+  // - Khi không editRegion → dùng tên từ form (dữ liệu hiện tại)
+  const provinceForSearch = editRegion
+    ? selectedProvinceName
+    : form?.customerRegionProvince || "";
+
+  const wardForSearch = editRegion
+    ? selectedWardName
+    : form?.customerRegionWard || "";
 
   /* ================= HELPERS ================= */
   const handleChange = (key: keyof EditProfile, value: string) => {
@@ -108,12 +106,30 @@ export default function EditProfileModal({
 
   const handleSave = () => {
     if (!form) return;
-
     onSave({
       ...form,
-      customerRegionProvince: selectedProvinceName,
-      customerRegionWard: selectedWardName,
+      customerRegionProvince: editRegion ? selectedProvinceName : form.customerRegionProvince,
+      customerRegionWard: editRegion ? selectedWardName : form.customerRegionWard,
     });
+  };
+
+  // Khi confirm thay đổi region → sync tên vào form, reset lat/lng vì địa chỉ cũ không còn hợp lệ
+  const handleToggleEditRegion = () => {
+    if (editRegion) {
+      setForm((prev) =>
+        prev
+          ? {
+              ...prev,
+              customerRegionProvince: selectedProvinceName,
+              customerRegionWard: selectedWardName,
+              address: "",
+              lat: null,
+              lng: null,
+            }
+          : prev
+      );
+    }
+    setEditRegion((v) => !v);
   };
 
   const initials =
@@ -139,21 +155,12 @@ export default function EditProfileModal({
             <div className="w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center font-semibold">
               {initials}
             </div>
-
             <div>
-              <h2 className="font-semibold text-gray-800 text-lg">
-                Sửa thông tin
-              </h2>
-              <p className="text-xs text-gray-500">
-                Cập nhật thông tin của bạn
-              </p>
+              <h2 className="font-semibold text-gray-800 text-lg">Sửa thông tin</h2>
+              <p className="text-xs text-gray-500">Cập nhật thông tin của bạn</p>
             </div>
           </div>
-
-          <button
-            onClick={onClose}
-            className="p-2 rounded-lg hover:bg-gray-100"
-          >
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-gray-100">
             <X size={18} />
           </button>
         </div>
@@ -170,7 +177,6 @@ export default function EditProfileModal({
                 value={form.storeName || ""}
                 onChange={(v) => handleChange("storeName", v)}
               />
-
               <Input
                 icon={<User size={16} />}
                 label="Họ và tên"
@@ -189,7 +195,6 @@ export default function EditProfileModal({
                 value={form.email || ""}
                 onChange={(v) => handleChange("email", v)}
               />
-
               <Input
                 icon={<Phone size={16} />}
                 label="Số điện thoại"
@@ -223,7 +228,7 @@ export default function EditProfileModal({
                 </div>
 
                 <button
-                  onClick={() => setEditRegion((v) => !v)}
+                  onClick={handleToggleEditRegion}
                   className="h-10 px-3 text-xs border rounded-lg hover:bg-gray-50 flex items-center gap-1"
                 >
                   {editRegion ? <Check size={14} /> : <Edit3 size={14} />}
@@ -248,12 +253,29 @@ export default function EditProfileModal({
                 />
               )}
 
-              <Input
-                icon={<Home size={16} />}
-                label="Địa chỉ chi tiết"
-                value={form.address || ""}
-                onChange={(v) => handleChange("address", v)}
-              />
+              {/* ADDRESS — tích hợp AddressAutocomplete */}
+              <div className="flex flex-col">
+                <label className="text-sm text-gray-600">Địa chỉ chi tiết</label>
+                <AddressAutocomplete
+                  value={form.address || ""}
+                  provinceName={provinceForSearch}
+                  wardName={wardForSearch}
+                  placeholder="Nhập địa chỉ chi tiết..."
+                  // Override className để khớp style modal (bỏ mt-6 mặc định)
+                  className="!mt-0"
+                  onChange={(value) => {
+                    setForm((prev) =>
+                      prev ? { ...prev, address: value, lat: null, lng: null } : prev
+                    );
+                  }}
+                  onSelect={({ label, lat, lng }) => {
+                    // Khi user chọn gợi ý → cập nhật đủ address + toạ độ
+                    setForm((prev) =>
+                      prev ? { ...prev, address: label, lat, lng } : prev
+                    );
+                  }}
+                />
+              </div>
             </div>
           </Section>
         </div>
@@ -262,14 +284,13 @@ export default function EditProfileModal({
         <div className="flex justify-end gap-2 p-4 border-t bg-gray-50">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300"
+            className="px-4 py-2 rounded-lg bg-gray-200 hover box-gray-300"
           >
             Huỷ
           </button>
-
           <button
             onClick={handleSave}
-            className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-indigo-700"
+            className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
           >
             Lưu
           </button>
@@ -281,28 +302,17 @@ export default function EditProfileModal({
 
 /* ================= UI COMPONENTS ================= */
 
-export function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-3">
-      <p className="text-xs font-semibold tracking-wider text-gray-400 uppercase">
-        {title}
-      </p>
+      <p className="text-xs font-semibold tracking-wider text-gray-400 uppercase">{title}</p>
       <div className="space-y-4">{children}</div>
     </div>
   );
 }
 
 export function Input({
-  label,
-  icon,
-  value,
-  onChange,
+  label, icon, value, onChange,
 }: {
   label: string;
   icon: React.ReactNode;
@@ -315,10 +325,9 @@ export function Input({
         <span className="text-gray-400">{icon}</span>
         {label}
       </label>
-
       <input
         className="h-11 px-3 rounded-xl border border-gray-200 bg-white text-gray-700
-        focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
+          focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -326,22 +335,13 @@ export function Input({
   );
 }
 
-export function ReadOnlyField({
-  label,
-  icon,
-  value,
-}: {
-  label: string;
-  icon: React.ReactNode;
-  value: string;
-}) {
+export function ReadOnlyField({ label, icon, value }: { label: string; icon: React.ReactNode; value: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <label className="text-sm text-gray-600 flex items-center gap-2">
         <span className="text-gray-400">{icon}</span>
         {label}
       </label>
-
       <div className="h-11 px-3 rounded-xl border bg-gray-50 flex items-center">
         {value || <span className="text-gray-400">Chưa có dữ liệu</span>}
       </div>
@@ -350,11 +350,7 @@ export function ReadOnlyField({
 }
 
 export function Select({
-  label,
-  value,
-  options,
-  onChange,
-  disabled,
+  label, value, options, onChange, disabled,
 }: {
   label: string;
   value: string;
@@ -365,7 +361,6 @@ export function Select({
   return (
     <div className="flex flex-col gap-1.5">
       <label className="text-sm text-gray-600">{label}</label>
-
       <select
         className="h-11 px-3 rounded-xl border bg-white disabled:bg-gray-100"
         value={value}
@@ -374,9 +369,7 @@ export function Select({
       >
         <option value="">-- Chọn --</option>
         {options.map((o) => (
-          <option key={o.code} value={o.code}>
-            {o.name}
-          </option>
+          <option key={o.code} value={o.code}>{o.name}</option>
         ))}
       </select>
     </div>

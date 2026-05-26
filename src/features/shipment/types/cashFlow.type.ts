@@ -30,7 +30,7 @@ export type CashFlow = {
   length: number;
 };
 export interface CashFlowResarchRequest{
-
-    dateFrom: string;
-    dateTo: string;
+    statuses?: string;
+    dateFrom?: string;
+    dateTo?: string;
 }

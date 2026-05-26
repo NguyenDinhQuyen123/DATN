@@ -6,7 +6,7 @@ type Props = {
   weightFee?: number;
   serviceFee?: number;
   declaredValueFee?: number;
-  deliveryDeadlineHours?: number | null;
+  estimatedDeliveryTime?: number | null;
   loading?: boolean;
 };
 
@@ -16,7 +16,7 @@ export default function ExtraServices({
   weightFee = 0,
   serviceFee = 0,
   declaredValueFee = 0,
-  deliveryDeadlineHours = null,
+  estimatedDeliveryTime = null,
 }: Props) {
   const formatMoney = (v: number) =>
     Math.floor(v).toLocaleString("vi-VN");
@@ -38,7 +38,7 @@ export default function ExtraServices({
       </div>
 
       <div className="flex justify-between text-sm">
-        <span>Phí khai giá</span>
+        <span>Phí bảo hiểm </span>
         <span>{formatMoney(declaredValueFee)} VND</span>
       </div>
 
@@ -53,16 +53,17 @@ export default function ExtraServices({
       </div>
 
       {/* DEADLINE */}
-      {/* 
+     
       <div className="flex justify-between">
-        <span>Thời gian giao</span>
-        <b>
-          {deliveryDeadlineHours !== null
-            ? `${deliveryDeadlineHours} giờ`
-            : "Chưa xác định"}
-        </b>
-      </div> 
-      */}
+  <span>Thời gian giao</span>
+
+  <b>
+    {estimatedDeliveryTime !== null &&
+    estimatedDeliveryTime > 0
+      ? `${estimatedDeliveryTime} giờ`
+      : "Chưa xác định"}
+  </b>
+</div>
     </div>
   );
 }

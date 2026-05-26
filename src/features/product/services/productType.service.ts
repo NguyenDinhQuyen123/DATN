@@ -1,6 +1,6 @@
 import apiClient from '@/src/shared/lib/api-client';
 import { buildQuery } from '@/src/shared/utils/build-query';
-import { CreateProductTypeRequest, GetProductTypesParams, ProductType, ProductTypeListData, UpdateProductTypeRequest } from '../types/productType.type';
+import { CreateProductTypeRequest, GetProductTypesParams, ProductType, UpdateProductTypeRequest } from '../types/productType.type';
 import { ApiResponse } from '@/src/shared/types';
 
 
@@ -8,7 +8,7 @@ import { ApiResponse } from '@/src/shared/types';
 export const productTypeService = {
   getAll: (params?: GetProductTypesParams) => {
     const query = buildQuery(params as Record<string, unknown>);
-    return apiClient.get<ApiResponse<ProductTypeListData>>(
+    return apiClient.get<ApiResponse<ProductType []>>(
       `/product-types${query ? `?${query}` : ''}`,
     );
   },
