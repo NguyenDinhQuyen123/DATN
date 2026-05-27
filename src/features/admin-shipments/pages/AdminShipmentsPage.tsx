@@ -60,7 +60,7 @@ export default function ShipmentPage() {
   const { data: driversData, isLoading: isLoadingDrivers } = useGetDrivers({ isActive: true });
 
   // ── Real-time updates ────────────────────────────────────────────────────
-  useShipmentListRealtime(['shipments', { page, pageSize, trackingCode: search, status: statusFilter }]);
+  useShipmentListRealtime(() => refetch());
 
   // ── Mutations ────────────────────────────────────────────────────────────
   const { mutate: assign,    isPending: isAssigning }    = useAssign();

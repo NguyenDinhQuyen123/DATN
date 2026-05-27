@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { useShipmentById } from "@/src/features/shipment/hooks/useShipment";
 import TrackingDetail from "../components/list-shipment/ShipmentDetail";
-import { ShipmentRealtimeUpdates } from "@/src/features/shipment/components/ShipmentRealtimeUpdates";
 import { useShipmentAutoReload } from "@/src/shared/hooks/use-shipment-auto-reload";
 
 type Props = {
@@ -18,7 +17,6 @@ export default function ShipmentDetail({ id }: Props) {
 
   // Auto-reload shipment detail when any event fires for this shipment
   useShipmentAutoReload({
-    targetShipmentId: id,
     onEvent: (eventName, shipmentId) => {
       if (shipmentId === id) {
         refetch();

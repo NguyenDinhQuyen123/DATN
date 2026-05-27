@@ -18,6 +18,7 @@ import type { HubConnection } from '@microsoft/signalr';
 
 import { createHubConnection, HubConnectionState } from '@/src/shared/lib/signalr-client';
 import { useAuth } from '@/src/shared/hooks/use-auth';
+import { useDispatchRouter } from '@/src/shared/hooks/use-signalr';
 
 // ── Context ─────────────────────────────────────────────────────────────
 
@@ -48,6 +49,9 @@ export function SignalRProvider({ hubName, children }: SignalRProviderProps) {
   const connectionRef = useRef<HubConnection | null>(null);
 
   const getConnection = useCallback(() => connectionRef.current, []);
+
+  // Mount the dispatch router so all typed event hooks work
+  useDispatchRouter();
 
   // ── Start connection ────────────────────────────────────────────────
 

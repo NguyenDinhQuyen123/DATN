@@ -1,12 +1,12 @@
 'use client';
 
 // ============================================================================
-// useShipmentEvents — typed hooks for shipment SignalR events
+// useShipmentEvents — typed hooks for shipment SignalR events via dispatch
 // ============================================================================
 
 import { useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useSignalREvent } from './use-signalr';
+import { useDispatchHubEvent } from './use-signalr';
 import {
   SignalREvents,
   type ShipmentCreatedPayload,
@@ -22,25 +22,40 @@ import {
   type DriverLocationUpdatedPayload,
 } from '@/src/shared/types/signalr.types';
 
+interface ShipmentEventOptions {
+  /**
+   * When true (default), automatically invalidates React Query cache for:
+   * - `['shipments']` — all shipment list queries
+   * - `['shipment', shipmentId]` — specific shipment detail queries
+   *
+   * Set to false when you only need the raw payload (e.g., for toast notifications)
+   * and cache invalidation is handled elsewhere.
+   */
+  invalidateCache?: boolean;
+}
+
 /**
  * Listen for ShipmentCreated events.
  * Fired when a new shipment is created in the system.
  */
 export function useShipmentCreated(
   handler: (payload: ShipmentCreatedPayload) => void,
+  options: ShipmentEventOptions = {},
 ) {
+  const { invalidateCache = true } = options;
   const queryClient = useQueryClient();
 
   const wrappedHandler = useCallback(
     (data: unknown) => {
-      const payload = data as ShipmentCreatedPayload;
-      queryClient.invalidateQueries({ queryKey: ['shipments'] });
-      handler(payload);
+      if (invalidateCache) {
+        queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      }
+      handler(data as ShipmentCreatedPayload);
     },
-    [handler, queryClient],
+    [handler, queryClient, invalidateCache],
   );
 
-  useSignalREvent(SignalREvents.ShipmentCreated, wrappedHandler);
+  useDispatchHubEvent(SignalREvents.ShipmentCreated, wrappedHandler);
 }
 
 /**
@@ -49,19 +64,24 @@ export function useShipmentCreated(
  */
 export function useShipmentAssigned(
   handler: (payload: ShipmentAssignedPayload) => void,
+  options: ShipmentEventOptions = {},
 ) {
+  const { invalidateCache = true } = options;
   const queryClient = useQueryClient();
 
   const wrappedHandler = useCallback(
     (data: unknown) => {
       const payload = data as ShipmentAssignedPayload;
-      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      if (invalidateCache) {
+        queryClient.invalidateQueries({ queryKey: ['shipments'] });
+        queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      }
       handler(payload);
     },
-    [handler, queryClient],
+    [handler, queryClient, invalidateCache],
   );
 
-  useSignalREvent(SignalREvents.ShipmentAssigned, wrappedHandler);
+  useDispatchHubEvent(SignalREvents.ShipmentAssigned, wrappedHandler);
 }
 
 /**
@@ -70,20 +90,24 @@ export function useShipmentAssigned(
  */
 export function useShipmentUnassigned(
   handler: (payload: ShipmentUnassignedPayload) => void,
+  options: ShipmentEventOptions = {},
 ) {
+  const { invalidateCache = true } = options;
   const queryClient = useQueryClient();
 
   const wrappedHandler = useCallback(
     (data: unknown) => {
       const payload = data as ShipmentUnassignedPayload;
-      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
-      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      if (invalidateCache) {
+        queryClient.invalidateQueries({ queryKey: ['shipments'] });
+        queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      }
       handler(payload);
     },
-    [handler, queryClient],
+    [handler, queryClient, invalidateCache],
   );
 
-  useSignalREvent(SignalREvents.ShipmentUnassigned, wrappedHandler);
+  useDispatchHubEvent(SignalREvents.ShipmentUnassigned, wrappedHandler);
 }
 
 /**
@@ -92,19 +116,24 @@ export function useShipmentUnassigned(
  */
 export function useShipmentStatusUpdated(
   handler: (payload: ShipmentStatusUpdatedPayload) => void,
+  options: ShipmentEventOptions = {},
 ) {
+  const { invalidateCache = true } = options;
   const queryClient = useQueryClient();
 
   const wrappedHandler = useCallback(
     (data: unknown) => {
       const payload = data as ShipmentStatusUpdatedPayload;
-      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      if (invalidateCache) {
+        queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+        queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      }
       handler(payload);
     },
-    [handler, queryClient],
+    [handler, queryClient, invalidateCache],
   );
 
-  useSignalREvent(SignalREvents.ShipmentStatusUpdated, wrappedHandler);
+  useDispatchHubEvent(SignalREvents.ShipmentStatusUpdated, wrappedHandler);
 }
 
 /**
@@ -113,19 +142,24 @@ export function useShipmentStatusUpdated(
  */
 export function useShipmentDelivered(
   handler: (payload: ShipmentDeliveredPayload) => void,
+  options: ShipmentEventOptions = {},
 ) {
+  const { invalidateCache = true } = options;
   const queryClient = useQueryClient();
 
   const wrappedHandler = useCallback(
     (data: unknown) => {
       const payload = data as ShipmentDeliveredPayload;
-      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      if (invalidateCache) {
+        queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+        queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      }
       handler(payload);
     },
-    [handler, queryClient],
+    [handler, queryClient, invalidateCache],
   );
 
-  useSignalREvent(SignalREvents.ShipmentDelivered, wrappedHandler);
+  useDispatchHubEvent(SignalREvents.ShipmentDelivered, wrappedHandler);
 }
 
 /**
@@ -134,19 +168,24 @@ export function useShipmentDelivered(
  */
 export function useShipmentDeliveryFailed(
   handler: (payload: ShipmentDeliveryFailedPayload) => void,
+  options: ShipmentEventOptions = {},
 ) {
+  const { invalidateCache = true } = options;
   const queryClient = useQueryClient();
 
   const wrappedHandler = useCallback(
     (data: unknown) => {
       const payload = data as ShipmentDeliveryFailedPayload;
-      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      if (invalidateCache) {
+        queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+        queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      }
       handler(payload);
     },
-    [handler, queryClient],
+    [handler, queryClient, invalidateCache],
   );
 
-  useSignalREvent(SignalREvents.ShipmentDeliveryFailed, wrappedHandler);
+  useDispatchHubEvent(SignalREvents.ShipmentDeliveryFailed, wrappedHandler);
 }
 
 /**
@@ -155,19 +194,24 @@ export function useShipmentDeliveryFailed(
  */
 export function useShipmentCancelled(
   handler: (payload: ShipmentCancelledPayload) => void,
+  options: ShipmentEventOptions = {},
 ) {
+  const { invalidateCache = true } = options;
   const queryClient = useQueryClient();
 
   const wrappedHandler = useCallback(
     (data: unknown) => {
       const payload = data as ShipmentCancelledPayload;
-      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      if (invalidateCache) {
+        queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+        queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      }
       handler(payload);
     },
-    [handler, queryClient],
+    [handler, queryClient, invalidateCache],
   );
 
-  useSignalREvent(SignalREvents.ShipmentCancelled, wrappedHandler);
+  useDispatchHubEvent(SignalREvents.ShipmentCancelled, wrappedHandler);
 }
 
 /**
@@ -176,20 +220,24 @@ export function useShipmentCancelled(
  */
 export function useRouteArrived(
   handler: (payload: RouteArrivedPayload) => void,
+  options: ShipmentEventOptions = {},
 ) {
+  const { invalidateCache = true } = options;
   const queryClient = useQueryClient();
 
   const wrappedHandler = useCallback(
     (data: unknown) => {
       const payload = data as RouteArrivedPayload;
-      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
-      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      if (invalidateCache) {
+        queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+        queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      }
       handler(payload);
     },
-    [handler, queryClient],
+    [handler, queryClient, invalidateCache],
   );
 
-  useSignalREvent(SignalREvents.RouteArrived, wrappedHandler);
+  useDispatchHubEvent(SignalREvents.RouteArrived, wrappedHandler);
 }
 
 /**
@@ -198,20 +246,24 @@ export function useRouteArrived(
  */
 export function useRouteDeparted(
   handler: (payload: RouteDepartedPayload) => void,
+  options: ShipmentEventOptions = {},
 ) {
+  const { invalidateCache = true } = options;
   const queryClient = useQueryClient();
 
   const wrappedHandler = useCallback(
     (data: unknown) => {
       const payload = data as RouteDepartedPayload;
-      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
-      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      if (invalidateCache) {
+        queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+        queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      }
       handler(payload);
     },
-    [handler, queryClient],
+    [handler, queryClient, invalidateCache],
   );
 
-  useSignalREvent(SignalREvents.RouteDeparted, wrappedHandler);
+  useDispatchHubEvent(SignalREvents.RouteDeparted, wrappedHandler);
 }
 
 /**
@@ -220,20 +272,24 @@ export function useRouteDeparted(
  */
 export function useReturnInitiated(
   handler: (payload: ReturnInitiatedPayload) => void,
+  options: ShipmentEventOptions = {},
 ) {
+  const { invalidateCache = true } = options;
   const queryClient = useQueryClient();
 
   const wrappedHandler = useCallback(
     (data: unknown) => {
       const payload = data as ReturnInitiatedPayload;
-      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
-      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      if (invalidateCache) {
+        queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+        queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      }
       handler(payload);
     },
-    [handler, queryClient],
+    [handler, queryClient, invalidateCache],
   );
 
-  useSignalREvent(SignalREvents.ReturnInitiated, wrappedHandler);
+  useDispatchHubEvent(SignalREvents.ReturnInitiated, wrappedHandler);
 }
 
 /**
@@ -242,7 +298,10 @@ export function useReturnInitiated(
  */
 export function useDriverLocationUpdated(
   handler: (payload: DriverLocationUpdatedPayload) => void,
+  options: ShipmentEventOptions = {},
 ) {
+  const { invalidateCache = false } = options;
+
   const wrappedHandler = useCallback(
     (data: unknown) => {
       handler(data as DriverLocationUpdatedPayload);
@@ -250,5 +309,5 @@ export function useDriverLocationUpdated(
     [handler],
   );
 
-  useSignalREvent(SignalREvents.DriverLocationUpdated, wrappedHandler);
+  useDispatchHubEvent(SignalREvents.DriverLocationUpdated, wrappedHandler);
 }

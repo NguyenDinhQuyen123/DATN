@@ -38,6 +38,28 @@ export function useSignalR() {
   return context;
 }
 
+// ── Event handler registry ─────────────────────────────────────────────────
+
+type EventHandler = (...args: unknown[]) => void;
+
+/** Internal registry: eventName → Set of handlers. */
+const _handlerRegistry = new Map<string, Set<EventHandler>>();
+
+function _registerHandler(eventName: string, handler: EventHandler) {
+  if (!_handlerRegistry.has(eventName)) {
+    _handlerRegistry.set(eventName, new Set());
+  }
+  _handlerRegistry.get(eventName)!.add(handler);
+}
+
+function _unregisterHandler(eventName: string, handler: EventHandler) {
+  _handlerRegistry.get(eventName)?.delete(handler);
+}
+
+function _invokeHandlers(eventName: string, ...args: unknown[]) {
+  _handlerRegistry.get(eventName)?.forEach((h) => h(...args));
+}
+
 /**
  * Subscribe to a SignalR hub event.
  * Automatically cleans up the subscription on unmount.
@@ -54,7 +76,7 @@ export function useSignalR() {
  */
 export function useSignalREvent(
   eventName: string,
-  handler: (...args: unknown[]) => void,
+  handler: EventHandler,
 ) {
   const { connection } = useSignalR();
 
@@ -68,6 +90,52 @@ export function useSignalREvent(
     };
   }, [connection, eventName, handler]);
 }
+
+/**
+ * Subscribe to the unified `dispatch` hub method.
+ * This is the single entry point for all server-sent events (eventType + data envelope).
+ * Registered once per eventName via the internal handler registry.
+ *
+ * Should NOT be called directly — use `useDispatchEvent` instead.
+ */
+function useDispatchHubEvent(eventName: string, handler: EventHandler) {
+  const { connection } = useSignalR();
+
+  useEffect(() => {
+    if (!connection) return;
+
+    _registerHandler(eventName, handler);
+
+    return () => {
+      _unregisterHandler(eventName, handler);
+    };
+  }, [connection, eventName, handler]);
+}
+
+/**
+ * Internal — subscribes to the `dispatch` hub method once and routes envelopes
+ * to the handler registry. Safe to call multiple times (idempotent per connection).
+ */
+function useDispatchRouter() {
+  const { connection } = useSignalR();
+
+  useEffect(() => {
+    if (!connection) return;
+
+    const envelopeHandler = (envelope: { eventType: string; data?: unknown; [key: string]: unknown }) => {
+      _invokeHandlers(envelope.eventType, envelope.data ?? envelope);
+    };
+
+    connection.on('dispatch', envelopeHandler);
+
+    return () => {
+      connection.off('dispatch', envelopeHandler);
+    };
+  }, [connection]);
+}
+
+// Export router hook so it can be mounted at the app level
+export { useDispatchRouter };
 
 /**
  * Get a function to invoke a SignalR hub method.

@@ -36,6 +36,9 @@ interface ShipmentRealtimeUpdatesProps {
  * This component should be placed inside pages that need real-time updates.
  * It renders nothing (returns null) and only handles side effects.
  *
+ * Note: cache invalidation is delegated to useShipmentAutoReload to avoid double-
+ * invalidation. Pass `invalidateCache: false` (default) here.
+ *
  * @example
  * ```tsx
  * <ShipmentRealtimeUpdates onShipmentUpdate={(id, event) => refetch()} />
@@ -53,7 +56,7 @@ export function ShipmentRealtimeUpdates({
       });
     }
     onShipmentUpdate?.(payload.shipmentId, 'ShipmentCreated');
-  });
+  }, { invalidateCache: false });
 
   // Listen for ShipmentAssigned events
   useShipmentAssigned((payload) => {
@@ -61,7 +64,7 @@ export function ShipmentRealtimeUpdates({
       toast.success(`Đơn hàng ${payload.trackingCode} đã được giao cho tài xế`);
     }
     onShipmentUpdate?.(payload.shipmentId, 'ShipmentAssigned');
-  });
+  }, { invalidateCache: false });
 
   // Listen for ShipmentUnassigned events
   useShipmentUnassigned((payload) => {
@@ -69,7 +72,7 @@ export function ShipmentRealtimeUpdates({
       toast.warning(`Đơn hàng ${payload.trackingCode} đã bị bỏ giao`);
     }
     onShipmentUpdate?.(payload.shipmentId, 'ShipmentUnassigned');
-  });
+  }, { invalidateCache: false });
 
   // Listen for ShipmentStatusUpdated events
   useShipmentStatusUpdated((payload) => {
@@ -77,7 +80,7 @@ export function ShipmentRealtimeUpdates({
       toast.info(`Đơn hàng ${payload.trackingCode} đã cập nhật trạng thái: ${payload.newStatusName}`);
     }
     onShipmentUpdate?.(payload.shipmentId, 'ShipmentStatusUpdated');
-  });
+  }, { invalidateCache: false });
 
   // Listen for ShipmentDelivered events
   useShipmentDelivered((payload) => {
@@ -85,7 +88,7 @@ export function ShipmentRealtimeUpdates({
       toast.success(`Đơn hàng ${payload.trackingCode} đã được giao thành công!`);
     }
     onShipmentUpdate?.(payload.shipmentId, 'ShipmentDelivered');
-  });
+  }, { invalidateCache: false });
 
   // Listen for ShipmentDeliveryFailed events
   useShipmentDeliveryFailed((payload) => {
@@ -95,7 +98,7 @@ export function ShipmentRealtimeUpdates({
       );
     }
     onShipmentUpdate?.(payload.shipmentId, 'ShipmentDeliveryFailed');
-  });
+  }, { invalidateCache: false });
 
   // Listen for ShipmentCancelled events
   useShipmentCancelled((payload) => {
@@ -103,7 +106,7 @@ export function ShipmentRealtimeUpdates({
       toast.warning(`Đơn hàng ${payload.trackingCode} đã bị hủy`);
     }
     onShipmentUpdate?.(payload.shipmentId, 'ShipmentCancelled');
-  });
+  }, { invalidateCache: false });
 
   // Listen for RouteArrived events
   useRouteArrived((payload) => {
@@ -111,7 +114,7 @@ export function ShipmentRealtimeUpdates({
       toast.info(`Đơn hàng ${payload.trackingCode} đã đến bưu cục`);
     }
     onShipmentUpdate?.(payload.shipmentId, 'RouteArrived');
-  });
+  }, { invalidateCache: false });
 
   // Listen for RouteDeparted events
   useRouteDeparted((payload) => {
@@ -119,7 +122,7 @@ export function ShipmentRealtimeUpdates({
       toast.info(`Đơn hàng ${payload.trackingCode} đang vận chuyển`);
     }
     onShipmentUpdate?.(payload.shipmentId, 'RouteDeparted');
-  });
+  }, { invalidateCache: false });
 
   // Listen for ReturnInitiated events
   useReturnInitiated((payload) => {
@@ -127,7 +130,7 @@ export function ShipmentRealtimeUpdates({
       toast.warning(`Đơn hàng ${payload.trackingCode} đang được hoàn trả: ${payload.returnReason}`);
     }
     onShipmentUpdate?.(payload.shipmentId, 'ReturnInitiated');
-  });
+  }, { invalidateCache: false });
 
   return null;
 }
