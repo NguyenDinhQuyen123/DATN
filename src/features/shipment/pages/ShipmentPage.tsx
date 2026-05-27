@@ -6,6 +6,7 @@ import ShipmentTable from "@/src/features/shipment/components/list-shipment/ship
 import ShipmentStatusTabs from "@/src/features/shipment/components/list-shipment/shipmentStatus";
 import ShipmentSearch from "@/src/features/shipment/components/list-shipment/shipmentSearchCode";
 import { ShipmentRealtimeUpdates } from "@/src/features/shipment/components/ShipmentRealtimeUpdates";
+import { useShipmentAutoReload } from "@/src/shared/hooks/use-shipment-auto-reload";
 
 import { shipmentService } from "@/src/features/shipment/services/shipment.service";
 
@@ -235,11 +236,10 @@ export default function ShipmentPage() {
 
   return (
     <div className="p-6">
-      {/* REALTIME */}
+      {/* AUTO RELOAD - listens to all shipment events and invalidates React Query cache */}
       <ShipmentRealtimeUpdates
         onShipmentUpdate={() => {
           setRefreshKey((prev) => prev + 1);
-
           loadCounts();
         }}
       />

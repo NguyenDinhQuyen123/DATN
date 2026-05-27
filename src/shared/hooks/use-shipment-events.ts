@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSignalREvent } from './use-signalr';
 import {
   SignalREvents,
@@ -28,11 +29,15 @@ import {
 export function useShipmentCreated(
   handler: (payload: ShipmentCreatedPayload) => void,
 ) {
+  const queryClient = useQueryClient();
+
   const wrappedHandler = useCallback(
     (data: unknown) => {
-      handler(data as ShipmentCreatedPayload);
+      const payload = data as ShipmentCreatedPayload;
+      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      handler(payload);
     },
-    [handler],
+    [handler, queryClient],
   );
 
   useSignalREvent(SignalREvents.ShipmentCreated, wrappedHandler);
@@ -45,11 +50,15 @@ export function useShipmentCreated(
 export function useShipmentAssigned(
   handler: (payload: ShipmentAssignedPayload) => void,
 ) {
+  const queryClient = useQueryClient();
+
   const wrappedHandler = useCallback(
     (data: unknown) => {
-      handler(data as ShipmentAssignedPayload);
+      const payload = data as ShipmentAssignedPayload;
+      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      handler(payload);
     },
-    [handler],
+    [handler, queryClient],
   );
 
   useSignalREvent(SignalREvents.ShipmentAssigned, wrappedHandler);
@@ -62,11 +71,16 @@ export function useShipmentAssigned(
 export function useShipmentUnassigned(
   handler: (payload: ShipmentUnassignedPayload) => void,
 ) {
+  const queryClient = useQueryClient();
+
   const wrappedHandler = useCallback(
     (data: unknown) => {
-      handler(data as ShipmentUnassignedPayload);
+      const payload = data as ShipmentUnassignedPayload;
+      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      handler(payload);
     },
-    [handler],
+    [handler, queryClient],
   );
 
   useSignalREvent(SignalREvents.ShipmentUnassigned, wrappedHandler);
@@ -79,11 +93,15 @@ export function useShipmentUnassigned(
 export function useShipmentStatusUpdated(
   handler: (payload: ShipmentStatusUpdatedPayload) => void,
 ) {
+  const queryClient = useQueryClient();
+
   const wrappedHandler = useCallback(
     (data: unknown) => {
-      handler(data as ShipmentStatusUpdatedPayload);
+      const payload = data as ShipmentStatusUpdatedPayload;
+      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      handler(payload);
     },
-    [handler],
+    [handler, queryClient],
   );
 
   useSignalREvent(SignalREvents.ShipmentStatusUpdated, wrappedHandler);
@@ -96,11 +114,15 @@ export function useShipmentStatusUpdated(
 export function useShipmentDelivered(
   handler: (payload: ShipmentDeliveredPayload) => void,
 ) {
+  const queryClient = useQueryClient();
+
   const wrappedHandler = useCallback(
     (data: unknown) => {
-      handler(data as ShipmentDeliveredPayload);
+      const payload = data as ShipmentDeliveredPayload;
+      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      handler(payload);
     },
-    [handler],
+    [handler, queryClient],
   );
 
   useSignalREvent(SignalREvents.ShipmentDelivered, wrappedHandler);
@@ -113,11 +135,15 @@ export function useShipmentDelivered(
 export function useShipmentDeliveryFailed(
   handler: (payload: ShipmentDeliveryFailedPayload) => void,
 ) {
+  const queryClient = useQueryClient();
+
   const wrappedHandler = useCallback(
     (data: unknown) => {
-      handler(data as ShipmentDeliveryFailedPayload);
+      const payload = data as ShipmentDeliveryFailedPayload;
+      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      handler(payload);
     },
-    [handler],
+    [handler, queryClient],
   );
 
   useSignalREvent(SignalREvents.ShipmentDeliveryFailed, wrappedHandler);
@@ -130,11 +156,15 @@ export function useShipmentDeliveryFailed(
 export function useShipmentCancelled(
   handler: (payload: ShipmentCancelledPayload) => void,
 ) {
+  const queryClient = useQueryClient();
+
   const wrappedHandler = useCallback(
     (data: unknown) => {
-      handler(data as ShipmentCancelledPayload);
+      const payload = data as ShipmentCancelledPayload;
+      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      handler(payload);
     },
-    [handler],
+    [handler, queryClient],
   );
 
   useSignalREvent(SignalREvents.ShipmentCancelled, wrappedHandler);
@@ -147,11 +177,16 @@ export function useShipmentCancelled(
 export function useRouteArrived(
   handler: (payload: RouteArrivedPayload) => void,
 ) {
+  const queryClient = useQueryClient();
+
   const wrappedHandler = useCallback(
     (data: unknown) => {
-      handler(data as RouteArrivedPayload);
+      const payload = data as RouteArrivedPayload;
+      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      handler(payload);
     },
-    [handler],
+    [handler, queryClient],
   );
 
   useSignalREvent(SignalREvents.RouteArrived, wrappedHandler);
@@ -164,11 +199,16 @@ export function useRouteArrived(
 export function useRouteDeparted(
   handler: (payload: RouteDepartedPayload) => void,
 ) {
+  const queryClient = useQueryClient();
+
   const wrappedHandler = useCallback(
     (data: unknown) => {
-      handler(data as RouteDepartedPayload);
+      const payload = data as RouteDepartedPayload;
+      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      handler(payload);
     },
-    [handler],
+    [handler, queryClient],
   );
 
   useSignalREvent(SignalREvents.RouteDeparted, wrappedHandler);
@@ -181,11 +221,16 @@ export function useRouteDeparted(
 export function useReturnInitiated(
   handler: (payload: ReturnInitiatedPayload) => void,
 ) {
+  const queryClient = useQueryClient();
+
   const wrappedHandler = useCallback(
     (data: unknown) => {
-      handler(data as ReturnInitiatedPayload);
+      const payload = data as ReturnInitiatedPayload;
+      queryClient.invalidateQueries({ queryKey: ['shipment', payload.shipmentId] });
+      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      handler(payload);
     },
-    [handler],
+    [handler, queryClient],
   );
 
   useSignalREvent(SignalREvents.ReturnInitiated, wrappedHandler);

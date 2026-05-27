@@ -8,13 +8,19 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   useShipmentCreated,
   useShipmentAssigned,
+  useShipmentUnassigned,
   useShipmentStatusUpdated,
   useShipmentDelivered,
+  useShipmentDeliveryFailed,
   useShipmentCancelled,
+  useRouteArrived,
+  useRouteDeparted,
+  useReturnInitiated,
 } from '@/src/shared/hooks/use-shipment-events';
 
 /**
  * Hook that automatically updates shipment list queries when SignalR events arrive.
+ * Listens to ALL shipment events and invalidates the specified query key.
  *
  * @example
  * ```tsx
@@ -46,6 +52,10 @@ export function useShipmentListRealtime(queryKey: unknown[]) {
     invalidateQueries();
   });
 
+  useShipmentUnassigned(() => {
+    invalidateQueries();
+  });
+
   useShipmentStatusUpdated(() => {
     invalidateQueries();
   });
@@ -54,7 +64,23 @@ export function useShipmentListRealtime(queryKey: unknown[]) {
     invalidateQueries();
   });
 
+  useShipmentDeliveryFailed(() => {
+    invalidateQueries();
+  });
+
   useShipmentCancelled(() => {
+    invalidateQueries();
+  });
+
+  useRouteArrived(() => {
+    invalidateQueries();
+  });
+
+  useRouteDeparted(() => {
+    invalidateQueries();
+  });
+
+  useReturnInitiated(() => {
     invalidateQueries();
   });
 }

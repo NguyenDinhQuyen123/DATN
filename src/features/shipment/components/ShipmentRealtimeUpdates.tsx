@@ -1,44 +1,74 @@
 'use client';
 
 // ============================================================================
-// ShipmentRealtimeUpdates — example component showing SignalR integration
+// ShipmentRealtimeUpdates — SignalR integration for real-time shipment updates
 // ============================================================================
 
-import { useEffect } from 'react';
+import { useCallback } from 'react';
 import { toast } from 'sonner';
 import {
+  useShipmentCreated,
   useShipmentAssigned,
+  useShipmentUnassigned,
   useShipmentStatusUpdated,
   useShipmentDelivered,
   useShipmentDeliveryFailed,
   useShipmentCancelled,
+  useRouteArrived,
+  useRouteDeparted,
+  useReturnInitiated,
 } from '@/src/shared/hooks/use-shipment-events';
 
 /**
- * Example component that listens to shipment events and shows toast notifications.
- *
- * Usage:
- * ```tsx
- * <ShipmentRealtimeUpdates onShipmentUpdate={(shipmentId) => refetch()} />
- * ```
+ * Props for ShipmentRealtimeUpdates component
  */
 interface ShipmentRealtimeUpdatesProps {
   /** Callback when any shipment event occurs */
-  onShipmentUpdate?: (shipmentId: string) => void;
+  onShipmentUpdate?: (shipmentId: string, eventName: string) => void;
   /** Show toast notifications for events */
   showToasts?: boolean;
 }
 
+/**
+ * Component that listens to all shipment SignalR events.
+ * Automatically invalidates React Query cache and shows optional toast notifications.
+ *
+ * This component should be placed inside pages that need real-time updates.
+ * It renders nothing (returns null) and only handles side effects.
+ *
+ * @example
+ * ```tsx
+ * <ShipmentRealtimeUpdates onShipmentUpdate={(id, event) => refetch()} />
+ * ```
+ */
 export function ShipmentRealtimeUpdates({
   onShipmentUpdate,
   showToasts = true,
 }: ShipmentRealtimeUpdatesProps) {
+  // Listen for ShipmentCreated events
+  useShipmentCreated((payload) => {
+    if (showToasts) {
+      toast.info(`Đơn hàng mới: ${payload.trackingCode}`, {
+        description: `Người nhận: ${payload.receiverName}`,
+      });
+    }
+    onShipmentUpdate?.(payload.shipmentId, 'ShipmentCreated');
+  });
+
   // Listen for ShipmentAssigned events
   useShipmentAssigned((payload) => {
     if (showToasts) {
       toast.success(`Đơn hàng ${payload.trackingCode} đã được giao cho tài xế`);
     }
-    onShipmentUpdate?.(payload.shipmentId);
+    onShipmentUpdate?.(payload.shipmentId, 'ShipmentAssigned');
+  });
+
+  // Listen for ShipmentUnassigned events
+  useShipmentUnassigned((payload) => {
+    if (showToasts) {
+      toast.warning(`Đơn hàng ${payload.trackingCode} đã bị bỏ giao`);
+    }
+    onShipmentUpdate?.(payload.shipmentId, 'ShipmentUnassigned');
   });
 
   // Listen for ShipmentStatusUpdated events
@@ -46,7 +76,7 @@ export function ShipmentRealtimeUpdates({
     if (showToasts) {
       toast.info(`Đơn hàng ${payload.trackingCode} đã cập nhật trạng thái: ${payload.newStatusName}`);
     }
-    onShipmentUpdate?.(payload.shipmentId);
+    onShipmentUpdate?.(payload.shipmentId, 'ShipmentStatusUpdated');
   });
 
   // Listen for ShipmentDelivered events
@@ -54,7 +84,7 @@ export function ShipmentRealtimeUpdates({
     if (showToasts) {
       toast.success(`Đơn hàng ${payload.trackingCode} đã được giao thành công!`);
     }
-    onShipmentUpdate?.(payload.shipmentId);
+    onShipmentUpdate?.(payload.shipmentId, 'ShipmentDelivered');
   });
 
   // Listen for ShipmentDeliveryFailed events
@@ -64,7 +94,7 @@ export function ShipmentRealtimeUpdates({
         `Giao hàng thất bại: ${payload.trackingCode} (Lần thử: ${payload.failedAttempts})`,
       );
     }
-    onShipmentUpdate?.(payload.shipmentId);
+    onShipmentUpdate?.(payload.shipmentId, 'ShipmentDeliveryFailed');
   });
 
   // Listen for ShipmentCancelled events
@@ -72,7 +102,31 @@ export function ShipmentRealtimeUpdates({
     if (showToasts) {
       toast.warning(`Đơn hàng ${payload.trackingCode} đã bị hủy`);
     }
-    onShipmentUpdate?.(payload.shipmentId);
+    onShipmentUpdate?.(payload.shipmentId, 'ShipmentCancelled');
+  });
+
+  // Listen for RouteArrived events
+  useRouteArrived((payload) => {
+    if (showToasts) {
+      toast.info(`Đơn hàng ${payload.trackingCode} đã đến bưu cục`);
+    }
+    onShipmentUpdate?.(payload.shipmentId, 'RouteArrived');
+  });
+
+  // Listen for RouteDeparted events
+  useRouteDeparted((payload) => {
+    if (showToasts) {
+      toast.info(`Đơn hàng ${payload.trackingCode} đang vận chuyển`);
+    }
+    onShipmentUpdate?.(payload.shipmentId, 'RouteDeparted');
+  });
+
+  // Listen for ReturnInitiated events
+  useReturnInitiated((payload) => {
+    if (showToasts) {
+      toast.warning(`Đơn hàng ${payload.trackingCode} đang được hoàn trả: ${payload.returnReason}`);
+    }
+    onShipmentUpdate?.(payload.shipmentId, 'ReturnInitiated');
   });
 
   return null;
