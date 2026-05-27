@@ -309,16 +309,7 @@ const STATUSES_BEFORE_ARRIVED: ShipmentStatus[] = ["CREATED", "COLLECTED", "TRAN
             <div className="space-y-6 xl:col-span-2">
               {/* Progress stepper */}
               <ShipmentTimeline shipment={shipment} />
-
-              {/* Shipment info */}
-              <ShipmentInfoSection shipment={shipment} />
-
-              {/* Delivery attempts */}
-              {shipment.deliveryAttempts && shipment.deliveryAttempts.length > 0 && (
-                <DeliveryAttemptsList attempts={shipment.deliveryAttempts} />
-              )}
-
-              {/* Route */}
+               {/* Route */}
               {shipment.routes && shipment.routes.length > 0 && 
                 !(shipment.dropoffMethod === "POST_OFFICE_DROPOFF" && 
                   STATUSES_BEFORE_ARRIVED.includes(shipment.status as ShipmentStatus)) && (
@@ -328,6 +319,15 @@ const STATUSES_BEFORE_ARRIVED: ShipmentStatus[] = ["CREATED", "COLLECTED", "TRAN
                   currentShipmentStatus={shipment.status as ShipmentStatus}
                 />
               )}
+              {/* Shipment info */}
+              <ShipmentInfoSection shipment={shipment} />
+
+              {/* Delivery attempts */}
+              {shipment.deliveryAttempts && shipment.deliveryAttempts.length > 0 && (
+                <DeliveryAttemptsList attempts={shipment.deliveryAttempts} />
+              )}
+
+             
             
             </div>
 

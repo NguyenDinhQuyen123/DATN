@@ -179,7 +179,7 @@ export interface ShipmentSearchRequest {
   createdByUserId?: string;
   page?: number;
   pageSize?: number;
-
+  Search?: string;
   assignedTo?: string;
 }
 

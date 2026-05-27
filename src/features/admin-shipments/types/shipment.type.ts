@@ -386,6 +386,7 @@ export interface GetShipmentsParams {
   assignedTo?: string;
   page?: number;
   pageSize?: number;
+  Search?: string;
 }
 
 // ─── Assign / Dispatch DTOs ──────────────────────────────────────────────────
