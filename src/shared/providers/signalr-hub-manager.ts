@@ -12,6 +12,12 @@ import { createHubConnection } from '@/src/shared/lib/signalr-client';
 
 type DispatchHandler = (envelope: { eventType: string; data?: unknown }) => void;
 
+const _log = (msg: string, data?: unknown) => {
+  if (process.env.NEXT_PUBLIC_APP_ENV === 'development') {
+    console.log(`[HubManager] ${msg}`, data ?? '');
+  }
+};
+
 // ── Module-level singleton ─────────────────────────────────────────────────
 
 const _hubManager = {
@@ -27,6 +33,7 @@ const _hubManager = {
     if (!this.connection) return;
     this._dispatchHandlers.forEach((handler) => {
       this.connection!.on('dispatch', handler);
+      _log(`Registered handler. Total handlers: ${this._dispatchHandlers.size}`);
     });
   },
 
@@ -35,6 +42,7 @@ const _hubManager = {
     if (this.connection?.state === HubConnectionState.Connected) return;
 
     this._isStarting = true;
+    _log(`Starting hub: ${hubName}`);
 
     // Stop existing
     if (this.connection) {
@@ -50,36 +58,30 @@ const _hubManager = {
     const connection = createHubConnection(hubName);
 
     connection.onreconnecting(() => {
-      if (process.env.NEXT_PUBLIC_APP_ENV === 'development') {
-        console.log('[SignalR] Reconnecting...');
-      }
+      _log('Reconnecting...');
     });
 
     connection.onreconnected(() => {
-      if (process.env.NEXT_PUBLIC_APP_ENV === 'development') {
-        console.log('[SignalR] Reconnected');
-      }
+      _log('Reconnected');
       this._applyDispatchHandlers();
     });
 
     connection.onclose(() => {
-      if (process.env.NEXT_PUBLIC_APP_ENV === 'development') {
-        console.log('[SignalR] Disconnected');
-      }
+      _log('Disconnected');
+    });
+
+    // Add a raw listener to see ALL incoming messages
+    connection.on('dispatch', (envelope) => {
+      _log(`RAW dispatch received:`, envelope);
     });
 
     try {
       await connection.start();
       this.connection = connection;
-
-      // Register handlers AFTER connection is established (Flutter's onSubscription callback)
+      _log(`Connected to ${hubName}. State: ${connection.state}`);
       this._applyDispatchHandlers();
-
-      if (process.env.NEXT_PUBLIC_APP_ENV === 'development') {
-        console.log('[SignalR] Connected to', hubName);
-      }
     } catch (error) {
-      console.error('[SignalR] Failed to connect:', error);
+      console.error('[HubManager] Failed to connect:', error);
     } finally {
       this._isStarting = false;
     }
@@ -99,9 +101,10 @@ const _hubManager = {
 
   onDispatch(handler: DispatchHandler): () => void {
     this._dispatchHandlers.add(handler);
-    // If hub is already connected, register immediately (handles late-mount handlers)
+    _log(`onDispatch called. Total: ${this._dispatchHandlers.size}`);
     if (this.connection?.state === HubConnectionState.Connected) {
       this.connection.on('dispatch', handler);
+      _log('Hub already connected — registered handler immediately');
     }
     return () => {
       this._dispatchHandlers.delete(handler);
