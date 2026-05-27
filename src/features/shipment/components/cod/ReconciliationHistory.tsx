@@ -15,7 +15,6 @@ export default function ReconciliationHistory() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
 
-  // chỉ hiển thị sau khi search
   const [searched, setSearched] = useState(false);
 
   const params: CashFlowResarchRequest = useMemo(() => {
@@ -33,7 +32,6 @@ export default function ReconciliationHistory() {
     await refetch();
   };
 
-  // clear filter + ẩn kết quả
   const handleClear = () => {
     setDateFrom("");
     setDateTo("");

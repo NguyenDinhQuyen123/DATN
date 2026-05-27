@@ -1,6 +1,6 @@
 
 
-export type ServiceType = "EXPRESS" | "FAST" | "SUPER";
+export type ServiceType = "STANDARD" | "EXPRESS" | "URGENT" ;
 export type PaymentType = "SENDER" | "RECEIVER";
 
 export type DropoffMethod = "POST_OFFICE_DROPOFF" | "HOME_PICKUP";

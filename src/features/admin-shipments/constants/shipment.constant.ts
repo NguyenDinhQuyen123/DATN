@@ -1,6 +1,13 @@
 import { ShipmentStatus, ShipmentStatusConfig } from "../types/shipment.type";
 import type { ShipmentPriority, ShipmentType } from "../types/shipment.type";
-
+export const STATUS_ORDER_POST_OFFICE: ShipmentStatus[] = [
+  "ARRIVED",
+  "RECEIVED",
+  "IN_TRANSIT",
+  "OUT_FOR_DELIVERY",
+  "DELIVERED","FAILED_DELIVERY",
+  "RETURN_INITIATED","RETURNING","RETURN_COMPLETED","RETURNED","CANCELLED",
+];
 export const STATUS_CONFIG: Record<ShipmentStatus, ShipmentStatusConfig> = {
   ALL:              { label: "Tất cả",                dot: "bg-gray-400",   bg: "bg-gray-100",   text: "text-gray-600",  border: "border-gray-200"  },
   CREATED:           { label: "Chờ lấy hàng",        dot: "bg-slate-400",   bg: "bg-slate-100",   text: "text-slate-600",  border: "border-slate-200"  },
@@ -70,7 +77,7 @@ export const CANCELLABLE_STATUSES: ShipmentStatus[] = [
 
 /** Statuses that allow assign/reassign. */
 export const ASSIGNABLE_STATUSES: ShipmentStatus[] = [
-  "CREATED", "COLLECTED",
+  "CREATED", "COLLECTED", "ARRIVED",
 ];
 
 /** Statuses that allow dispatch (auto-assign). */

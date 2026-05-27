@@ -3,20 +3,26 @@
 import DashboardCard from "./DashboardCard";
 import { useMyCashFlow } from "@/src/features/shipment/hooks/useShipment";
 
-export default function DashboardStats() {
-  // tổng tất cả đơn
+type Props = {
+  overview: {
+    processing: number;
+    shipping: number;
+    success: number;
+    failed: number;
+  };
+};
+
+export default function DashboardStats({ overview }: Props) {
   const { data: allCashFlow, isLoading: loadingAll } = useMyCashFlow();
 
-  // đơn thành công
   const { data: deliveredCashFlow, isLoading: loadingDelivered } =
     useMyCashFlow({
       statuses: "DELIVERED",
     });
 
-  // đơn đã lấy
   const { data: pickedUpCashFlow, isLoading: loadingPickedUp } =
     useMyCashFlow({
-      statuses: "PICKED_UP",
+      statuses: "COLLECTED", // ⚠️ sửa luôn nếu bạn đang dùng PICKED_UP sai enum
     });
 
   if (loadingAll || loadingDelivered || loadingPickedUp) {
@@ -35,6 +41,8 @@ export default function DashboardStats() {
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
       <h1 className="text-2xl font-bold mb-6">Thống kê đơn hàng</h1>
+
+   
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <DashboardCard

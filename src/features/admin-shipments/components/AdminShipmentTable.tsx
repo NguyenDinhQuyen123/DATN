@@ -208,6 +208,7 @@ export default function AdminShipmentTable({
         </thead>
         <tbody className="divide-y divide-slate-50">
           {data.map((item, i) => {
+            console.log("Rendering row for shipment:", item);
             const isTerminal = TERMINAL_STATUSES.includes(item.status);
             const canAssign = !isTerminal && ASSIGNABLE_STATUSES.includes(item.status) && !item.assignedTo;
             const canDispatch = !isTerminal && DISPATCHABLE_STATUSES.includes(item.status) && !item.assignedTo;

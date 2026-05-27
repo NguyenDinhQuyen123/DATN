@@ -1,8 +1,8 @@
 "use client";
 
 import SignedCodCard from "../components/cod/SignedCodCard";
-import TransitMoneyCard from "../components/cod/TransitMoneyCard";
 import ReconciliationHistory from "../components/cod/ReconciliationHistory";
+import CodChart from "../components/cod/CodChart";
 
 export default function WalletPage() {
   return (
@@ -21,9 +21,9 @@ export default function WalletPage() {
       {/* CARD OVERVIEW */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <SignedCodCard />
-        <TransitMoneyCard />
+           <CodChart />
       </div>
-
+     
       {/* HISTORY */}
       <div className="mt-8">
         <ReconciliationHistory />

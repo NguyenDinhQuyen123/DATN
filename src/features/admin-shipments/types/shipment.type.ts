@@ -1,5 +1,7 @@
 // ─── Enums / Literals ────────────────────────────────────────────────────────
 
+import { ProductType } from "../../admin-product-types/types/productType.type";
+
 export type ShipmentStatus =
   | "ALL"
   | "CREATED"
@@ -29,7 +31,7 @@ export type LegacyShipmentStatus =
   | "RETURNED"
   | "CANCELLED";
 
-export type ShipmentPriority = "STANDARD" | "EXPRESS" | "URGENT";
+export type ShipmentPriority = "STANDARD" | "EXPRESS" | "URGENT" ;
 
 export type ShipmentType =
   | "DOCUMENT"
@@ -220,6 +222,8 @@ export interface Shipment {
   trackingLogs?: TrackingLog[];
   deliveryAttempts?: DeliveryAttempt[];
   routes?: ShipmentRoute[];
+  dropoffMethod?: "HOME_PICKUP" | "POST_OFFICE_DROPOFF";
+
 }
 
 /** Legacy adapter — maps BE ShipmentDto to the old frontend Shipment shape for backward compat */
@@ -337,26 +341,26 @@ export interface CreateShipmentDto {
   receiverRegionProvince?: string;
   receiverRegionWard?: string;
   productName?: string;
-  packageCount?: number;
-  productType?: string;
-  weightKg: number;
+  packageCount?: number | null;
+  productType?: string  | null;
+  weightKg: number | null;
   shippingFee?: number;
-  serviceType?: string;
+  serviceType?: ShipmentPriority;
   notes?: string;
   deliveryDeadlineHours?: number;
   codAmount?: number;
   declaredValue?: number;
   declaredValuePercentage?: number;
   declaredValueFee?: number;
-  lengthCm?: number;
-  widthCm?: number;
-  heightCm?: number;
+  lengthCm?: number | null;
+  widthCm?: number | null;
+  heightCm?: number  | null;
   totalOrderValue?: number;
   senderLatitude?: number;
   senderLongitude?: number;
   receiverLatitude?: number;
   receiverLongitude?: number;
-  productImageUrl?: string;
+  productImageUrl?: string | null;
   productCode?: string;
   isPaymentSender?: boolean;
   isPaymentReceiver?: boolean;

@@ -1,30 +1,45 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useWmsSocket } from "../../hooks/useWmsSocket";
+
 export default function DashboardHeader() {
+  const HUB_URL = process.env.NEXT_PUBLIC_SIGNALR_HUB_URL;
+
+  const { wsStatus, serverTime } = useWmsSocket(HUB_URL);
+
+  const [localTime, setLocalTime] = useState(new Date());
+
+  // fallback clock khi không có serverTime
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setLocalTime((prev) => new Date(prev.getTime() + 60000));
+    }, 60000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  // ưu tiên serverTime, fallback localTime
+  const now = serverTime ?? localTime;
+
+  const formattedTime = now.toLocaleString("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
-        <div className="h-4 w-4 rounded-full bg-red-500 animate-pulse" />
+        <div
+          className={`h-3 w-3 rounded-full animate-pulse ${
+            wsStatus === "connected" ? "bg-green-500" : "bg-gray-400"
+          }`}
+        />
 
-        <p className="text-xl font-semibold">
-          Live: 21:32, 21/05/2026
-        </p>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <button className="rounded-lg border border-blue-500 bg-white px-5 py-2 font-semibold text-blue-500">
-          Hôm nay
-        </button>
-
-        <button className="rounded-lg bg-blue-500 px-5 py-2 font-semibold text-white">
-          7 ngày trước
-        </button>
-
-        <button className="rounded-lg border border-blue-500 bg-white px-5 py-2 font-semibold text-blue-500">
-          30 ngày trước
-        </button>
-
-        <button className="rounded-lg border border-blue-500 bg-white px-5 py-2 font-semibold text-blue-500">
-          Tùy chọn 📅
-        </button>
+        <p className="text-xl font-semibold">Live: {formattedTime}</p>
       </div>
     </div>
   );

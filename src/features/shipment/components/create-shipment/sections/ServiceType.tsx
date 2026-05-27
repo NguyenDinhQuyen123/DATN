@@ -9,9 +9,9 @@ type Props = {
 };
 
 const SERVICE_OPTIONS: ServiceOption[] = [
-  { value: "EXPRESS", title: "EXPRESS", desc: "Tiêu chuẩn" },
-  { value: "FAST", title: "FAST", desc: "Nhanh" },
-  { value: "SUPER", title: "SUPER", desc: "Hỏa tốc" },
+  { value: "STANDARD", title: "STANDARD", desc: "Tiêu chuẩn" },
+  { value: "EXPRESS", title: "EXPRESS", desc: "Nhanh" },
+  { value: "URGENT", title: "URGENT", desc: "Hỏa tốc" },
 ];
 
 

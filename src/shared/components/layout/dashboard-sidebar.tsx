@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   PackageCheck,
   ShoppingBag,
-  Wallet,
   CreditCard,
   Settings,
   ChevronLeft,
@@ -32,11 +31,7 @@ const menuItems = [
     icon: ShoppingBag,
     href: "/products",
   },
-  {
-    name: "Dòng tiền",
-    icon: Wallet,
-    href: "/cod",
-  },
+ 
   {
     name: "Thanh toán",
     icon: CreditCard,

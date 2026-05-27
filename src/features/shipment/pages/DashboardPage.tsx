@@ -5,18 +5,22 @@ import { useMemo } from "react";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import DashboardStats from "../components/dashboard/DashboardStats";
 import DashboardChart from "../components/dashboard/DashboardChart";
-
-import { shipmentData } from "../data/shipment.data";
 import OverviewCard from "../components/dashboard/TotalOverview";
 
+import { useShipments } from "@/src/features/shipment/hooks/useShipment";
+import { Shipment } from "../types/shipment.type";
+
 export default function DashboardPage() {
+  const { data } = useShipments();
+
   const overview = useMemo(() => {
+    const shipments = data?.data ?? []; 
     let processing = 0;
     let shipping = 0;
     let success = 0;
     let failed = 0;
 
-    shipmentData.forEach((item) => {
+    shipments.forEach((item: Shipment) => {
       const status = item.status;
 
       if (status === "CREATED") {
@@ -35,29 +39,26 @@ export default function DashboardPage() {
         success++;
       }
 
-      if (status === "FAILED" || status === "RETURNED") {
+      if (status === "FAILED_DELIVERY" || status === "RETURNED") {
         failed++;
       }
     });
 
     return { processing, shipping, success, failed };
-  }, []);
+  }, [data]);
 
   return (
     <div className="min-h-screen bg-[#f5f6fa] p-6">
       <DashboardHeader />
 
       <div className="mt-6 grid grid-cols-12 gap-6">
-        {/* LEFT SIDE */}
         <div className="col-span-12 lg:col-span-4 space-y-6">
-          <DashboardStats />
+          <DashboardStats overview={overview} />
         </div>
 
-        {/* RIGHT SIDE */}
         <div className="col-span-12 lg:col-span-8 space-y-6">
           <DashboardChart />
 
-          {/* TOTAL OVERVIEW */}
           <OverviewCard />
         </div>
       </div>
