@@ -1,25 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useWmsSocket } from "../../hooks/useWmsSocket";
+import { useSignalRState } from "@/src/shared/hooks";
 
 export default function DashboardHeader() {
-  const HUB_URL = process.env.NEXT_PUBLIC_SIGNALR_HUB_URL;
+  const { wsStatus, serverTime } = useSignalRState();
 
-  const { wsStatus, serverTime } = useWmsSocket(HUB_URL);
+  const [localTime, setLocalTime] = useState(() => new Date());
 
-  const [localTime, setLocalTime] = useState(new Date());
-
-  // fallback clock khi không có serverTime
+  // Keep a live local clock ticking every minute
   useEffect(() => {
     const timer = setInterval(() => {
-      setLocalTime((prev) => new Date(prev.getTime() + 60000));
-    }, 60000);
+      setLocalTime(new Date());
+    }, 60_000);
 
     return () => clearInterval(timer);
   }, []);
 
-  // ưu tiên serverTime, fallback localTime
+  // Prefer server time when available, fall back to local clock
   const now = serverTime ?? localTime;
 
   const formattedTime = now.toLocaleString("vi-VN", {

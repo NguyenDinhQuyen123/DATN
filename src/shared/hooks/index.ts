@@ -3,4 +3,4 @@
 // ============================================================================
 
 export { useAuth } from './use-auth';
-export { useSignalR, useSignalREvent, useSignalRInvoke } from './use-signalr';
+export { useSignalR, useSignalREvent, useSignalRInvoke, useSignalRState } from './use-signalr';

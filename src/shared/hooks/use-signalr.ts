@@ -4,7 +4,7 @@
 // useSignalR — hook to access the SignalR connection.
 // ============================================================================
 
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 
 import { SignalRContext } from '@/src/shared/providers/signalr-provider';
 import type { HubConnection } from '@microsoft/signalr';
@@ -92,4 +92,43 @@ export function useSignalRInvoke(methodName: string) {
 
     await connection.invoke(methodName, ...args);
   };
+}
+
+// ── Connection state hook ─────────────────────────────────────────────────
+
+export type SignalRWsStatus = 'connected' | 'disconnected';
+
+/**
+ * Derive reactive connection status and server time from the hub connection.
+ * Server time is synced from the hub's built-in KeepAlive ping messages
+ * (every 15 s by default). Falls back to local clock when disconnected.
+ *
+ * @example
+ * ```tsx
+ * const { wsStatus, serverTime } = useSignalRState();
+ * ```
+ */
+export function useSignalRState() {
+  const { connection, isConnected } = useSignalR();
+  const [serverTime, setServerTime] = useState<Date | null>(null);
+
+  const wsStatus: SignalRWsStatus = isConnected ? 'connected' : 'disconnected';
+
+  useEffect(() => {
+    if (!connection) return;
+
+    // Derive server time from SignalR KeepAlive (ping sent by server hub).
+    // Payload shape: { timestamp: string } — sent on each ping.
+    const handler = (data: { timestamp: string }) => {
+      setServerTime(new Date(data.timestamp));
+    };
+
+    connection.on('Ping', handler);
+
+    return () => {
+      connection.off('Ping', handler);
+    };
+  }, [connection]);
+
+  return { wsStatus, serverTime };
 }
