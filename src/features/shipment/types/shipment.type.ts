@@ -324,9 +324,31 @@ export interface Shipment {
 
   // Tracking
   trackingLogs: TrackingLog[];
+   routes?: ShipmentRoute[];
 }
 
-
+export interface ShipmentRoute {
+  id: string;
+  shipmentId: string;
+  legNumber: number;
+  originPostOfficeId?: string;
+  originPostOfficeName?: string;
+  originAddress?: string;
+  destinationPostOfficeId?: string;
+  destinationPostOfficeName?: string;
+  destinationAddress?: string;
+  vehicleType: string;
+  vehicleTypeDisplayName?: string;
+  driverId?: string;
+  driverName?: string;
+  driverPhone?: string;
+  departedAt?: string;
+  estimatedArrivalAt?: string;
+  actualArrivalAt?: string;
+  isActive: boolean;
+  notes?: string;
+  createdAt: string;
+}
 
 
 export interface UpdateShipmentStatusRequest {

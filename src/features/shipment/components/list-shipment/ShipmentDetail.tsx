@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import { Shipment } from "../../types/shipment.type";
 import ShipmentTimeline from "@/src/features/admin-shipments/components/ShipmentTimeline";
 import ShipmentRouteCard from "@/src/features/shipment/components/ShipmentRouteCard";
+import { Shipment } from "../../types/shipment.type";
 
 type Props = {
   shipment: Shipment;

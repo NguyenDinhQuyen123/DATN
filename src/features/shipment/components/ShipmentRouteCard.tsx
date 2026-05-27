@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { ShipmentRoute } from "../../types/shipment.type";
 import { MapPin, Truck, User, Clock, CheckCircle2, CircleDot } from "lucide-react";
+import { ShipmentRoute } from "../types/shipment.type";
 
 interface Props {
   routes: ShipmentRoute[];
