@@ -47,7 +47,13 @@ export function proxy(request: NextRequest) {
   const isPublic = ['/', '/home', '/login', '/register', '/about', '/service', '/tracking'].includes(pathname);
 
   if (!isLoggedIn && !isPublic) {
-    return NextResponse.redirect(new URL('/login', request.url));
+    const redirect = NextResponse.redirect(new URL('/login', request.url));
+    // Clear stale auth cookies so the login page starts clean
+    redirect.cookies.delete('access_token');
+    redirect.cookies.delete('refresh_token');
+    redirect.cookies.delete('is_authenticated');
+    redirect.cookies.delete('ui_role');
+    return redirect;
   }
 
   if (isLoggedIn && ['/login', '/register'].includes(pathname)) {
