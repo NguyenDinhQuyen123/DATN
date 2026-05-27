@@ -98,7 +98,7 @@ export function useSignalREvent(
  *
  * Should NOT be called directly — use `useDispatchEvent` instead.
  */
-function useDispatchHubEvent(eventName: string, handler: EventHandler) {
+export function useDispatchHubEvent(eventName: string, handler: EventHandler) {
   const { connection } = useSignalR();
 
   useEffect(() => {
