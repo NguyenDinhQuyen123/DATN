@@ -3,6 +3,7 @@
 import React from "react";
 import { Shipment } from "../../types/shipment.type";
 import ShipmentTimeline from "@/src/features/admin-shipments/components/ShipmentTimeline";
+import ShipmentRouteCard from "@/src/features/shipment/components/ShipmentRouteCard";
 
 type Props = {
   shipment: Shipment;
@@ -89,6 +90,11 @@ export default function TrackingDetail({ shipment }: Props) {
 
       {/* SHIPMENT TIMELINE — reused component */}
       <ShipmentTimeline shipment={shipment} />
+
+      {/* ROUTE — shipment route legs */}
+      {shipment.routes && shipment.routes.length > 0 && (
+        <ShipmentRouteCard routes={shipment.routes} />
+      )}
 
       {/* MAIN CONTENT GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
