@@ -3,7 +3,19 @@
 import React from "react";
 import ShipmentTimeline from "@/src/features/admin-shipments/components/ShipmentTimeline";
 import ShipmentRouteCard from "@/src/features/shipment/components/ShipmentRouteCard";
+import DriverTrackingMap from "@/src/features/shipment/components/DriverTrackingMap";
 import { Shipment } from "../../types/shipment.type";
+
+const isActiveDeliveryStatus = (status?: string): boolean => {
+  if (!status) return false;
+  const s = status.toLowerCase();
+  return (
+    s.includes('transit') ||
+    s.includes('delivery') ||
+    s.includes('shipping') ||
+    s.includes('đang')
+  );
+};
 
 type Props = {
   shipment: Shipment;
@@ -87,6 +99,22 @@ export default function TrackingDetail({ shipment }: Props) {
           </span>
         </div>
       </div>
+
+      {/* LIVE DRIVER TRACKING MAP — shown only for active delivery statuses */}
+      {isActiveDeliveryStatus(shipment.status) && shipment.receiverLatitude != null && shipment.receiverLongitude != null && (
+        <DriverTrackingMap
+          shipmentId={shipment.id}
+          driverId={shipment.assignedTo}
+          driverName={shipment.assignedDriverName}
+          driverPhone={shipment.assignedDriverPhone}
+          receiverLat={shipment.receiverLatitude}
+          receiverLng={shipment.receiverLongitude}
+          receiverAddress={shipment.receiverAddress}
+          initialDriverLat={shipment.driverLatitude}
+          initialDriverLng={shipment.driverLongitude}
+          hasActiveStatus={isActiveDeliveryStatus(shipment.status)}
+        />
+      )}
 
       {/* SHIPMENT TIMELINE — reused component */}
       <ShipmentTimeline shipment={shipment} />
