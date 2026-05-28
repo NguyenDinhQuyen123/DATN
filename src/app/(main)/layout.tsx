@@ -1,6 +1,7 @@
 "use client";
-
-import DashboardSidebar from "@/src/shared/components/layout/dashboard-sidebar";
+import Footer from "@/src/shared/components/layout/footer";
+import Header from "@/src/shared/components/layout/header";
+import Sidebar from "@/src/shared/components/layout/dashboard-sidebar";
 import { useSidebarStore } from "@/src/shared/store/sidebar-store";
 
 export default function MainLayout({
@@ -12,16 +13,23 @@ export default function MainLayout({
   const sidebarWidth = dashboard.isOpen ? dashboard.width : dashboard.collapsedWidth;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-100">
-      <DashboardSidebar />
-      <div
-        className="flex flex-1 flex-col overflow-hidden transition-all duration-300"
-        style={{ marginLeft: sidebarWidth }}
-      >
-        <main className="flex-1 overflow-y-auto">
-          {children}
+    <div className="min-h-screen ">
+      <Header />
+
+      <div className="flex">
+        <aside className="hidden md:block">
+          <Sidebar />
+        </aside>
+        {/* CONTENT */}
+        <main className="flex-1 min-h-[calc(100vh-64px)] p-4 md:p-6 lg:p-8">
+          <div className="rounded-2xl bg-white shadow-sm  p-4 md:p-6">
+            {children}
+          </div>
         </main>
       </div>
+
+      {/* FOOTER */}
+      <Footer />
     </div>
   );
 }

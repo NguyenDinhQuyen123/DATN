@@ -1,13 +1,17 @@
 "use client";
 
-import { ShipmentRoute } from "../types/shipment.type";
+import { ShipmentRoute, ShipmentStatus } from "../types/shipment.type";
 import {
-  MapPin, Truck, Phone, Clock, Hash, CheckCircle,
-  Circle, ArrowRight, Navigation,
+  MapPin, Truck, Phone, Clock, CheckCircle,
+  Circle, Navigation,
 } from "lucide-react";
+
+const STATUSES_BEFORE_ARRIVED: ShipmentStatus[] = ["CREATED", "COLLECTED", "TRANSPORTING"];
 
 interface Props {
   routes: ShipmentRoute[];
+  dropoffMethod?: "HOME_PICKUP" | "POST_OFFICE_DROPOFF";
+  currentShipmentStatus?: ShipmentStatus;
 }
 
 function RouteLegCard({ leg, index, isLast }: { leg: ShipmentRoute; index: number; isLast: boolean }) {
@@ -146,7 +150,7 @@ function RouteLegCard({ leg, index, isLast }: { leg: ShipmentRoute; index: numbe
 
           {/* Notes */}
           {leg.notes && (
-            <p className="mt-2 text-xs italic text-slate-400">"{leg.notes}"</p>
+            <p className="mt-2 text-xs italic text-slate-400">{leg.notes}</p>
           )}
         </div>
       </div>
@@ -154,8 +158,16 @@ function RouteLegCard({ leg, index, isLast }: { leg: ShipmentRoute; index: numbe
   );
 }
 
-export default function ShipmentRouteSection({ routes }: Props) {
+export default function ShipmentRouteSection({ routes, dropoffMethod, currentShipmentStatus }: Props) {
   const sorted = [...routes].sort((a, b) => a.legNumber - b.legNumber);
+ console.log("dropoffMethod:", dropoffMethod);
+  console.log("currentShipmentStatus:", currentShipmentStatus);
+  const isHidden =
+    dropoffMethod === "POST_OFFICE_DROPOFF" &&
+    !!currentShipmentStatus &&
+    STATUSES_BEFORE_ARRIVED.includes(currentShipmentStatus);
+ console.log("isHidden:", isHidden);
+  if (isHidden) return null;
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">

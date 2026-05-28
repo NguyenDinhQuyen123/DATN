@@ -1,12 +1,5 @@
 import { User } from "./user.type";
 
-export type ApiResponse<T> = {
-  data: T;
-  success: boolean;
-  message: string;
-  error: string | null;
-  timestamp: string;
-};
 
 
 export type JwtPayloadCustom = {

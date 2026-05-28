@@ -169,15 +169,7 @@ function createApiClient(): ApiClient {
   }
 
   function redirectToLogin(): void {
-    AuthTokenStore.clear();
-
-    // Clear cookies
-    if (typeof document !== 'undefined') {
-      document.cookie = 'access_token=; path=/; max-age=0';
-      document.cookie = 'refresh_token=; path=/; max-age=0';
-      document.cookie = 'is_authenticated=; path=/; max-age=0';
-      document.cookie = 'ui_role=; path=/; max-age=0';
-    }
+    AuthTokenStore.clearAll();
 
     if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
       window.location.href = '/login';
@@ -222,34 +214,39 @@ function createApiClient(): ApiClient {
       try {
         const refreshToken = AuthTokenStore.refreshToken!;
 
-        // Call refresh endpoint — backend validates refresh token
-        const res = await axios.post<{ accessToken: string; refreshToken: string }>(
+        // Use a fresh axios instance (bypass interceptors) to avoid
+        // triggering the 401 handler recursively on refresh-token 401.
+        const res = await axios.post<{ data: { accessToken: string; refreshToken: string } }>(
           `${env.API_BASE_URL}/auth/refresh-token`,
           { refreshToken },
           { headers: { 'Content-Type': 'application/json' } },
         );
 
-        const { accessToken, refreshToken: newRefreshToken } = res.data;
+        // Backend wraps response in ApiResponse<T>: res.data = ApiResponse<TokenDto>
+        // → actual tokens live at res.data.data
+        const { accessToken, refreshToken: newRefreshToken } = res.data.data;
+
+        // 1. Persist new tokens to localStorage (client-side state)
         AuthTokenStore.setTokens({ accessToken, refreshToken: newRefreshToken });
 
-        // Update cookies so proxy middleware can see the new tokens
+        // 2. Sync cookies so proxy.ts route guard can read them on next SSR navigation
         if (typeof document !== 'undefined') {
           document.cookie = `access_token=${accessToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
           document.cookie = `refresh_token=${newRefreshToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
+          document.cookie = 'is_authenticated=true; path=/; max-age=604800; SameSite=Lax';
         }
 
-        // Notify all queued requests
+        // 3. Mark success and notify queued requests
         refreshSucceeded = true;
         refreshSubscribers.forEach(({ resolve }) => resolve(accessToken));
         refreshSubscribers = [];
 
-        // Retry the original request with the new token
+        // 4. Retry original request with new token
         if (originalRequest.headers) {
           originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         }
         return client(originalRequest);
       } catch (refreshError) {
-        // Refresh failed — notify queued subscribers and redirect
         refreshSubscribers.forEach(({ reject }) => reject(toApiError(refreshError as AxiosError)));
         refreshSubscribers = [];
         redirectToLogin();

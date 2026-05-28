@@ -2,59 +2,66 @@
 
 // ============================================================================
 // useShipmentListRealtime — hook for real-time shipment list updates
+//
+// Cache invalidation is handled by use-shipment-events.ts.
+// This hook only calls the user's onEvent callback.
 // ============================================================================
 
-import { useQueryClient } from '@tanstack/react-query';
 import {
   useShipmentCreated,
   useShipmentAssigned,
+  useShipmentUnassigned,
   useShipmentStatusUpdated,
   useShipmentDelivered,
+  useShipmentDeliveryFailed,
   useShipmentCancelled,
+  useRouteArrived,
+  useRouteDeparted,
+  useReturnInitiated,
 } from '@/src/shared/hooks/use-shipment-events';
 
 /**
- * Hook that automatically updates shipment list queries when SignalR events arrive.
- *
- * @example
- * ```tsx
- * function ShipmentListPage() {
- *   const { data: shipments } = useQuery({
- *     queryKey: ['shipments', filters],
- *     queryFn: () => fetchShipments(filters),
- *   });
- *
- *   // Automatically refetch when shipments change
- *   useShipmentListRealtime(['shipments', filters]);
- *
- *   return <ShipmentTable data={shipments} />;
- * }
- * ```
+ * Hook that fires the onEvent callback whenever any shipment SignalR event arrives.
+ * Cache invalidation is handled internally by the underlying use-shipment-events hooks.
  */
-export function useShipmentListRealtime(queryKey: unknown[]) {
-  const queryClient = useQueryClient();
-
-  const invalidateQueries = () => {
-    queryClient.invalidateQueries({ queryKey });
-  };
-
+export function useShipmentListRealtime(onEvent: () => void) {
   useShipmentCreated(() => {
-    invalidateQueries();
+    onEvent();
   });
 
   useShipmentAssigned(() => {
-    invalidateQueries();
+    onEvent();
+  });
+
+  useShipmentUnassigned(() => {
+    onEvent();
   });
 
   useShipmentStatusUpdated(() => {
-    invalidateQueries();
+    onEvent();
   });
 
   useShipmentDelivered(() => {
-    invalidateQueries();
+    onEvent();
+  });
+
+  useShipmentDeliveryFailed(() => {
+    onEvent();
   });
 
   useShipmentCancelled(() => {
-    invalidateQueries();
+    onEvent();
+  });
+
+  useRouteArrived(() => {
+    onEvent();
+  });
+
+  useRouteDeparted(() => {
+    onEvent();
+  });
+
+  useReturnInitiated(() => {
+    onEvent();
   });
 }

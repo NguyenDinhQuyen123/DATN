@@ -1,5 +1,5 @@
-import AdminProductPage from "@/src/features/product/pages/adminProductPage";
+import ProductTablePage from "@/src/features/product/pages/productPage";
 
-export default function Page() {
-  return <AdminProductPage />;
+export default function ProductsPage() {
+  return <ProductTablePage />;
 }

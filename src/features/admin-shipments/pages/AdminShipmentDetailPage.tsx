@@ -59,7 +59,8 @@ export default function AdminShipmentDetailPage({ shipmentId }: Props) {
   const { mutate: dispatch,  isPending: isDispatching }  = useDispatch();
   const { mutate: cancel,    isPending: isCancelling }    = useCancel();
   const { mutate: generateLabel, isPending: isGeneratingLabel } = useGenerateLabel();
-
+// Thêm ngay sau các import
+const STATUSES_BEFORE_ARRIVED: ShipmentStatus[] = ["CREATED", "COLLECTED", "TRANSPORTING"];
   const shipment = data?.data;
 
   const isTerminal = shipment ? TERMINAL_STATUSES.includes(shipment.status as ShipmentStatus) : false;
@@ -308,7 +309,16 @@ export default function AdminShipmentDetailPage({ shipmentId }: Props) {
             <div className="space-y-6 xl:col-span-2">
               {/* Progress stepper */}
               <ShipmentTimeline shipment={shipment} />
-
+               {/* Route */}
+              {shipment.routes && shipment.routes.length > 0 && 
+                !(shipment.dropoffMethod === "POST_OFFICE_DROPOFF" && 
+                  STATUSES_BEFORE_ARRIVED.includes(shipment.status as ShipmentStatus)) && (
+                <ShipmentRouteSection
+                  routes={shipment.routes}
+                  dropoffMethod={shipment.dropoffMethod}
+                  currentShipmentStatus={shipment.status as ShipmentStatus}
+                />
+              )}
               {/* Shipment info */}
               <ShipmentInfoSection shipment={shipment} />
 
@@ -317,10 +327,8 @@ export default function AdminShipmentDetailPage({ shipmentId }: Props) {
                 <DeliveryAttemptsList attempts={shipment.deliveryAttempts} />
               )}
 
-              {/* Route */}
-              {shipment.routes && shipment.routes.length > 0 && (
-                <ShipmentRouteSection routes={shipment.routes} />
-              )}
+             
+            
             </div>
 
             {/* Right column: sidebar cards */}

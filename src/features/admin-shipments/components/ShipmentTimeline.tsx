@@ -7,6 +7,7 @@ import {
 import {
   STATUS_CONFIG,
   STATUS_ORDER,
+  STATUS_ORDER_POST_OFFICE,
 } from "../constants/shipment.constant";
 import {
   getCurrentStepIndex,
@@ -22,10 +23,17 @@ interface Props {
 }
 
 export default function ShipmentTimeline({ shipment }: Props) {
-  const status = shipment.status as ShipmentStatus;
-  const currentIndex = getCurrentStepIndex(status);
+   const status = shipment.status as ShipmentStatus;
+  
+  // Chọn order phù hợp theo dropoffMethod
+  const statusOrder = shipment.dropoffMethod === "POST_OFFICE_DROPOFF"
+    ? STATUS_ORDER_POST_OFFICE
+    : STATUS_ORDER;
+
+  const currentIndex = statusOrder.indexOf(status);
   const isFailed = isFailedShipment(status);
   const isDelivered = status === "DELIVERED";
+
 
   const getStepIcon = (step: ShipmentStatus, index: number) => {
     if (isFailed) {
@@ -48,42 +56,34 @@ export default function ShipmentTimeline({ shipment }: Props) {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="mb-5 text-sm font-semibold text-slate-700">Trạng thái vận đơn</h2>
-
-      {/* Stepper */}
       <div className="mb-6">
         <div className="relative">
-          {/* Track line */}
           <div className="absolute top-4 left-0 right-0 h-0.5 bg-slate-100" />
-          {/* Progress line — fills up to current step */}
           <div
             className="absolute top-4 left-0 h-0.5 bg-blue-500 transition-all duration-500"
             style={{
               width: currentIndex === -1
                 ? "0%"
-                : `${(Math.max(0, currentIndex) / Math.max(1, STATUS_ORDER.length - 1)) * 100}%`,
+                : `${(Math.max(0, currentIndex) / Math.max(1, statusOrder.length - 1)) * 100}%`,
             }}
           />
-
-          {/* Steps */}
           <div className="relative flex justify-between">
-            {STATUS_ORDER.map((step, index) => {
+            {statusOrder.map((step, index) => {
               const isActive = index === currentIndex;
-              const isPast  = index < currentIndex;
-              const isLast  = index === STATUS_ORDER.length - 1;
-              const isFailedStep = isFailed;
+              const isPast = index < currentIndex;
+              const isLast = index === statusOrder.length - 1;
 
               return (
                 <div
                   key={step}
                   className={`flex flex-col items-center ${isLast ? "items-end" : "items-center"}`}
-                  style={{ width: `${100 / STATUS_ORDER.length}%` }}
+                  style={{ width: `${100 / statusOrder.length}%` }}
                 >
-                  {/* Icon */}
                   <div
                     className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all duration-300 ${
-                      isFailedStep
+                      isFailed
                         ? "border-red-200 bg-red-50"
                         : isActive
                           ? "border-blue-500 bg-blue-50"
@@ -94,11 +94,9 @@ export default function ShipmentTimeline({ shipment }: Props) {
                   >
                     {getStepIcon(step, index)}
                   </div>
-
-                  {/* Label */}
                   <span
                     className={`mt-2 text-center text-[11px] font-medium leading-tight ${
-                      isFailedStep
+                      isFailed
                         ? "text-red-500"
                         : isActive
                           ? "text-blue-600"

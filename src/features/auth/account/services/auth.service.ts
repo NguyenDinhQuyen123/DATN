@@ -1,11 +1,11 @@
 import apiClient from '@/src/shared/lib/api-client';
 import type {
-  ApiResponse,
   LogoutRequest,
   LogoutAllRequest,
   RevokeSessionRequest,
   Session,
 } from '../types/auth.type';
+import { ApiResponse } from '@/src/shared/types';
 
 export const authService = {
   getSessions: () =>
