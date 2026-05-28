@@ -111,6 +111,36 @@ const _hubManager = {
       this.connection?.off('dispatch', handler);
     };
   },
+
+  async joinGroup(groupName: string): Promise<void> {
+    if (!this.connection || this.connection.state !== HubConnectionState.Connected) {
+      _log(`joinGroup skipped — not connected: ${groupName}`);
+      return;
+    }
+    try {
+      await this.connection.invoke('JoinGroup', groupName);
+      _log(`Joined group: ${groupName}`);
+    } catch (err) {
+      console.error(`[HubManager] Failed to join group ${groupName}:`, err);
+    }
+  },
+
+  async leaveGroup(groupName: string): Promise<void> {
+    if (!this.connection || this.connection.state !== HubConnectionState.Connected) {
+      _log(`leaveGroup skipped — not connected: ${groupName}`);
+      return;
+    }
+    try {
+      await this.connection.invoke('LeaveGroup', groupName);
+      _log(`Left group: ${groupName}`);
+    } catch (err) {
+      console.error(`[HubManager] Failed to leave group ${groupName}:`, err);
+    }
+  },
 };
 
 export const hubManager = _hubManager;
+
+export function getSignalRHubManager() {
+  return hubManager;
+}
