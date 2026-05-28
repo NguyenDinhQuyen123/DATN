@@ -1,26 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import type { ServiceType } from "@/src/features/shipment/types/shipment.type";
+import type { ServiceOption, ServiceType } from "@/src/features/shipment/types/shipment.type";
 
 
 type Props = {
-  onChange?: (data: {
-    serviceType: ServiceType;
-  }) => void;
+  onChange?: (value: ServiceType) => void;
 };
-
-type ServiceOption = {
-  value: ServiceType;
-  title: string;
-  desc: string;
-};
-
 
 const SERVICE_OPTIONS: ServiceOption[] = [
-  { value: "EXPRESS", title: "EXPRESS", desc: "Tiêu chuẩn" },
-  { value: "FAST", title: "FAST", desc: "Nhanh" },
-  { value: "SUPER", title: "SUPER", desc: "Hỏa tốc" },
+  { value: "STANDARD", title: "STANDARD", desc: "Tiêu chuẩn" },
+  { value: "EXPRESS", title: "EXPRESS", desc: "Nhanh" },
+  { value: "URGENT", title: "URGENT", desc: "Hỏa tốc" },
 ];
 
 
@@ -29,12 +20,9 @@ export default function ServiceType({ onChange }: Props) {
 
   
   const handleSelect = (value: ServiceType) => {
-    setServiceType(value);
-
-    if (onChange) {
-      onChange({ serviceType: value });
-    }
-  };
+  setServiceType(value);
+  onChange?.(value);
+};
 
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm space-y-4">

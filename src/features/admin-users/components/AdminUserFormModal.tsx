@@ -19,7 +19,7 @@ type CreateForm = CreateUserRequest & { confirmPassword: string };
 type CreateError = Partial<Record<keyof CreateForm, string>>;
 
 const INITIAL_CREATE: CreateForm = {
-  fullName: "", email: "", phone: "", role: "CUSTOMER", password: "", confirmPassword: "",
+  fullName: "", email: "", phone: "", role: "USER", password: "", confirmPassword: "",
 };
 
 function validateCreate(form: CreateForm): CreateError {

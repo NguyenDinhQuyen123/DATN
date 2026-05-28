@@ -1,5 +1,5 @@
 "use client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { shipmentService } from "../services/shipment.service";
 import {
@@ -24,13 +24,12 @@ const KEYS = {
 export function useShipment() {
   const qc = useQueryClient();
 
-  const useGetAll = (params: GetShipmentsParams) =>
-    useQuery({
-      queryKey: KEYS.list(params),
-      queryFn:  () => shipmentService.getAllShipments(params),
-      placeholderData: (prev) => prev,
-    });
-
+const useGetAll = (params: GetShipmentsParams) =>
+  useQuery({
+    queryKey: KEYS.list(params),
+    queryFn: () => shipmentService.getAllShipments(params),
+    placeholderData: keepPreviousData,
+  });
   const useGetById = (id?: string) =>
     useQuery({
       queryKey: KEYS.detail(id ?? ""),

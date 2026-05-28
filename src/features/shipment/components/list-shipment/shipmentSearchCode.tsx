@@ -1,120 +1,148 @@
 "use client";
 
-import { useEffect } from "react";
-
-import { Search, X } from "lucide-react";
-
-export type SearchType =
-  | "TRACKING_CODE"
-  | "KEYWORD";
+import { ShipmentSearchRequest } from "@/src/features/shipment/types/shipment.type";
 
 type Props = {
-  keyword: string;
-  searchType: SearchType;
-
-  onChangeKeyword: (
-    value: string
-  ) => void;
-
-  onChangeType: (
-    value: SearchType
-  ) => void;
-
+  filters: ShipmentSearchRequest;
+  onChangeFilters: (v: ShipmentSearchRequest) => void;
   onSearch: () => void;
   onClear: () => void;
 };
 
 export default function ShipmentSearch({
-  keyword,
-  searchType,
-  onChangeKeyword,
-  onChangeType,
+  filters,
+  onChangeFilters,
   onSearch,
   onClear,
 }: Props) {
-  useEffect(() => {
-    if (!keyword.trim()) {
-      onClear();
-    }
-  }, [keyword]);
+  const handleClear = () => {
+    onChangeFilters({
+      Search: "",
+      CreatedFrom: "",
+      CreatedTo: "",
+    });
 
-return (
-  <div className="mb-6 rounded-2xl  bg-white p-4 mt-4">
-    <div className="flex items-center justify-between gap-3">
-      {/* SEARCH BOX */}
-      <div className="flex w-[500px] items-center overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
-        {/* SELECT */}
-        <div className="border-r border-gray-200 bg-white px-3">
-          <select
-            value={searchType}
-            onChange={(e) =>
-              onChangeType(
-                e.target.value as SearchType
-              )
-            }
-            className="h-11 bg-transparent text-sm font-medium text-gray-700 outline-none"
-          >
-            <option value="TRACKING_CODE">
-              Mã vận đơn
-            </option>
+    onClear();
+  };
 
-            <option value="KEYWORD">
-              Thông tin
-            </option>
-          </select>
+  return (
+    <div className="mb-6 rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end">
+
+        {/* SEARCH */}
+        <div className="flex flex-1 flex-col gap-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Tìm kiếm
+          </label>
+
+          <div className="relative">
+            <input
+              placeholder="Nhập mã vận đơn, tên, SĐT..."
+              value={filters.Search ?? ""}
+              onChange={(e) =>
+                onChangeFilters({
+                  ...filters,
+                  Search: e.target.value,
+                })
+              }
+              className="h-10 w-full rounded-lg border border-gray-200 pl-3 pr-10 text-sm text-gray-700 outline-none transition-all focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+            />
+          </div>
         </div>
 
-        {/* INPUT */}
-        <div className="flex flex-1 items-center px-3">
-          <Search
-            size={16}
-            className="mr-2 text-gray-400"
-          />
+        {/* FILTER DATE */}
+        <div className="flex flex-col gap-2 sm:flex-row">
 
-          <input
-            type="text"
-            value={keyword}
-            onChange={(e) =>
-              onChangeKeyword(
-                e.target.value
-              )
-            }
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                onSearch();
+          {/* FROM */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              Từ ngày
+            </label>
+
+            <input
+              type="datetime-local"
+              value={filters.CreatedFrom ?? ""}
+              onChange={(e) =>
+                onChangeFilters({
+                  ...filters,
+                  CreatedFrom: e.target.value,
+                })
               }
-            }}
-            placeholder={
-              searchType ===
-              "TRACKING_CODE"
-                ? "Nhập mã vận đơn..."
-                : "Tên người nhận, SĐT..."
-            }
-            className="h-11 w-full bg-transparent text-sm outline-none placeholder:text-gray-400"
-          />
+              className="h-10 rounded-lg border border-gray-200 px-3 text-sm text-gray-700 outline-none transition-all focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+            />
+          </div>
 
-          {keyword && (
-            <button
-              onClick={onClear}
-              className="rounded-full p-1 transition hover:bg-gray-200"
+          {/* TO */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              Đến ngày
+            </label>
+
+            <input
+              type="datetime-local"
+              value={filters.CreatedTo ?? ""}
+              onChange={(e) =>
+                onChangeFilters({
+                  ...filters,
+                  CreatedTo: e.target.value,
+                })
+              }
+              className="h-10 rounded-lg border border-gray-200 px-3 text-sm text-gray-700 outline-none transition-all focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+            />
+          </div>
+        </div>
+
+        {/* ACTIONS */}
+        <div className="mt-2 flex gap-2 md:mt-0">
+
+          {/* SEARCH BTN */}
+          <button
+            onClick={onSearch}
+            className="flex h-10 items-center justify-center gap-2 rounded-lg bg-red-500 px-5 text-sm font-medium text-white transition-all hover:bg-red-600 focus:ring-2 focus:ring-red-500/30 active:scale-95"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <X
-                size={15}
-                className="text-gray-500"
-              />
-            </button>
-          )}
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+
+            Tìm kiếm
+          </button>
+
+          {/* CLEAR BTN */}
+          <button
+            onClick={handleClear}
+            className="flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-600 transition-all hover:bg-gray-50 hover:text-red-500 focus:ring-2 focus:ring-gray-200 active:scale-95"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 6h18" />
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+            </svg>
+
+            <span className="hidden sm:inline">Làm mới</span>
+          </button>
         </div>
       </div>
-
-      {/* BUTTON */}
-      <button
-        onClick={onSearch}
-        className="flex h-11 items-center justify-center rounded-xl bg-red-500 px-5 text-sm font-medium text-white transition hover:bg-red-600"
-      >
-        Tìm kiếm
-      </button>
     </div>
-  </div>
-);
+  );
 }

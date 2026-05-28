@@ -17,7 +17,6 @@ import {
 import AdminShipmentSearch from "../components/AdminShipmentSearch";
 import AdminShipmentTable from "../components/AdminShipmentTable";
 import AdminShipmentPagination from "../components/AdminShipmentPagination";
-import AdminShipmentFormModal from "../components/AdminShipmentFormModal";
 import AssignDriverModal from "../components/AssignDriverModal";
 
 import {
@@ -28,6 +27,10 @@ import {
   promptCancel,
   shipmentCallbacks,
 } from "../utils/shipment-confirm-dialog";
+
+import { useShipmentListRealtime } from "../hooks/use-shipment-list-realtime";
+import { ShipmentRealtimeUpdates } from "@/src/features/shipment/components/ShipmentRealtimeUpdates";
+import AdminShipmentFormModal from "../components/AdminShipmentForm/AdminShipmentFormModal";
 
 export default function ShipmentPage() {
   const {
@@ -50,11 +53,13 @@ export default function ShipmentPage() {
   const { data, isLoading, refetch } = useGetAll({
     page,
     pageSize,
-    trackingCode: search || undefined,
+    Search: search || undefined,
     status: statusFilter || undefined,
   });
 
   const { data: driversData, isLoading: isLoadingDrivers } = useGetDrivers({ isActive: true });
+
+  // ── Real-time updates ────────────────────────────────────────────────────
 
   // ── Mutations ────────────────────────────────────────────────────────────
   const { mutate: assign,    isPending: isAssigning }    = useAssign();
@@ -172,6 +177,9 @@ export default function ShipmentPage() {
 
   return (
     <div className="space-y-5 p-6">
+      {/* Real-time notifications */}
+      <ShipmentRealtimeUpdates onShipmentUpdate={() => refetch()} />
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -211,7 +219,12 @@ export default function ShipmentPage() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex-1 min-w-[220px]">
-          <AdminShipmentSearch onSearch={(kw) => { setPage(1); setSearch(kw); }} />
+         <AdminShipmentSearch
+          onSearch={(keyword) => {
+            setPage(1);
+            setSearch(keyword);
+          }}
+        />
         </div>
 
         <select

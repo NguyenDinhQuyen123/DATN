@@ -69,8 +69,8 @@ export default function Header() {
               <Link href="/products" className="transition hover:text-red-500">
                 SẢN PHẨM
               </Link>
-              <Link href="/cod" className="transition hover:text-red-500">
-                DÒNG TIỀN
+              <Link href="/payments" className="transition hover:text-red-500">
+                THANH TOÁN
               </Link>
             </>
           ) : (

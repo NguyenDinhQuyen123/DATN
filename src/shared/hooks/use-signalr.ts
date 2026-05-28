@@ -1,85 +1,92 @@
 'use client';
 
 // ============================================================================
-// useSignalR — hook to access the SignalR connection.
+// useSignalR — dispatch routing via module-level singleton
+// This avoids React context circular dependency issues.
 // ============================================================================
 
-import { useContext, useEffect } from 'react';
-
-import { SignalRContext } from '@/src/shared/providers/signalr-provider';
 import type { HubConnection } from '@microsoft/signalr';
+import { hubManager } from '@/src/shared/providers/signalr-hub-manager';
+
+// ── Event handler registry ─────────────────────────────────────────────────
+
+type EventHandler = (...args: unknown[]) => void;
+
+const _handlerRegistry = new Map<string, Set<EventHandler>>();
+
+function _registerHandler(eventName: string, handler: EventHandler) {
+  if (!_handlerRegistry.has(eventName)) {
+    _handlerRegistry.set(eventName, new Set());
+  }
+  _handlerRegistry.get(eventName)!.add(handler);
+}
+
+function _unregisterHandler(eventName: string, handler: EventHandler) {
+  _handlerRegistry.get(eventName)?.delete(handler);
+}
+
+function _invokeHandlers(eventName: string, ...args: unknown[]) {
+  _handlerRegistry.get(eventName)?.forEach((h) => h(...args));
+}
+
+// ── Dispatch routing ────────────────────────────────────────────────────────
+
+function _dispatchRouter(envelope: { eventType: string; data?: unknown }) {
+  _invokeHandlers(envelope.eventType, envelope.data ?? envelope);
+}
+
+// ── Hooks ──────────────────────────────────────────────────────────────────
+
+export function useSignalR(): {
+  connection: HubConnection | null;
+  getConnection: () => HubConnection | null;
+  isConnected: boolean;
+} {
+  return {
+    connection: hubManager.connection,
+    getConnection: () => hubManager.connection,
+    isConnected: hubManager.isConnected,
+  };
+}
 
 /**
- * Access the SignalR connection from context.
- *
- * @example
- * ```tsx
- * const { connection, isConnected } = useSignalR();
- *
- * useEffect(() => {
- *   if (!connection) return;
- *   connection.on('ReceiveNotification', (data) => {
- *     console.log(data);
- *   });
- *   return () => connection.off('ReceiveNotification');
- * }, [connection]);
- * ```
+ * Subscribe to the unified `dispatch` hub method.
+ * Routes envelopes to the handler registry based on eventType.
  */
-export function useSignalR() {
-  const context = useContext(SignalRContext);
+export function useDispatchHubEvent(eventName: string, handler: EventHandler) {
+  // Register to internal registry (not directly to hub)
+  _registerHandler(eventName, handler);
 
-  if (context === undefined) {
-    throw new Error(
-      'useSignalR must be used within a SignalRProvider. ' +
-      'Make sure your component is wrapped in <SignalRProvider>.',
-    );
-  }
+  return () => {
+    _unregisterHandler(eventName, handler);
+  };
+}
 
-  return context;
+/**
+ * Mount the dispatch router — called once by SignalRProvider.
+ */
+export function useDispatchRouter() {
+  // Register the router to hubManager's dispatch handlers
+  hubManager.onDispatch(_dispatchRouter);
 }
 
 /**
  * Subscribe to a SignalR hub event.
- * Automatically cleans up the subscription on unmount.
- *
- * @param eventName - The hub event name to listen for
- * @param handler - Callback invoked when the event is received
- *
- * @example
- * ```tsx
- * useSignalREvent('OrderStatusChanged', (orderId, newStatus) => {
- *   console.log(`Order ${orderId} changed to ${newStatus}`);
- * });
- * ```
  */
-export function useSignalREvent(
-  eventName: string,
-  handler: (...args: unknown[]) => void,
-) {
+export function useSignalREvent(eventName: string, handler: EventHandler) {
   const { connection } = useSignalR();
 
-  useEffect(() => {
-    if (!connection) return;
+  if (!connection) return;
 
-    connection.on(eventName, handler);
+  connection.on(eventName, handler);
 
-    return () => {
-      connection.off(eventName, handler);
-    };
-  }, [connection, eventName, handler]);
+  return () => {
+    connection.off(eventName, handler);
+  };
 }
 
 /**
  * Get a function to invoke a SignalR hub method.
- *
- * @param methodName - The hub method to invoke
- * @returns An async function that invokes the hub method
- *
- * @example
- * ```tsx
- * const joinGroup = useSignalRInvoke('JoinGroup');
- * await joinGroup('warehouse-01');
- * ```
  */
 export function useSignalRInvoke(methodName: string) {
   const { connection } = useSignalR();
@@ -91,5 +98,15 @@ export function useSignalRInvoke(methodName: string) {
     }
 
     await connection.invoke(methodName, ...args);
+  };
+}
+
+export type SignalRWsStatus = 'connected' | 'disconnected';
+
+export function useSignalRState(): { wsStatus: SignalRWsStatus; serverTime: Date | null } {
+  const { isConnected } = useSignalR();
+  return {
+    wsStatus: isConnected ? 'connected' : 'disconnected',
+    serverTime: null,
   };
 }

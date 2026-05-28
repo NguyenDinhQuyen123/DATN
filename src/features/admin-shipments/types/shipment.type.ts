@@ -1,6 +1,9 @@
 // ─── Enums / Literals ────────────────────────────────────────────────────────
 
+import { ProductType } from "../../admin-product-types/types/productType.type";
+
 export type ShipmentStatus =
+  | "ALL"
   | "CREATED"
   | "COLLECTED"
   | "TRANSPORTING"
@@ -28,7 +31,7 @@ export type LegacyShipmentStatus =
   | "RETURNED"
   | "CANCELLED";
 
-export type ShipmentPriority = "STANDARD" | "EXPRESS" | "URGENT";
+export type ShipmentPriority = "STANDARD" | "EXPRESS" | "URGENT" ;
 
 export type ShipmentType =
   | "DOCUMENT"
@@ -57,15 +60,15 @@ export interface Shipper {
 export interface TrackingLog {
   id: string;
   shipmentId: string;
-  postOfficeId?: string;
+  postOfficeId?: string | null;
   postOfficeName?: string;
-  fromStatus?: string;
-  toStatus: string;
-  note?: string;
-  location?: string;
-  lat?: number;
-  lng?: number;
-  updatedBy: string;
+  fromStatus?: string | null;
+  toStatus?: string | null;
+  note?: string | null;
+  location?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  updatedBy?: string | null;
   createdAt: string;
 }
 
@@ -213,11 +216,14 @@ export interface Shipment {
   // Timestamps
   createdAt: string;
   updatedAt?: string;
-
+  deliveryDeadlineHours?: number;
+  estimatedDeliveryTime?: number;
   // Related
   trackingLogs?: TrackingLog[];
   deliveryAttempts?: DeliveryAttempt[];
   routes?: ShipmentRoute[];
+  dropoffMethod?: "HOME_PICKUP" | "POST_OFFICE_DROPOFF";
+
 }
 
 /** Legacy adapter — maps BE ShipmentDto to the old frontend Shipment shape for backward compat */
@@ -335,26 +341,26 @@ export interface CreateShipmentDto {
   receiverRegionProvince?: string;
   receiverRegionWard?: string;
   productName?: string;
-  packageCount?: number;
-  productType?: string;
-  weightKg: number;
+  packageCount?: number | null;
+  productType?: string  | null;
+  weightKg: number | null;
   shippingFee?: number;
-  serviceType?: string;
+  serviceType?: ShipmentPriority;
   notes?: string;
   deliveryDeadlineHours?: number;
   codAmount?: number;
   declaredValue?: number;
   declaredValuePercentage?: number;
   declaredValueFee?: number;
-  lengthCm?: number;
-  widthCm?: number;
-  heightCm?: number;
+  lengthCm?: number | null;
+  widthCm?: number | null;
+  heightCm?: number  | null;
   totalOrderValue?: number;
   senderLatitude?: number;
   senderLongitude?: number;
   receiverLatitude?: number;
   receiverLongitude?: number;
-  productImageUrl?: string;
+  productImageUrl?: string | null;
   productCode?: string;
   isPaymentSender?: boolean;
   isPaymentReceiver?: boolean;
@@ -380,6 +386,7 @@ export interface GetShipmentsParams {
   assignedTo?: string;
   page?: number;
   pageSize?: number;
+  Search?: string;
 }
 
 // ─── Assign / Dispatch DTOs ──────────────────────────────────────────────────
@@ -413,7 +420,7 @@ export interface UpdateShipmentStatusRequest {
   failNote?: string;
   failPhotoUrls?: string[];
   vehicleType?: string;
-  postOfficeId?: string;
+  postOfficeId?: string | null;
   postOfficeName?: string;
   deliveryStaffId?: string;
 }
@@ -437,7 +444,7 @@ export interface Driver {
   licenseExpiryDate?: string;
   completedDeliveries?: number;
   averageRating?: number;
-  postOfficeId?: string;
+  postOfficeId?: string | null;
   postOfficeName?: string;
   lat?: number;
   lng?: number;
@@ -448,7 +455,7 @@ export interface Driver {
 export interface GetDriversParams {
   zone?: string;
   vehicleType?: string;
-  postOfficeId?: string;
+  postOfficeId?: string | null;
   isActive?: boolean;
   licenseValid?: boolean;
 }

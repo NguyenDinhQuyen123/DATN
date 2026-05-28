@@ -8,8 +8,9 @@ export interface ApiResponse<T> {
   success: boolean;
   message: string | null;
   error: string | null;
-  data: T;
+  data: T ;
   timestamp: string;
+  pagination?: Pagination;
 }
 
 /** Pagination metadata returned by the backend. */

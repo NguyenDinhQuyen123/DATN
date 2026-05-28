@@ -30,6 +30,7 @@ import ShipmentDriverCard from "../components/ShipmentDriverCard";
 import DeliveryAttemptsList from "../components/DeliveryAttemptsList";
 import ShipmentRouteSection from "../components/ShipmentRouteSection";
 import AssignDriverModal from "../components/AssignDriverModal";
+import { ShipmentRealtimeUpdates } from "@/src/features/shipment/components/ShipmentRealtimeUpdates";
 
 interface Props {
   shipmentId: string;
@@ -58,7 +59,8 @@ export default function AdminShipmentDetailPage({ shipmentId }: Props) {
   const { mutate: dispatch,  isPending: isDispatching }  = useDispatch();
   const { mutate: cancel,    isPending: isCancelling }    = useCancel();
   const { mutate: generateLabel, isPending: isGeneratingLabel } = useGenerateLabel();
-
+// Thêm ngay sau các import
+const STATUSES_BEFORE_ARRIVED: ShipmentStatus[] = ["CREATED", "COLLECTED", "TRANSPORTING"];
   const shipment = data?.data;
 
   const isTerminal = shipment ? TERMINAL_STATUSES.includes(shipment.status as ShipmentStatus) : false;
@@ -151,6 +153,16 @@ export default function AdminShipmentDetailPage({ shipmentId }: Props) {
 
   return (
     <div className="min-h-screen bg-slate-50">
+      {/* Real-time updates - only refetch if event is for this shipment */}
+      <ShipmentRealtimeUpdates
+        onShipmentUpdate={(updatedShipmentId) => {
+          if (updatedShipmentId === shipmentId) {
+            refetch();
+          }
+        }}
+        showToasts={false}
+      />
+
       {/* ── Top bar ── */}
       <div className="sticky top-0 z-10 border-b border-slate-200 bg-white px-6 py-4 shadow-sm">
         <div className="flex items-center justify-between gap-4">
@@ -297,7 +309,16 @@ export default function AdminShipmentDetailPage({ shipmentId }: Props) {
             <div className="space-y-6 xl:col-span-2">
               {/* Progress stepper */}
               <ShipmentTimeline shipment={shipment} />
-
+               {/* Route */}
+              {shipment.routes && shipment.routes.length > 0 && 
+                !(shipment.dropoffMethod === "POST_OFFICE_DROPOFF" && 
+                  STATUSES_BEFORE_ARRIVED.includes(shipment.status as ShipmentStatus)) && (
+                <ShipmentRouteSection
+                  routes={shipment.routes}
+                  dropoffMethod={shipment.dropoffMethod}
+                  currentShipmentStatus={shipment.status as ShipmentStatus}
+                />
+              )}
               {/* Shipment info */}
               <ShipmentInfoSection shipment={shipment} />
 
@@ -306,10 +327,8 @@ export default function AdminShipmentDetailPage({ shipmentId }: Props) {
                 <DeliveryAttemptsList attempts={shipment.deliveryAttempts} />
               )}
 
-              {/* Route */}
-              {shipment.routes && shipment.routes.length > 0 && (
-                <ShipmentRouteSection routes={shipment.routes} />
-              )}
+             
+            
             </div>
 
             {/* Right column: sidebar cards */}
